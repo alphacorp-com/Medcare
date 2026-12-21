@@ -90,7 +90,7 @@ async function rebalanceIfBackdated(tx: Tx, itemId: string, occurredAt: Date) {
 
 // ── Entries ─────────────────────────────────────────────────────────────────
 
-export interface ReceiveStockInput extends Actor {
+export interface ReceiveStockInput extends Actor, Source {
   itemId: string;
   // Depot receiving the lot; the article's dispensing depot when omitted.
   locationId?: string | null;
@@ -139,6 +139,8 @@ export async function receiveStock(tx: Tx, input: ReceiveStockInput) {
       reason: input.reason ?? null,
       supplierId: input.supplierId ?? null,
       unitCost: input.unitCost ?? null,
+      sourceType: input.sourceType ?? null,
+      sourceId: input.sourceId ?? null,
       occurredAt: input.occurredAt,
       recordedById: input.userId,
     },

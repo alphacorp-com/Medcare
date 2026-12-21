@@ -376,9 +376,9 @@ model Tenant {
   churnedAt    DateTime?    @map("churned_at") @db.Timestamptz
 
   // Relations
-  settings           TenantSetting[]
-  tenantModules      TenantModule[]
-  auditLogs          AuditLog[]
+  settings      TenantSetting[]
+  tenantModules TenantModule[]
+  auditLogs     AuditLog[]
 
   @@index([slug])
   @@index([status])
@@ -534,28 +534,28 @@ model Patient {
   createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz
   updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz
 
-  stays              Stay[]
-  appointments       Appointment[]
-  medicalRecords     MedicalRecord[]
-  prescriptions      Prescription[]
-  examRequests       ExamRequest[]
-  examResults        ExamResult[]
-  surgicalProcedures SurgicalProcedure[]
-  drugDispensings    DrugDispensing[]
-  invoices           PatientInvoice[]
-  adverseEvents      AdverseEvent[]
-  vitalSigns         VitalSigns[]
-  pregnancies        Pregnancy[]
-  newbornRecord      Newborn?
-  immunizations      Immunization[]
-  malariaCases       MalariaCase[]
-  tbCases            TbCase[]
-  diagnoses          Diagnosis[]
-  screeningTests     ScreeningTest[]
-  hivEnrolments      HivCareEnrolment[]
-  viralLoads         ViralLoadResult[]
-  hepatitisCases     HepatitisCase[]
-  hivExposure        HivExposedInfant?
+  stays                Stay[]
+  appointments         Appointment[]
+  medicalRecords       MedicalRecord[]
+  prescriptions        Prescription[]
+  examRequests         ExamRequest[]
+  examResults          ExamResult[]
+  surgicalProcedures   SurgicalProcedure[]
+  drugDispensings      DrugDispensing[]
+  invoices             PatientInvoice[]
+  adverseEvents        AdverseEvent[]
+  vitalSigns           VitalSigns[]
+  pregnancies          Pregnancy[]
+  newbornRecord        Newborn?
+  immunizations        Immunization[]
+  malariaCases         MalariaCase[]
+  tbCases              TbCase[]
+  diagnoses            Diagnosis[]
+  screeningTests       ScreeningTest[]
+  hivEnrolments        HivCareEnrolment[]
+  viralLoads           ViralLoadResult[]
+  hepatitisCases       HepatitisCase[]
+  hivExposure          HivExposedInfant?
   artEmergencySupplies ArtEmergencySupply[]
   familyPlanningVisits FamilyPlanningVisit[]
   hypoxemiaEpisodes    HypoxemiaEpisode[]
@@ -577,31 +577,31 @@ model Patient {
 }
 
 model Stay {
-  id                 String             @id @default(uuid()) @db.Uuid
-  tenantId           String?            @map("tenant_id") @db.Uuid
-  patientId          String             @map("patient_id") @db.Uuid
-  stayNumber         String             @map("stay_number") @db.VarChar(20)
-  type               StayType
-  status             StayStatus         @default(in_progress)
-  admissionDate      DateTime           @default(now()) @map("admission_date") @db.Timestamptz
-  dischargeDate      DateTime?          @map("discharge_date") @db.Timestamptz
-  departmentId       String?            @map("department_id") @db.Uuid
-  bedId              String?            @map("bed_id") @db.Uuid
-  attendingDoctorId  String?            @map("attending_doctor_id") @db.Uuid
-  admissionReason    String?            @map("admission_reason")
+  id                          String                 @id @default(uuid()) @db.Uuid
+  tenantId                    String?                @map("tenant_id") @db.Uuid
+  patientId                   String                 @map("patient_id") @db.Uuid
+  stayNumber                  String                 @map("stay_number") @db.VarChar(20)
+  type                        StayType
+  status                      StayStatus             @default(in_progress)
+  admissionDate               DateTime               @default(now()) @map("admission_date") @db.Timestamptz
+  dischargeDate               DateTime?              @map("discharge_date") @db.Timestamptz
+  departmentId                String?                @map("department_id") @db.Uuid
+  bedId                       String?                @map("bed_id") @db.Uuid
+  attendingDoctorId           String?                @map("attending_doctor_id") @db.Uuid
+  admissionReason             String?                @map("admission_reason")
   // MedicalAct.code chosen at admission and billed right away (sourceType "consultation",
   // sourceId = this stay's id). Null for stays created before this existed or without an act.
-  medicalActCode     String?            @map("medical_act_code") @db.VarChar(40)
-  dischargeSummary   String?            @map("discharge_summary")
-  pmsiCode           String?            @map("pmsi_code") @db.VarChar(20)
-  pmsiValidated      Boolean            @default(false) @map("pmsi_validated")
-  admissionTypeId    String?            @map("admission_type_id") @db.Uuid
-  triageAcuity       TriageAcuity?      @map("triage_acuity")
-  triagedAt          DateTime?          @map("triaged_at") @db.Timestamptz
-  consultationStatus ConsultationStatus @default(waiting) @map("consultation_status")
+  medicalActCode              String?                @map("medical_act_code") @db.VarChar(40)
+  dischargeSummary            String?                @map("discharge_summary")
+  pmsiCode                    String?                @map("pmsi_code") @db.VarChar(20)
+  pmsiValidated               Boolean                @default(false) @map("pmsi_validated")
+  admissionTypeId             String?                @map("admission_type_id") @db.Uuid
+  triageAcuity                TriageAcuity?          @map("triage_acuity")
+  triagedAt                   DateTime?              @map("triaged_at") @db.Timestamptz
+  consultationStatus          ConsultationStatus     @default(waiting) @map("consultation_status")
   // RMA3 III.7-006 / III.8-002: consultation conducted per the national protocol (IMCI for
   // children, syndromic approach for STIs), ticked when the consultation is signed.
-  followedNationalProtocol Boolean @default(false) @map("followed_national_protocol")
+  followedNationalProtocol    Boolean                @default(false) @map("followed_national_protocol")
   // Pending until paid: the chosen bed is held as "reserved" and only becomes the stay's
   // bedId/departmentId once the hospitalisation act is settled.
   hospitalizationStatus       HospitalizationStatus? @map("hospitalization_status")
@@ -610,8 +610,8 @@ model Stay {
   hospitalizationBedId        String?                @map("hospitalization_bed_id") @db.Uuid
   hospitalizationRequestedAt  DateTime?              @map("hospitalization_requested_at") @db.Timestamptz
   hospitalizedAt              DateTime?              @map("hospitalized_at") @db.Timestamptz
-  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz
+  createdAt                   DateTime               @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt                   DateTime               @updatedAt @map("updated_at") @db.Timestamptz
 
   patient Patient @relation(fields: [patientId], references: [id])
 
@@ -730,7 +730,7 @@ model Pregnancy {
   createdAt           DateTime        @default(now()) @map("created_at") @db.Timestamptz
   updatedAt           DateTime        @updatedAt @map("updated_at") @db.Timestamptz
 
-  patient         Patient          @relation(fields: [patientId], references: [id])
+  patient                 Patient             @relation(fields: [patientId], references: [id])
   // End of a pregnancy that did not reach a delivery (miscarriage / termination), and the
   // post-abortion care given (RMA3 II.1.2-012 to 014).
   endedAt                 DateTime?           @map("ended_at") @db.Timestamptz
@@ -775,12 +775,12 @@ model AntenatalVisit {
   notes                  String?
 
   // RMA3 II.1.1-005: visit at the fixed post or in outreach (strategie avancee).
-  strategy               VaccinationStrategy @default(fixed)
+  strategy         VaccinationStrategy @default(fixed)
   // II.1.1-020: haemoglobin measured at the visit (g/dL, point of care or lab result).
-  hemoglobinGPerDl       Decimal?            @map("hemoglobin_g_per_dl") @db.Decimal(4, 1)
+  hemoglobinGPerDl Decimal?            @map("hemoglobin_g_per_dl") @db.Decimal(4, 1)
   // The Td dose given at this visit: an Immunization (the vaccination register is the source
   // of truth for the dose rank, lot and AEFI).
-  tdImmunizationId       String?             @unique @map("td_immunization_id") @db.Uuid
+  tdImmunizationId String?             @unique @map("td_immunization_id") @db.Uuid
 
   pregnancy      Pregnancy     @relation(fields: [pregnancyId], references: [id])
   tdImmunization Immunization? @relation(fields: [tdImmunizationId], references: [id])
@@ -806,8 +806,8 @@ model Delivery {
   notes             String?
   createdAt         DateTime      @default(now()) @map("created_at") @db.Timestamptz
 
-  pregnancy  Pregnancy         @relation(fields: [pregnancyId], references: [id])
-  stay       Stay?             @relation(fields: [stayId], references: [id])
+  pregnancy            Pregnancy           @relation(fields: [pregnancyId], references: [id])
+  stay                 Stay?               @relation(fields: [stayId], references: [id])
   // RMA3 II.1.2: active management of the third stage (GATPA), complications managed on
   // site, and when breastfeeding started (II.1.2-025, III.9-001).
   amtsl                Boolean             @default(false)
@@ -860,13 +860,13 @@ model Newborn {
 
   // RMA3 II.1.4: fresh / macerated stillbirth, bag-and-mask ventilation, kangaroo care,
   // incubator, and the neonatal death (date, cause, review).
-  stillbirthType      StillbirthType?     @map("stillbirth_type")
-  bagMaskVentilation  Boolean             @default(false) @map("bag_mask_ventilation")
-  kangarooCare        Boolean             @default(false) @map("kangaroo_care")
-  incubatorCare       Boolean             @default(false) @map("incubator_care")
-  diedAt              DateTime?           @map("died_at") @db.Timestamptz
-  deathCause          NeonatalDeathCause? @map("death_cause")
-  deathReviewedAt     DateTime?           @map("death_reviewed_at") @db.Date
+  stillbirthType     StillbirthType?     @map("stillbirth_type")
+  bagMaskVentilation Boolean             @default(false) @map("bag_mask_ventilation")
+  kangarooCare       Boolean             @default(false) @map("kangaroo_care")
+  incubatorCare      Boolean             @default(false) @map("incubator_care")
+  diedAt             DateTime?           @map("died_at") @db.Timestamptz
+  deathCause         NeonatalDeathCause? @map("death_cause")
+  deathReviewedAt    DateTime?           @map("death_reviewed_at") @db.Date
 
   delivery Delivery @relation(fields: [deliveryId], references: [id])
   patient  Patient? @relation(fields: [patientId], references: [id])
@@ -1003,28 +1003,28 @@ model Prescription {
 }
 
 model ExamRequest {
-  id           String            @id @default(uuid()) @db.Uuid
-  tenantId     String?           @map("tenant_id") @db.Uuid
-  patientId    String            @map("patient_id") @db.Uuid
-  stayId       String?           @map("stay_id") @db.Uuid
-  pregnancyId  String?           @map("pregnancy_id") @db.Uuid
-  prescriberId String            @map("prescriber_id") @db.Uuid
-  type         ExamType
-  examCode     String            @map("exam_code") @db.VarChar(60)
-  examLabel    String            @map("exam_label") @db.VarChar(255)
-  urgency      ExamUrgency       @default(routine)
-  status       ExamRequestStatus @default(requested)
-  requestedAt  DateTime          @default(now()) @map("requested_at") @db.Timestamptz
-  scheduledAt  DateTime?         @map("scheduled_at") @db.Timestamptz
-  completedAt  DateTime?         @map("completed_at") @db.Timestamptz
-  notes        String?
+  id                      String            @id @default(uuid()) @db.Uuid
+  tenantId                String?           @map("tenant_id") @db.Uuid
+  patientId               String            @map("patient_id") @db.Uuid
+  stayId                  String?           @map("stay_id") @db.Uuid
+  pregnancyId             String?           @map("pregnancy_id") @db.Uuid
+  prescriberId            String            @map("prescriber_id") @db.Uuid
+  type                    ExamType
+  examCode                String            @map("exam_code") @db.VarChar(60)
+  examLabel               String            @map("exam_label") @db.VarChar(255)
+  urgency                 ExamUrgency       @default(routine)
+  status                  ExamRequestStatus @default(requested)
+  requestedAt             DateTime          @default(now()) @map("requested_at") @db.Timestamptz
+  scheduledAt             DateTime?         @map("scheduled_at") @db.Timestamptz
+  completedAt             DateTime?         @map("completed_at") @db.Timestamptz
+  notes                   String?
   // Imaging: the device booked (ImagingDevice) and for how long, the DICOM accession number
   // (links the exam to its images in a PACS), and the pre-exam safety check (lib/radiology/safety).
   deviceId                String?           @map("device_id") @db.Uuid
   expectedDurationMinutes Int?              @map("expected_duration_minutes") @db.SmallInt
   accessionNumber         String?           @map("accession_number") @db.VarChar(32)
   safetyCheck             Json?             @map("safety_check")
-  createdAt    DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  createdAt               DateTime          @default(now()) @map("created_at") @db.Timestamptz
 
   patient   Patient      @relation(fields: [patientId], references: [id])
   stay      Stay?        @relation(fields: [stayId], references: [id])
@@ -1105,24 +1105,24 @@ model ImagingDevice {
 }
 
 model SurgicalProcedure {
-  id                 String         @id @default(uuid()) @db.Uuid
-  tenantId           String?        @map("tenant_id") @db.Uuid
-  patientId          String         @map("patient_id") @db.Uuid
-  stayId             String?        @map("stay_id") @db.Uuid
-  surgeonId          String         @map("surgeon_id") @db.Uuid
-  anesthesiologistId String?        @map("anesthesiologist_id") @db.Uuid
-  roomId             String?        @map("room_id") @db.Uuid
-  procedureCode      String?        @map("procedure_code") @db.VarChar(30)
-  procedureLabel     String         @map("procedure_label") @db.VarChar(255)
-  scheduledAt        DateTime?      @map("scheduled_at") @db.Timestamptz
-  startedAt          DateTime?      @map("started_at") @db.Timestamptz
-  endedAt            DateTime?      @map("ended_at") @db.Timestamptz
-  status             SurgicalStatus @default(scheduled)
-  asaScore           Int?           @map("asa_score") @db.SmallInt
-  whoChecklist       Json           @default("{}") @map("who_checklist")
-  surgicalReport     String?        @map("surgical_report")
-  anesthesiaReport   String?        @map("anesthesia_report")
-  complications      Json           @default("[]")
+  id                      String         @id @default(uuid()) @db.Uuid
+  tenantId                String?        @map("tenant_id") @db.Uuid
+  patientId               String         @map("patient_id") @db.Uuid
+  stayId                  String?        @map("stay_id") @db.Uuid
+  surgeonId               String         @map("surgeon_id") @db.Uuid
+  anesthesiologistId      String?        @map("anesthesiologist_id") @db.Uuid
+  roomId                  String?        @map("room_id") @db.Uuid
+  procedureCode           String?        @map("procedure_code") @db.VarChar(30)
+  procedureLabel          String         @map("procedure_label") @db.VarChar(255)
+  scheduledAt             DateTime?      @map("scheduled_at") @db.Timestamptz
+  startedAt               DateTime?      @map("started_at") @db.Timestamptz
+  endedAt                 DateTime?      @map("ended_at") @db.Timestamptz
+  status                  SurgicalStatus @default(scheduled)
+  asaScore                Int?           @map("asa_score") @db.SmallInt
+  whoChecklist            Json           @default("{}") @map("who_checklist")
+  surgicalReport          String?        @map("surgical_report")
+  anesthesiaReport        String?        @map("anesthesia_report")
+  complications           Json           @default("[]")
   // Planned length: the room and the surgeon are busy from scheduledAt to scheduledAt + duration.
   expectedDurationMinutes Int?           @map("expected_duration_minutes") @db.SmallInt
   // An emergency may start without the informed consent / pre-anaesthesia visit on record.
@@ -1141,11 +1141,11 @@ model SurgicalProcedure {
   anesthesiaEndAt         DateTime?      @map("anesthesia_end_at") @db.Timestamptz
   // Reason of the last postponement / cancellation / interruption (all of them: audit log).
   statusReason            String?        @map("status_reason")
-  createdAt          DateTime       @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt          DateTime       @updatedAt @map("updated_at") @db.Timestamptz
+  createdAt               DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt               DateTime       @updatedAt @map("updated_at") @db.Timestamptz
 
-  patient Patient @relation(fields: [patientId], references: [id])
-  stay    Stay?   @relation(fields: [stayId], references: [id])
+  patient  Patient             @relation(fields: [patientId], references: [id])
+  stay     Stay?               @relation(fields: [stayId], references: [id])
   supplies SurgicalSupplyUse[]
 
   @@index([tenantId])
@@ -1170,7 +1170,7 @@ model SurgicalSupplyUse {
   kind         SurgicalSupplyKind
   itemId       String?            @map("item_id") @db.Uuid
   itemName     String             @map("item_name") @db.VarChar(255)
-  quantity     Decimal @db.Decimal(14, 3)
+  quantity     Decimal            @db.Decimal(14, 3)
   lotNumber    String?            @map("lot_number") @db.VarChar(60)
   serialNumber String?            @map("serial_number") @db.VarChar(120)
   manufacturer String?            @db.VarChar(255)
@@ -1213,40 +1213,42 @@ model DrugDispensing {
 }
 
 model MedicationInventory {
-  id                String   @id @default(uuid()) @db.Uuid
-  tenantId          String?  @map("tenant_id") @db.Uuid
-  name              String   @db.VarChar(255)
-  manufacturer      String?  @db.VarChar(255)
-  category          String?  @db.VarChar(100)
-  stock             Decimal      @default(0) @db.Decimal(14, 3)
-  threshold         Decimal      @default(0) @db.Decimal(14, 3)
-  unit              String?  @db.VarChar(50)
-  unitPrice         Decimal? @map("unit_price") @db.Decimal(12, 2)
+  id                 String   @id @default(uuid()) @db.Uuid
+  tenantId           String?  @map("tenant_id") @db.Uuid
+  name               String   @db.VarChar(255)
+  manufacturer       String?  @db.VarChar(255)
+  category           String?  @db.VarChar(100)
+  stock              Decimal  @default(0) @db.Decimal(14, 3)
+  threshold          Decimal  @default(0) @db.Decimal(14, 3)
+  unit               String?  @db.VarChar(50)
+  unitPrice          Decimal? @map("unit_price") @db.Decimal(12, 2)
   // Dispensing depot: dispensings and vaccinations take from the lots stored here; other
   // depots feed it through transfers. Set for every article (lib/stock/locations).
-  storageLocationId String?  @map("storage_location_id") @db.Uuid
-  supplierId        String?  @map("supplier_id") @db.Uuid
-  isActive          Boolean  @default(true) @map("is_active")
+  storageLocationId  String?  @map("storage_location_id") @db.Uuid
+  supplierId         String?  @map("supplier_id") @db.Uuid
+  isActive           Boolean  @default(true) @map("is_active")
   // Multi-dose vaccines: doses in one stock unit (vial) and how long an opened vial may be
   // used, in hours. 1 / null for everything else.
-  dosesPerUnit      Int      @default(1) @map("doses_per_unit")
-  openVialHours     Int?     @map("open_vial_hours")
+  dosesPerUnit       Int      @default(1) @map("doses_per_unit")
+  openVialHours      Int?     @map("open_vial_hours")
   // RMA3 stock category (tracer, EPI input, antimalarial, oxygen, nutrition) — see lib/stock.
-  rma3Category      String?  @map("rma3_category") @db.VarChar(30)
+  rma3Category       String?  @map("rma3_category") @db.VarChar(30)
   // RMA3 child treatment this article is (ors / zinc / antibiotic, lib/stock/input): a
   // diagnosis treated with it in the same stay counts in III.7.
-  rma3Treatment     String?  @map("rma3_treatment") @db.VarChar(20)
+  rma3Treatment      String?  @map("rma3_treatment") @db.VarChar(20)
   // Set when the article is a vaccine: vaccinations of this antigen consume its lots.
-  vaccineAntigenCode String? @map("vaccine_antigen_code") @db.VarChar(40)
-  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  vaccineAntigenCode String?  @map("vaccine_antigen_code") @db.VarChar(40)
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
   // `stock` is the sum of the lots' quantities, kept in step by lib/stock in the same
   // transaction as every movement; it is never written directly.
-  lots      StockLot[]
-  movements StockMovement[]
-  openVials  StockOpenVial[]
-  packagings ArticlePackaging[]
+  lots         StockLot[]
+  movements    StockMovement[]
+  openVials    StockOpenVial[]
+  packagings   ArticlePackaging[]
+  orderLines   PurchaseOrderLine[]
+  receiptLines GoodsReceiptLine[]
 
   @@index([tenantId])
   @@index([tenantId, vaccineAntigenCode])
@@ -1278,7 +1280,7 @@ model StockLot {
   locationId String    @map("location_id") @db.Uuid
   lotNumber  String    @map("lot_number") @db.VarChar(60)
   expiryDate DateTime? @map("expiry_date") @db.Date
-  quantity   Decimal       @default(0) @db.Decimal(14, 3)
+  quantity   Decimal   @default(0) @db.Decimal(14, 3)
   receivedAt DateTime  @default(now()) @map("received_at") @db.Timestamptz
   createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz
 
@@ -1303,8 +1305,8 @@ model StockMovement {
   lotId        String?           @map("lot_id") @db.Uuid
   locationId   String            @map("location_id") @db.Uuid
   type         StockMovementType
-  quantity     Decimal @db.Decimal(14, 3)
-  balanceAfter Decimal               @map("balance_after") @db.Decimal(14, 3)
+  quantity     Decimal           @db.Decimal(14, 3)
+  balanceAfter Decimal           @map("balance_after") @db.Decimal(14, 3)
   reason       String?           @db.VarChar(255)
   sourceType   String?           @map("source_type") @db.VarChar(40)
   sourceId     String?           @map("source_id") @db.Uuid
@@ -1375,27 +1377,27 @@ model Department {
 }
 
 model Role {
-  id     String  @id @default(uuid()) @db.Uuid
-  tenantId String @map("tenant_id") @db.Uuid
-  name   String  @db.VarChar(100)
+  id                 String   @id @default(uuid()) @db.Uuid
+  tenantId           String   @map("tenant_id") @db.Uuid
+  name               String   @db.VarChar(100)
   // Grants full, unconditional access (bypasses the per-module modules check
   // entirely — see isAdminOrTenantAdmin in lib/permissions.ts). Not tied to
   // any specific role name, so renaming a role never changes its authority;
   // only this flag does. At least one active user with an isSystemAdmin
   // role must always remain (enforced in the roles API, not here).
-  isSystemAdmin  Boolean  @default(false) @map("is_system_admin")
+  isSystemAdmin      Boolean  @default(false) @map("is_system_admin")
   // Marks a role's members as eligible clinical providers (doctors,
   // surgeons, ...) — the durable substitute for matching on the literal
   // role name "doctor". Anything that needs to list "the doctors" (an
   // appointment picker, a prescriber lookup) filters on this flag instead,
   // so it keeps working no matter what the role is named or renamed to.
-  isClinicalProvider Boolean @default(false) @map("is_clinical_provider")
+  isClinicalProvider Boolean  @default(false) @map("is_clinical_provider")
   // Default per-module permission set applied when a new user is created
   // with this role — still freely editable per-user afterward, same as
   // today's module checklist.
-  defaultModules Json     @default("[]") @map("default_modules")
-  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  defaultModules     Json     @default("[]") @map("default_modules")
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
   users TenantUser[]
 
@@ -1482,31 +1484,31 @@ model FeeSchedule {
 }
 
 model PatientInvoice {
-  id              String               @id @default(uuid()) @db.Uuid
-  tenantId        String?              @map("tenant_id") @db.Uuid
-  patientId       String               @map("patient_id") @db.Uuid
-  stayId          String?              @map("stay_id") @db.Uuid
-  status          BillingInvoiceStatus @default(draft)
-  subtotal        Decimal              @default(0) @db.Decimal(14, 2)
-  insuranceAmount Decimal              @default(0) @map("insurance_amount") @db.Decimal(14, 2)
-  patientAmount   Decimal              @default(0) @map("patient_amount") @db.Decimal(14, 2)
-  paidAmount      Decimal              @default(0) @map("paid_amount") @db.Decimal(14, 2)
-  currency        String               @default("XAF") @db.VarChar(6)
-  issuedById      String?              @map("issued_by_id") @db.Uuid
-  notes           String?
-  createdAt       DateTime             @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt       DateTime             @updatedAt @map("updated_at") @db.Timestamptz
+  id                       String               @id @default(uuid()) @db.Uuid
+  tenantId                 String?              @map("tenant_id") @db.Uuid
+  patientId                String               @map("patient_id") @db.Uuid
+  stayId                   String?              @map("stay_id") @db.Uuid
+  status                   BillingInvoiceStatus @default(draft)
+  subtotal                 Decimal              @default(0) @db.Decimal(14, 2)
+  insuranceAmount          Decimal              @default(0) @map("insurance_amount") @db.Decimal(14, 2)
+  patientAmount            Decimal              @default(0) @map("patient_amount") @db.Decimal(14, 2)
+  paidAmount               Decimal              @default(0) @map("paid_amount") @db.Decimal(14, 2)
+  currency                 String               @default("XAF") @db.VarChar(6)
+  issuedById               String?              @map("issued_by_id") @db.Uuid
+  notes                    String?
+  createdAt                DateTime             @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt                DateTime             @updatedAt @map("updated_at") @db.Timestamptz
   // Third-party payment (lib/coverage): the patient's coverage applied to this invoice, the
   // prior authorization it uses, and the outcome of the computation. insuranceAmount is the
   // payer's share (sum of the lines' payerAmount), exemptionAmount the free-care programmes'
   // share; the patient owes subtotal - insuranceAmount - exemptionAmount + insurerRejectedToPatient.
-  coverageId               String?        @map("coverage_id") @db.Uuid
-  authorizationId          String?        @map("authorization_id") @db.Uuid
-  coverageStatus           CoverageStatus @default(none) @map("coverage_status")
-  exemptionAmount          Decimal        @default(0) @map("exemption_amount") @db.Decimal(14, 2)
+  coverageId               String?              @map("coverage_id") @db.Uuid
+  authorizationId          String?              @map("authorization_id") @db.Uuid
+  coverageStatus           CoverageStatus       @default(none) @map("coverage_status")
+  exemptionAmount          Decimal              @default(0) @map("exemption_amount") @db.Decimal(14, 2)
   // Settled by the payer (claim allocations), and the rejected part charged back to the patient.
-  insurerPaidAmount        Decimal        @default(0) @map("insurer_paid_amount") @db.Decimal(14, 2)
-  insurerRejectedToPatient Decimal        @default(0) @map("insurer_rejected_to_patient") @db.Decimal(14, 2)
+  insurerPaidAmount        Decimal              @default(0) @map("insurer_paid_amount") @db.Decimal(14, 2)
+  insurerRejectedToPatient Decimal              @default(0) @map("insurer_rejected_to_patient") @db.Decimal(14, 2)
 
   patient       Patient                @relation(fields: [patientId], references: [id])
   stay          Stay?                  @relation(fields: [stayId], references: [id])
@@ -1529,21 +1531,21 @@ model PatientInvoice {
 }
 
 model PatientInvoiceLine {
-  id          String            @id @default(uuid()) @db.Uuid
-  tenantId    String?           @map("tenant_id") @db.Uuid
-  invoiceId   String            @map("invoice_id") @db.Uuid
-  sourceType  BillingSourceType @map("source_type")
-  sourceId    String?           @map("source_id") @db.VarChar(160)
-  description String            @db.VarChar(255)
-  quantity    Decimal           @default(1) @db.Decimal(8, 2)
-  unitPrice   Decimal           @map("unit_price") @db.Decimal(12, 2)
-  amount      Decimal           @db.Decimal(14, 2)
-  createdAt   DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  id                 String            @id @default(uuid()) @db.Uuid
+  tenantId           String?           @map("tenant_id") @db.Uuid
+  invoiceId          String            @map("invoice_id") @db.Uuid
+  sourceType         BillingSourceType @map("source_type")
+  sourceId           String?           @map("source_id") @db.VarChar(160)
+  description        String            @db.VarChar(255)
+  quantity           Decimal           @default(1) @db.Decimal(8, 2)
+  unitPrice          Decimal           @map("unit_price") @db.Decimal(12, 2)
+  amount             Decimal           @db.Decimal(14, 2)
+  createdAt          DateTime          @default(now()) @map("created_at") @db.Timestamptz
   // Split of `amount` (lib/coverage/compute.ts): free-care programme first, then the payer's
   // rate on the rest; the patient pays the remainder.
-  payerAmount        Decimal @default(0) @map("payer_amount") @db.Decimal(14, 2)
-  exemptionAmount    Decimal @default(0) @map("exemption_amount") @db.Decimal(14, 2)
-  exemptionProgramId String? @map("exemption_program_id") @db.Uuid
+  payerAmount        Decimal           @default(0) @map("payer_amount") @db.Decimal(14, 2)
+  exemptionAmount    Decimal           @default(0) @map("exemption_amount") @db.Decimal(14, 2)
+  exemptionProgramId String?           @map("exemption_program_id") @db.Uuid
 
   invoice          PatientInvoice    @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
   exemptionProgram ExemptionProgram? @relation(fields: [exemptionProgramId], references: [id])
@@ -1738,18 +1740,18 @@ model ReferenceCatalogItem {
 }
 
 model MedicalActCategory {
-  id        String   @id @default(uuid()) @db.Uuid
-  tenantId  String?  @map("tenant_id") @db.Uuid
-  code      String   @db.VarChar(40)
-  nameFr    String   @map("name_fr") @db.VarChar(150)
-  nameEn    String?  @map("name_en") @db.VarChar(150)
-  color     String?  @db.VarChar(20)
-  order     Int      @default(0)
-  isActive  Boolean  @default(true) @map("is_active")
+  id               String   @id @default(uuid()) @db.Uuid
+  tenantId         String?  @map("tenant_id") @db.Uuid
+  code             String   @db.VarChar(40)
+  nameFr           String   @map("name_fr") @db.VarChar(150)
+  nameEn           String?  @map("name_en") @db.VarChar(150)
+  color            String?  @db.VarChar(20)
+  order            Int      @default(0)
+  isActive         Boolean  @default(true) @map("is_active")
   // RMA3 VI.3 income rubric of the acts of this category (lib/reports/rma3-income.ts).
-  rma3IncomeRubric String? @map("rma3_income_rubric") @db.VarChar(20)
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  rma3IncomeRubric String?  @map("rma3_income_rubric") @db.VarChar(20)
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
   acts MedicalAct[]
 
@@ -1820,24 +1822,24 @@ model ExamCatalogType {
 // lib/radiology/catalog.ts (RADIOLOGY_CATALOG) — one entry here is one panel (lab) or
 // one exam (radiology), differentiated by the parent ExamCatalogType.domain.
 model ExamCatalogEntry {
-  id                   String   @id @default(uuid()) @db.Uuid
-  tenantId             String?  @map("tenant_id") @db.Uuid
-  examTypeId           String   @map("exam_type_id") @db.Uuid
-  code                 String   @db.VarChar(60)
-  nameFr               String   @map("name_fr") @db.VarChar(255)
-  nameEn               String?  @map("name_en") @db.VarChar(255)
-  price                Decimal? @db.Decimal(12, 2)
-  parameters           Json     @default("[]")
-  imagingCatalogItemId String?  @map("imaging_catalog_item_id") @db.Uuid
-  anatomicalZoneId     String?  @map("anatomical_zone_id") @db.Uuid
-  requiresContrast     Boolean? @map("requires_contrast")
+  id                   String             @id @default(uuid()) @db.Uuid
+  tenantId             String?            @map("tenant_id") @db.Uuid
+  examTypeId           String             @map("exam_type_id") @db.Uuid
+  code                 String             @db.VarChar(60)
+  nameFr               String             @map("name_fr") @db.VarChar(255)
+  nameEn               String?            @map("name_en") @db.VarChar(255)
+  price                Decimal?           @db.Decimal(12, 2)
+  parameters           Json               @default("[]")
+  imagingCatalogItemId String?            @map("imaging_catalog_item_id") @db.Uuid
+  anatomicalZoneId     String?            @map("anatomical_zone_id") @db.Uuid
+  requiresContrast     Boolean?           @map("requires_contrast")
   // A validated result of this exam feeds the screening register (HIV, syphilis, HBsAg…),
   // or the viral loads of a program.
   screeningTestType    ScreeningTestType? @map("screening_test_type")
   viralLoadProgram     ViralLoadProgram?  @map("viral_load_program")
-  isActive             Boolean  @default(true) @map("is_active")
-  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt            DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  isActive             Boolean            @default(true) @map("is_active")
+  createdAt            DateTime           @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt            DateTime           @updatedAt @map("updated_at") @db.Timestamptz
 
   examType ExamCatalogType @relation(fields: [examTypeId], references: [id])
 
@@ -1881,6 +1883,7 @@ model StorageLocation {
 
   stockLots      StockLot[]
   stockMovements StockMovement[]
+  goodsReceipts  GoodsReceipt[]
 
   @@unique([tenantId, code])
   @@index([tenantId])
@@ -1899,7 +1902,9 @@ model ArticlePackaging {
   isActive        Boolean  @default(true) @map("is_active")
   createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
 
-  item MedicationInventory @relation(fields: [itemId], references: [id])
+  item         MedicationInventory @relation(fields: [itemId], references: [id])
+  orderLines   PurchaseOrderLine[]
+  receiptLines GoodsReceiptLine[]
 
   @@unique([itemId, name])
   @@index([tenantId])
@@ -1919,6 +1924,9 @@ model Supplier {
   isActive    Boolean  @default(true) @map("is_active")
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  purchaseOrders PurchaseOrder[]
+  goodsReceipts  GoodsReceipt[]
 
   @@unique([tenantId, code])
   @@index([tenantId])
@@ -1968,35 +1976,35 @@ model Bed {
 // from the reference-catalog row (catalogType=vaccine_antigen) at write time
 // so historical doses stay stable if the catalog entry is later renamed.
 model Immunization {
-  id                        String    @id @default(uuid()) @db.Uuid
-  tenantId                  String?   @map("tenant_id") @db.Uuid
-  patientId                 String    @map("patient_id") @db.Uuid
-  antigenCode               String    @map("antigen_code") @db.VarChar(40)
-  antigenName               String    @map("antigen_name") @db.VarChar(150)
-  doseNumber                Int       @default(1) @map("dose_number")
-  administeredAt            DateTime  @default(now()) @map("administered_at") @db.Timestamptz
-  administeredById          String    @map("administered_by_id") @db.Uuid
-  ageInDaysAtAdministration Int       @map("age_in_days_at_administration")
-  lotNumber                 String?   @map("lot_number") @db.VarChar(60)
-  expiryDate                DateTime? @map("expiry_date") @db.Date
+  id                        String              @id @default(uuid()) @db.Uuid
+  tenantId                  String?             @map("tenant_id") @db.Uuid
+  patientId                 String              @map("patient_id") @db.Uuid
+  antigenCode               String              @map("antigen_code") @db.VarChar(40)
+  antigenName               String              @map("antigen_name") @db.VarChar(150)
+  doseNumber                Int                 @default(1) @map("dose_number")
+  administeredAt            DateTime            @default(now()) @map("administered_at") @db.Timestamptz
+  administeredById          String              @map("administered_by_id") @db.Uuid
+  ageInDaysAtAdministration Int                 @map("age_in_days_at_administration")
+  lotNumber                 String?             @map("lot_number") @db.VarChar(60)
+  expiryDate                DateTime?           @map("expiry_date") @db.Date
   // RMA3 III.2 / III.3 breakdowns: where the dose was given (fixed post or outreach /
   // mobile strategy) and the population status of the child at that time.
   strategy                  VaccinationStrategy @default(fixed)
   populationGroup           PopulationGroup     @default(general) @map("population_group")
   // Session the dose was given in (optional; its strategy then applies).
-  sessionId                 String?   @map("session_id") @db.Uuid
+  sessionId                 String?             @map("session_id") @db.Uuid
   // The stock lot the dose was taken from (null for antigens not managed in stock), and the
   // opened vial for multi-dose vaccines.
-  stockLotId                String?   @map("stock_lot_id") @db.Uuid
-  stockOpenVialId           String?   @map("stock_open_vial_id") @db.Uuid
-  isOutOfSchedule           Boolean   @default(false) @map("is_out_of_schedule")
+  stockLotId                String?             @map("stock_lot_id") @db.Uuid
+  stockOpenVialId           String?             @map("stock_open_vial_id") @db.Uuid
+  isOutOfSchedule           Boolean             @default(false) @map("is_out_of_schedule")
   notes                     String?
 
-  patient       Patient             @relation(fields: [patientId], references: [id])
-  stockLot      StockLot?           @relation(fields: [stockLotId], references: [id])
-  stockOpenVial StockOpenVial?      @relation(fields: [stockOpenVialId], references: [id])
-  session       VaccinationSession? @relation(fields: [sessionId], references: [id])
-  aefiReports   AefiReport[]
+  patient        Patient             @relation(fields: [patientId], references: [id])
+  stockLot       StockLot?           @relation(fields: [stockLotId], references: [id])
+  stockOpenVial  StockOpenVial?      @relation(fields: [stockOpenVialId], references: [id])
+  session        VaccinationSession? @relation(fields: [sessionId], references: [id])
+  aefiReports    AefiReport[]
   antenatalVisit AntenatalVisit?
 
   @@index([tenantId])
@@ -2473,26 +2481,26 @@ enum MalariaSeverity {
 }
 
 model MalariaCase {
-  id                    String           @id @default(uuid()) @db.Uuid
-  tenantId              String?          @map("tenant_id") @db.Uuid
-  patientId             String           @map("patient_id") @db.Uuid
-  examResultId          String?          @map("exam_result_id") @db.Uuid
-  testType              MalariaTestType  @map("test_type")
-  result                MalariaResult    @default(pending)
+  id                    String            @id @default(uuid()) @db.Uuid
+  tenantId              String?           @map("tenant_id") @db.Uuid
+  patientId             String            @map("patient_id") @db.Uuid
+  examResultId          String?           @map("exam_result_id") @db.Uuid
+  testType              MalariaTestType   @map("test_type")
+  result                MalariaResult     @default(pending)
   severity              MalariaSeverity?
-  isPregnantAtDiagnosis Boolean          @default(false) @map("is_pregnant_at_diagnosis")
-  ageInDaysAtDiagnosis  Int              @map("age_in_days_at_diagnosis")
-  diagnosedAt           DateTime         @default(now()) @map("diagnosed_at") @db.Timestamptz
-  diagnosedById         String           @map("diagnosed_by_id") @db.Uuid
-  treatedWithAct        Boolean          @default(false) @map("treated_with_act")
-  treatmentDrugName     String?          @map("treatment_drug_name") @db.VarChar(150)
+  isPregnantAtDiagnosis Boolean           @default(false) @map("is_pregnant_at_diagnosis")
+  ageInDaysAtDiagnosis  Int               @map("age_in_days_at_diagnosis")
+  diagnosedAt           DateTime          @default(now()) @map("diagnosed_at") @db.Timestamptz
+  diagnosedById         String            @map("diagnosed_by_id") @db.Uuid
+  treatedWithAct        Boolean           @default(false) @map("treated_with_act")
+  treatmentDrugName     String?           @map("treatment_drug_name") @db.VarChar(150)
   // RMA3 IV.2.4-5: species identified by the test, antimalarial given (list), hospitalisation
   // and free-of-charge treatment.
   species               MalariaSpecies?   @map("species")
   treatment             MalariaTreatment? @map("treatment")
   hospitalized          Boolean           @default(false)
   freeOfCharge          Boolean           @default(false) @map("free_of_charge")
-  treatedAt             DateTime?        @map("treated_at") @db.Timestamptz
+  treatedAt             DateTime?         @map("treated_at") @db.Timestamptz
   notes                 String?
 
   patient    Patient     @relation(fields: [patientId], references: [id])
@@ -3030,19 +3038,19 @@ enum BloodBagStatus {
 }
 
 model BloodDonor {
-  id        String         @id @default(uuid()) @db.Uuid
-  tenantId  String         @map("tenant_id") @db.Uuid
-  code      String         @db.VarChar(40)
-  fullName  String         @map("full_name") @db.VarChar(150)
-  sex       Gender
-  birthDate DateTime?      @map("birth_date") @db.Date
-  phone     String?        @db.VarChar(30)
-  bloodGroup String?       @map("blood_group") @db.VarChar(5)
-  donorType BloodDonorType @map("donor_type")
+  id         String         @id @default(uuid()) @db.Uuid
+  tenantId   String         @map("tenant_id") @db.Uuid
+  code       String         @db.VarChar(40)
+  fullName   String         @map("full_name") @db.VarChar(150)
+  sex        Gender
+  birthDate  DateTime?      @map("birth_date") @db.Date
+  phone      String?        @db.VarChar(30)
+  bloodGroup String?        @map("blood_group") @db.VarChar(5)
+  donorType  BloodDonorType @map("donor_type")
   // The donor's patient file, when there is one (ART follow-up of an HIV-positive donor).
-  patientId String?        @map("patient_id") @db.Uuid
-  createdAt DateTime       @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt DateTime       @updatedAt @map("updated_at") @db.Timestamptz
+  patientId  String?        @map("patient_id") @db.Uuid
+  createdAt  DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt  DateTime       @updatedAt @map("updated_at") @db.Timestamptz
 
   donations BloodDonation[]
 
@@ -3282,13 +3290,13 @@ enum CoverageFamily {
 
 // Outcome of the coverage computation of an invoice.
 enum CoverageStatus {
-  none                   // no coverage on the invoice
-  applied                // the payer's share is applied
-  capped                 // applied, limited by a ceiling or the authorization amount
+  none // no coverage on the invoice
+  applied // the payer's share is applied
+  capped // applied, limited by a ceiling or the authorization amount
   authorization_required // the convention requires a prior authorization: no payer share
-  invalid_coverage       // coverage expired / suspended / convention inactive: no payer share
-  age_limit_exceeded     // child dependant older than the convention allows: no payer share
-  frozen                 // claimed to the payer: shares kept as claimed
+  invalid_coverage // coverage expired / suspended / convention inactive: no payer share
+  age_limit_exceeded // child dependant older than the convention allows: no payer share
+  frozen // claimed to the payer: shares kept as claimed
 
   @@schema("tenant_template")
 }
@@ -3558,19 +3566,19 @@ model PatientExemption {
 
 // Claim batch ("bordereau") sent to a payer for a period.
 model InsuranceClaim {
-  id            String               @id @default(uuid()) @db.Uuid
-  tenantId      String               @map("tenant_id") @db.Uuid
-  payerId       String               @map("payer_id") @db.Uuid
-  number        String               @db.VarChar(40)
-  periodStart   DateTime             @map("period_start") @db.Date
-  periodEnd     DateTime             @map("period_end") @db.Date
-  status        InsuranceClaimStatus @default(draft)
-  submittedAt   DateTime?            @map("submitted_at") @db.Timestamptz
-  closedAt      DateTime?            @map("closed_at") @db.Timestamptz
-  notes         String?
-  createdById   String               @map("created_by_id") @db.Uuid
-  createdAt     DateTime             @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt     DateTime             @updatedAt @map("updated_at") @db.Timestamptz
+  id          String               @id @default(uuid()) @db.Uuid
+  tenantId    String               @map("tenant_id") @db.Uuid
+  payerId     String               @map("payer_id") @db.Uuid
+  number      String               @db.VarChar(40)
+  periodStart DateTime             @map("period_start") @db.Date
+  periodEnd   DateTime             @map("period_end") @db.Date
+  status      InsuranceClaimStatus @default(draft)
+  submittedAt DateTime?            @map("submitted_at") @db.Timestamptz
+  closedAt    DateTime?            @map("closed_at") @db.Timestamptz
+  notes       String?
+  createdById String               @map("created_by_id") @db.Uuid
+  createdAt   DateTime             @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime             @updatedAt @map("updated_at") @db.Timestamptz
 
   payer    Payer                @relation(fields: [payerId], references: [id])
   items    InsuranceClaimItem[]
@@ -3584,19 +3592,19 @@ model InsuranceClaim {
 
 // One invoice in a claim: amount claimed, settled and rejected.
 model InsuranceClaimItem {
-  id              String   @id @default(uuid()) @db.Uuid
-  tenantId        String   @map("tenant_id") @db.Uuid
-  claimId         String   @map("claim_id") @db.Uuid
-  invoiceId       String   @map("invoice_id") @db.Uuid
-  claimedAmount   Decimal  @map("claimed_amount") @db.Decimal(14, 2)
-  paidAmount      Decimal  @default(0) @map("paid_amount") @db.Decimal(14, 2)
+  id             String   @id @default(uuid()) @db.Uuid
+  tenantId       String   @map("tenant_id") @db.Uuid
+  claimId        String   @map("claim_id") @db.Uuid
+  invoiceId      String   @map("invoice_id") @db.Uuid
+  claimedAmount  Decimal  @map("claimed_amount") @db.Decimal(14, 2)
+  paidAmount     Decimal  @default(0) @map("paid_amount") @db.Decimal(14, 2)
   // Sum of the active rejections (InsuranceClaimRejection), kept by lib/coverage/claims.ts.
-  rejectedAmount  Decimal  @default(0) @map("rejected_amount") @db.Decimal(14, 2)
-  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  rejectedAmount Decimal  @default(0) @map("rejected_amount") @db.Decimal(14, 2)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
-  claim       InsuranceClaim           @relation(fields: [claimId], references: [id], onDelete: Cascade)
-  invoice     PatientInvoice           @relation(fields: [invoiceId], references: [id])
+  claim       InsuranceClaim            @relation(fields: [claimId], references: [id], onDelete: Cascade)
+  invoice     PatientInvoice            @relation(fields: [invoiceId], references: [id])
   allocations PayerPaymentAllocation[]
   rejections  InsuranceClaimRejection[]
 
@@ -3608,17 +3616,17 @@ model InsuranceClaimItem {
 
 // Money received from a payer, allocated to claim items.
 model PayerPayment {
-  id          String             @id @default(uuid()) @db.Uuid
-  tenantId    String             @map("tenant_id") @db.Uuid
-  payerId     String             @map("payer_id") @db.Uuid
-  claimId     String?            @map("claim_id") @db.Uuid
-  amount      Decimal            @db.Decimal(14, 2)
-  receivedAt  DateTime           @map("received_at") @db.Timestamptz
-  method      PayerPaymentMethod
-  reference   String?            @db.VarChar(120)
-  notes       String?
-  recordedById String            @map("recorded_by_id") @db.Uuid
-  createdAt   DateTime           @default(now()) @map("created_at") @db.Timestamptz
+  id           String             @id @default(uuid()) @db.Uuid
+  tenantId     String             @map("tenant_id") @db.Uuid
+  payerId      String             @map("payer_id") @db.Uuid
+  claimId      String?            @map("claim_id") @db.Uuid
+  amount       Decimal            @db.Decimal(14, 2)
+  receivedAt   DateTime           @map("received_at") @db.Timestamptz
+  method       PayerPaymentMethod
+  reference    String?            @db.VarChar(120)
+  notes        String?
+  recordedById String             @map("recorded_by_id") @db.Uuid
+  createdAt    DateTime           @default(now()) @map("created_at") @db.Timestamptz
   // Recorded by mistake: cancelled once nothing is allocated any more (excluded everywhere).
   status       PayerPaymentStatus @default(recorded)
   cancelledAt  DateTime?          @map("cancelled_at") @db.Timestamptz
@@ -3635,12 +3643,12 @@ model PayerPayment {
 }
 
 model PayerPaymentAllocation {
-  id          String   @id @default(uuid()) @db.Uuid
-  tenantId    String   @map("tenant_id") @db.Uuid
-  paymentId   String   @map("payment_id") @db.Uuid
-  claimItemId String   @map("claim_item_id") @db.Uuid
-  amount      Decimal  @db.Decimal(14, 2)
-  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+  id           String    @id @default(uuid()) @db.Uuid
+  tenantId     String    @map("tenant_id") @db.Uuid
+  paymentId    String    @map("payment_id") @db.Uuid
+  claimItemId  String    @map("claim_item_id") @db.Uuid
+  amount       Decimal   @db.Decimal(14, 2)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
   // Allocated by mistake: reversed (the amount goes back to the payment's unallocated balance).
   reversedAt   DateTime? @map("reversed_at") @db.Timestamptz
   reversedById String?   @map("reversed_by_id") @db.Uuid
@@ -3702,7 +3710,7 @@ model PayerPaymentRefund {
 }
 
 enum PatientRefundKind {
-  refund   // money given back to the patient
+  refund // money given back to the patient
   transfer // moved to another open invoice of the same patient
 
   @@schema("tenant_template")
@@ -3732,5 +3740,150 @@ model PatientRefund {
   @@index([tenantId, refundedAt])
   @@index([invoiceId])
   @@map("patient_refunds")
+  @@schema("tenant_template")
+}
+
+// =============================================================================
+// LOGISTICS: purchasing (docs/adr, CONTEXT.md)
+// =============================================================================
+
+enum PurchaseOrderStatus {
+  draft
+  approved
+  partially_received
+  received
+  // Closed by hand while part of it was never delivered.
+  closed
+  cancelled
+
+  @@schema("tenant_template")
+}
+
+enum ReceiptOrigin {
+  purchase_order
+  direct_purchase
+  donation
+  allocation
+
+  @@schema("tenant_template")
+}
+
+// Per facility, per kind and per year, so document numbers (BC-2026-0001) never collide.
+model DocumentSequence {
+  tenantId String @map("tenant_id") @db.Uuid
+  kind     String @db.VarChar(10)
+  year     Int
+  last     Int    @default(0)
+
+  @@id([tenantId, kind, year])
+  @@map("document_sequences")
+  @@schema("tenant_template")
+}
+
+model PurchaseOrder {
+  id           String              @id @default(uuid()) @db.Uuid
+  tenantId     String              @map("tenant_id") @db.Uuid
+  number       String              @db.VarChar(30)
+  supplierId   String              @map("supplier_id") @db.Uuid
+  status       PurchaseOrderStatus @default(draft)
+  expectedAt   DateTime?           @map("expected_at") @db.Date
+  notes        String?
+  currency     String              @default("XAF") @db.VarChar(6)
+  createdById  String              @map("created_by_id") @db.Uuid
+  approvedById String?             @map("approved_by_id") @db.Uuid
+  approvedAt   DateTime?           @map("approved_at") @db.Timestamptz
+  closedAt     DateTime?           @map("closed_at") @db.Timestamptz
+  // Reason of a cancellation or of a manual close.
+  closeReason  String?             @map("close_reason") @db.VarChar(500)
+  createdAt    DateTime            @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime            @updatedAt @map("updated_at") @db.Timestamptz
+
+  supplier Supplier            @relation(fields: [supplierId], references: [id])
+  lines    PurchaseOrderLine[]
+  receipts GoodsReceipt[]
+
+  @@unique([tenantId, number])
+  @@index([tenantId, status])
+  @@index([supplierId])
+  @@map("purchase_orders")
+  @@schema("tenant_template")
+}
+
+// Ordered in the packaging when there is one, else in stock units. `unitsPerPackage` is the
+// packaging's content at the time of the order: a later change never rewrites an order.
+model PurchaseOrderLine {
+  id              String   @id @default(uuid()) @db.Uuid
+  tenantId        String   @map("tenant_id") @db.Uuid
+  orderId         String   @map("order_id") @db.Uuid
+  itemId          String   @map("item_id") @db.Uuid
+  packagingId     String?  @map("packaging_id") @db.Uuid
+  quantity        Decimal  @db.Decimal(14, 3)
+  unitsPerPackage Decimal  @default(1) @map("units_per_package") @db.Decimal(14, 3)
+  // Price of one ordered unit (a package, or a stock unit without packaging).
+  unitPrice       Decimal  @map("unit_price") @db.Decimal(14, 2)
+  // In stock units.
+  receivedUnits   Decimal  @default(0) @map("received_units") @db.Decimal(14, 3)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  order        PurchaseOrder       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  item         MedicationInventory @relation(fields: [itemId], references: [id])
+  packaging    ArticlePackaging?   @relation(fields: [packagingId], references: [id])
+  receiptLines GoodsReceiptLine[]
+
+  @@index([orderId])
+  @@index([tenantId])
+  @@map("purchase_order_lines")
+  @@schema("tenant_template")
+}
+
+model GoodsReceipt {
+  id           String        @id @default(uuid()) @db.Uuid
+  tenantId     String        @map("tenant_id") @db.Uuid
+  number       String        @db.VarChar(30)
+  origin       ReceiptOrigin
+  orderId      String?       @map("order_id") @db.Uuid
+  supplierId   String?       @map("supplier_id") @db.Uuid
+  locationId   String        @map("location_id") @db.Uuid
+  // Required unless the receipt comes from an order.
+  reason       String?       @db.VarChar(255)
+  // Delivery note of the supplier.
+  reference    String?       @db.VarChar(80)
+  receivedAt   DateTime      @map("received_at") @db.Timestamptz
+  recordedById String        @map("recorded_by_id") @db.Uuid
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz
+
+  order    PurchaseOrder?     @relation(fields: [orderId], references: [id])
+  supplier Supplier?          @relation(fields: [supplierId], references: [id])
+  location StorageLocation    @relation(fields: [locationId], references: [id])
+  lines    GoodsReceiptLine[]
+
+  @@unique([tenantId, number])
+  @@index([tenantId, origin, receivedAt])
+  @@index([orderId])
+  @@map("goods_receipts")
+  @@schema("tenant_template")
+}
+
+model GoodsReceiptLine {
+  id          String    @id @default(uuid()) @db.Uuid
+  tenantId    String    @map("tenant_id") @db.Uuid
+  receiptId   String    @map("receipt_id") @db.Uuid
+  orderLineId String?   @map("order_line_id") @db.Uuid
+  itemId      String    @map("item_id") @db.Uuid
+  packagingId String?   @map("packaging_id") @db.Uuid
+  lotNumber   String    @map("lot_number") @db.VarChar(60)
+  expiryDate  DateTime? @map("expiry_date") @db.Date
+  // Stock units received, and what they cost per stock unit.
+  quantity    Decimal   @db.Decimal(14, 3)
+  unitCost    Decimal?  @map("unit_cost") @db.Decimal(12, 2)
+
+  receipt   GoodsReceipt        @relation(fields: [receiptId], references: [id], onDelete: Cascade)
+  orderLine PurchaseOrderLine?  @relation(fields: [orderLineId], references: [id])
+  item      MedicationInventory @relation(fields: [itemId], references: [id])
+  packaging ArticlePackaging?   @relation(fields: [packagingId], references: [id])
+
+  @@index([receiptId])
+  @@index([tenantId])
+  @@map("goods_receipt_lines")
   @@schema("tenant_template")
 }

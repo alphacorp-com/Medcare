@@ -37,13 +37,13 @@ type Result<T> = { ok: true; value: T } | { ok: false; error: StockInputError };
 
 const fail = (error: StockInputError) => ({ ok: false as const, error });
 
-function quantity(value: unknown, { allowZero = false } = {}): number | null {
+export function quantity(value: unknown, { allowZero = false } = {}): number | null {
   const n = typeof value === "string" && value.trim() !== "" ? Number(value) : value;
   if (typeof n !== "number" || !Number.isInteger(n) || n > MAX_MOVEMENT_QUANTITY) return null;
   return n > 0 || (allowZero && n === 0) ? n : null;
 }
 
-function text(value: unknown, max: number): string | null | undefined {
+export function text(value: unknown, max: number): string | null | undefined {
   if (value === undefined || value === null || value === "") return null;
   if (typeof value !== "string") return undefined;
   const trimmed = value.trim();
@@ -51,7 +51,7 @@ function text(value: unknown, max: number): string | null | undefined {
 }
 
 // YYYY-MM-DD → UTC midnight (the @db.Date convention).
-function calendarDate(value: unknown): Date | null | undefined {
+export function calendarDate(value: unknown): Date | null | undefined {
   if (value === undefined || value === null || value === "") return null;
   if (typeof value !== "string" || !DATE_RE.test(value)) return undefined;
   const date = new Date(`${value}T00:00:00Z`);
@@ -60,7 +60,7 @@ function calendarDate(value: unknown): Date | null | undefined {
 
 // When the movement happened: a date (YYYY-MM-DD, recorded at noon UTC so it stays on that
 // day in every Cameroonian time zone) or now; never in the future.
-function occurredAt(value: unknown, now: Date): Date | StockInputError {
+export function occurredAt(value: unknown, now: Date): Date | StockInputError {
   if (value === undefined || value === null || value === "") return now;
   const day = calendarDate(value);
   if (!day) return "invalid_date";
@@ -69,7 +69,7 @@ function occurredAt(value: unknown, now: Date): Date | StockInputError {
   return at > now ? now : at;
 }
 
-function uuid(value: unknown): string | null {
+export function uuid(value: unknown): string | null {
   return typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value) ? value : null;
 }
 
