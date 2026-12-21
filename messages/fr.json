@@ -4429,7 +4429,14 @@
       "lot_expiry_mismatch": "Ce numéro de lot existe déjà avec une autre date de péremption.",
       "invalid_supplier": "Choisissez un fournisseur.",
       "invalid_article": "Choisissez un article sur chaque ligne.",
-      "receipt_not_found": "Réception introuvable."
+      "receipt_not_found": "Réception introuvable.",
+      "request_not_found": "Demande de prix introuvable.",
+      "quote_not_found": "Devis introuvable.",
+      "quote_expired": "Ce devis a dépassé sa date de validité.",
+      "invalid_suppliers": "Choisissez au moins un fournisseur.",
+      "invalid_request": "Demande de prix invalide.",
+      "invalid_reference": "Référence trop longue (80 caractères au plus).",
+      "invalid_expected_date": "Date invalide."
     },
     "articles": {
       "tab": "Articles",
@@ -4546,6 +4553,47 @@
         "delivered_by": "Livré par",
         "blocked": "Le navigateur a bloqué la fenêtre d'impression."
       }
+    },
+    "quotes": {
+      "tab": "Devis",
+      "new_request": "Nouvelle demande de prix",
+      "new_quote": "Enregistrer un devis",
+      "requests_title": "Demandes de prix",
+      "requests_empty": "Aucune demande de prix.",
+      "quotes_title": "Devis des fournisseurs",
+      "quotes_empty": "Aucun devis.",
+      "request_summary": "{lines} ligne(s) · {suppliers} fournisseur(s) · {quotes} devis",
+      "request_status": {
+        "open": "Ouverte",
+        "closed": "Clôturée"
+      },
+      "quote_status": {
+        "received": "Reçu",
+        "accepted": "Accepté",
+        "rejected": "Refusé"
+      },
+      "without_request": "Sans demande de prix",
+      "suppliers_consulted": "Fournisseurs consultés",
+      "notes": "Remarques",
+      "create_request": "Créer la demande",
+      "article": "Article",
+      "quantity": "Quantité",
+      "offered_price": "Prix proposé",
+      "no_quotes_yet": "Aucun devis reçu pour le moment.",
+      "best_price_hint": "Le meilleur prix de chaque ligne est en vert.",
+      "print": "Imprimer",
+      "print_request_title": "DEMANDE DE PRIX",
+      "print_blocked": "Le navigateur a bloqué la fenêtre d'impression.",
+      "prepared_by": "Établi par",
+      "record_quote": "Enregistrer un devis reçu",
+      "close_request": "Clôturer la demande",
+      "supplier": "Fournisseur",
+      "supplier_reference": "Référence du devis chez le fournisseur",
+      "valid_until": "Valable jusqu'au",
+      "save_quote": "Enregistrer le devis",
+      "accept": "Accepter (crée un brouillon de commande)",
+      "reject": "Refuser",
+      "order_created": "Brouillon de commande créé : à approuver dans l'onglet Commandes."
     }
   }
 }

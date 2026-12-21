@@ -38,6 +38,13 @@ const KNOWN_ERRORS = [
   "invalid_supplier",
   "invalid_article",
   "receipt_not_found",
+  "request_not_found",
+  "quote_not_found",
+  "quote_expired",
+  "invalid_suppliers",
+  "invalid_request",
+  "invalid_reference",
+  "invalid_expected_date",
 ] as const;
 
 export function useLogisticsError() {

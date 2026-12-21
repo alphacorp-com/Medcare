@@ -1243,12 +1243,15 @@ model MedicationInventory {
 
   // `stock` is the sum of the lots' quantities, kept in step by lib/stock in the same
   // transaction as every movement; it is never written directly.
-  lots         StockLot[]
-  movements    StockMovement[]
-  openVials    StockOpenVial[]
-  packagings   ArticlePackaging[]
-  orderLines   PurchaseOrderLine[]
-  receiptLines GoodsReceiptLine[]
+  lots              StockLot[]
+  movements         StockMovement[]
+  openVials         StockOpenVial[]
+  packagings        ArticlePackaging[]
+  orderLines        PurchaseOrderLine[]
+  receiptLines      GoodsReceiptLine[]
+  priceRequestLines PriceRequestLine[]
+  quoteLines        SupplierQuoteLine[]
+  supplierPrices    SupplierPrice[]
 
   @@index([tenantId])
   @@index([tenantId, vaccineAntigenCode])
@@ -1902,9 +1905,12 @@ model ArticlePackaging {
   isActive        Boolean  @default(true) @map("is_active")
   createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
 
-  item         MedicationInventory @relation(fields: [itemId], references: [id])
-  orderLines   PurchaseOrderLine[]
-  receiptLines GoodsReceiptLine[]
+  item              MedicationInventory @relation(fields: [itemId], references: [id])
+  orderLines        PurchaseOrderLine[]
+  receiptLines      GoodsReceiptLine[]
+  priceRequestLines PriceRequestLine[]
+  quoteLines        SupplierQuoteLine[]
+  supplierPrices    SupplierPrice[]
 
   @@unique([itemId, name])
   @@index([tenantId])
@@ -1927,6 +1933,9 @@ model Supplier {
 
   purchaseOrders PurchaseOrder[]
   goodsReceipts  GoodsReceipt[]
+  priceRequests  PriceRequestSupplier[]
+  quotes         SupplierQuote[]
+  prices         SupplierPrice[]
 
   @@unique([tenantId, code])
   @@index([tenantId])
@@ -3795,12 +3804,15 @@ model PurchaseOrder {
   closedAt     DateTime?           @map("closed_at") @db.Timestamptz
   // Reason of a cancellation or of a manual close.
   closeReason  String?             @map("close_reason") @db.VarChar(500)
+  // The supplier quote this order was made from, when it was.
+  quoteId      String?             @map("quote_id") @db.Uuid
   createdAt    DateTime            @default(now()) @map("created_at") @db.Timestamptz
   updatedAt    DateTime            @updatedAt @map("updated_at") @db.Timestamptz
 
   supplier Supplier            @relation(fields: [supplierId], references: [id])
   lines    PurchaseOrderLine[]
   receipts GoodsReceipt[]
+  quote    SupplierQuote?      @relation(fields: [quoteId], references: [id])
 
   @@unique([tenantId, number])
   @@index([tenantId, status])
@@ -3885,5 +3897,143 @@ model GoodsReceiptLine {
   @@index([receiptId])
   @@index([tenantId])
   @@map("goods_receipt_lines")
+  @@schema("tenant_template")
+}
+
+// ── Price requests and supplier quotes (optional steps before an order) ─────
+
+enum PriceRequestStatus {
+  open
+  closed
+
+  @@schema("tenant_template")
+}
+
+enum QuoteStatus {
+  received
+  accepted
+  rejected
+
+  @@schema("tenant_template")
+}
+
+// What the facility asks several suppliers to quote (DP-2026-0001).
+model PriceRequest {
+  id          String             @id @default(uuid()) @db.Uuid
+  tenantId    String             @map("tenant_id") @db.Uuid
+  number      String             @db.VarChar(30)
+  status      PriceRequestStatus @default(open)
+  notes       String?
+  createdById String             @map("created_by_id") @db.Uuid
+  createdAt   DateTime           @default(now()) @map("created_at") @db.Timestamptz
+  closedAt    DateTime?          @map("closed_at") @db.Timestamptz
+
+  lines     PriceRequestLine[]
+  suppliers PriceRequestSupplier[]
+  quotes    SupplierQuote[]
+
+  @@unique([tenantId, number])
+  @@index([tenantId, status])
+  @@map("price_requests")
+  @@schema("tenant_template")
+}
+
+model PriceRequestLine {
+  id          String  @id @default(uuid()) @db.Uuid
+  tenantId    String  @map("tenant_id") @db.Uuid
+  requestId   String  @map("request_id") @db.Uuid
+  itemId      String  @map("item_id") @db.Uuid
+  packagingId String? @map("packaging_id") @db.Uuid
+  quantity    Decimal @db.Decimal(14, 3)
+
+  request   PriceRequest        @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  item      MedicationInventory @relation(fields: [itemId], references: [id])
+  packaging ArticlePackaging?   @relation(fields: [packagingId], references: [id])
+
+  @@index([requestId])
+  @@map("price_request_lines")
+  @@schema("tenant_template")
+}
+
+// The suppliers consulted.
+model PriceRequestSupplier {
+  requestId  String @map("request_id") @db.Uuid
+  supplierId String @map("supplier_id") @db.Uuid
+  tenantId   String @map("tenant_id") @db.Uuid
+
+  request  PriceRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  supplier Supplier     @relation(fields: [supplierId], references: [id])
+
+  @@id([requestId, supplierId])
+  @@map("price_request_suppliers")
+  @@schema("tenant_template")
+}
+
+// A supplier's offer (DV-2026-0001), answering a price request or not.
+model SupplierQuote {
+  id          String      @id @default(uuid()) @db.Uuid
+  tenantId    String      @map("tenant_id") @db.Uuid
+  number      String      @db.VarChar(30)
+  supplierId  String      @map("supplier_id") @db.Uuid
+  requestId   String?     @map("request_id") @db.Uuid
+  // The supplier's own reference for the offer.
+  reference   String?     @db.VarChar(80)
+  validUntil  DateTime?   @map("valid_until") @db.Date
+  status      QuoteStatus @default(received)
+  notes       String?
+  createdById String      @map("created_by_id") @db.Uuid
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz
+
+  supplier Supplier            @relation(fields: [supplierId], references: [id])
+  request  PriceRequest?       @relation(fields: [requestId], references: [id])
+  lines    SupplierQuoteLine[]
+  orders   PurchaseOrder[]
+
+  @@unique([tenantId, number])
+  @@index([tenantId, status])
+  @@index([requestId])
+  @@map("supplier_quotes")
+  @@schema("tenant_template")
+}
+
+model SupplierQuoteLine {
+  id          String  @id @default(uuid()) @db.Uuid
+  tenantId    String  @map("tenant_id") @db.Uuid
+  quoteId     String  @map("quote_id") @db.Uuid
+  itemId      String  @map("item_id") @db.Uuid
+  packagingId String? @map("packaging_id") @db.Uuid
+  quantity    Decimal @db.Decimal(14, 3)
+  // Price of one quoted unit (a package, or a stock unit without packaging).
+  unitPrice   Decimal @map("unit_price") @db.Decimal(14, 2)
+
+  quote     SupplierQuote       @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  item      MedicationInventory @relation(fields: [itemId], references: [id])
+  packaging ArticlePackaging?   @relation(fields: [packagingId], references: [id])
+
+  @@index([quoteId])
+  @@map("supplier_quote_lines")
+  @@schema("tenant_template")
+}
+
+// The last known price of an article at a supplier, kept up to date by accepted quotes and
+// approved orders. A suggestion when ordering, never applied silently. One row per
+// supplier, article and packaging (unique indexes in the migration: packaging may be null).
+model SupplierPrice {
+  id          String   @id @default(uuid()) @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid
+  supplierId  String   @map("supplier_id") @db.Uuid
+  itemId      String   @map("item_id") @db.Uuid
+  packagingId String?  @map("packaging_id") @db.Uuid
+  unitPrice   Decimal  @map("unit_price") @db.Decimal(14, 2)
+  // "quote" or "order": where the price comes from.
+  source      String   @db.VarChar(10)
+  updatedAt   DateTime @default(now()) @map("updated_at") @db.Timestamptz
+
+  supplier  Supplier            @relation(fields: [supplierId], references: [id])
+  item      MedicationInventory @relation(fields: [itemId], references: [id])
+  packaging ArticlePackaging?   @relation(fields: [packagingId], references: [id])
+
+  @@index([tenantId, supplierId])
+  @@map("supplier_prices")
   @@schema("tenant_template")
 }

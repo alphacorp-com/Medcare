@@ -16,7 +16,8 @@ export async function jsonBody(request: Request): Promise<Record<string, unknown
 // 422: the body points at something unknown to this facility.
 export function purchasingFailure(error: unknown): NextResponse | null {
   if (error instanceof PurchasingError) {
-    const status = error.code === "order_not_found" ? 404 : error.code === "invalid_status" || error.code === "over_receipt" ? 409 : 422;
+    const notFound = ["order_not_found", "request_not_found", "quote_not_found"];
+    const status = notFound.includes(error.code) ? 404 : ["invalid_status", "over_receipt", "quote_expired"].includes(error.code) ? 409 : 422;
     return NextResponse.json({ error: error.code, ...(error.line === undefined ? {} : { line: error.line }), success: false }, { status });
   }
   if (error instanceof StockError) {

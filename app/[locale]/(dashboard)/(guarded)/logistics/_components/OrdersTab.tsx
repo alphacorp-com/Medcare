@@ -12,6 +12,7 @@ import { apiFetch } from "@/lib/api-client";
 import { ArticleLines, emptyLine, type LineDraft } from "./ArticleLines";
 import { useStockReferences } from "./ArticleForm";
 import { printDocument, useFacility } from "./print";
+import { useSupplierPrices } from "./supplier-prices";
 import { QueryState, useLogisticsError } from "./query-state";
 
 type Status = "draft" | "approved" | "partially_received" | "received" | "closed" | "cancelled";
@@ -69,6 +70,7 @@ function OrderForm({ order, onDone }: { order?: OrderDetail; onDone: () => void 
   const [supplierId, setSupplierId] = useState(order?.supplier.id ?? "");
   const [expectedAt, setExpectedAt] = useState(order?.expectedAt?.slice(0, 10) ?? "");
   const [notes, setNotes] = useState(order?.notes ?? "");
+  const prices = useSupplierPrices(supplierId);
   const [lines, setLines] = useState<LineDraft[]>(
     order ? order.lines.map((l) => ({ ...emptyLine(), itemId: l.itemId, packagingId: l.packagingId ?? "", quantity: String(l.quantity), price: String(l.unitPrice) })) : [emptyLine()]
   );
@@ -99,7 +101,7 @@ function OrderForm({ order, onDone }: { order?: OrderDetail; onDone: () => void 
       </select>
       <Input aria-label={t("expected")} type="date" value={expectedAt} onChange={(e) => setExpectedAt(e.target.value)} />
       <Input aria-label={t("notes")} placeholder={t("notes")} value={notes} onChange={(e) => setNotes(e.target.value)} />
-      <ArticleLines mode="order" lines={lines} onChange={setLines} />
+      <ArticleLines mode="order" lines={lines} onChange={setLines} suggest={prices} />
       <Button type="submit" className="w-full" disabled={save.isPending}>{t("create_draft")}</Button>
     </form>
   );

@@ -6,6 +6,7 @@ import { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { recordAuditEvent } from "@/lib/audit";
 import { nextDocumentNumber } from "@/lib/logistics/numbering";
+import { recordSupplierPrices } from "@/lib/logistics/supplier-prices";
 import { costPerStockUnit, orderedUnits, remainingUnits, statusAfterReceipt } from "@/lib/logistics/purchasing-math";
 import type { DirectReceiptInput, OrderInput, OrderReceiptInput } from "@/lib/logistics/purchasing-input";
 import { receiveStock } from "@/lib/stock/movements";
@@ -19,6 +20,9 @@ export type PurchasingErrorCode =
   | "article_not_found"
   | "packaging_not_found"
   | "order_not_found"
+  | "request_not_found"
+  | "quote_not_found"
+  | "quote_expired"
   | "invalid_status"
   | "order_line_not_found"
   | "over_receipt"
@@ -46,7 +50,7 @@ const audit = (actor: Actor, action: string, resourceType: string, resourceId: s
 
 // ── Reference data ──────────────────────────────────────────────────────────
 
-async function activeSupplier(tx: Tx, tenantId: string, supplierId: string) {
+export async function activeSupplier(tx: Tx, tenantId: string, supplierId: string) {
   const supplier = await tx.supplier.findFirst({ where: { id: supplierId, tenantId }, select: { id: true, isActive: true } });
   if (!supplier) throw new PurchasingError("supplier_not_found");
   if (!supplier.isActive) throw new PurchasingError("supplier_inactive");
@@ -54,7 +58,7 @@ async function activeSupplier(tx: Tx, tenantId: string, supplierId: string) {
 
 // Stock units in one ordered unit (a packaging's content, or 1 without packaging). The article
 // and the packaging must belong to the facility, the packaging to that article and be active.
-async function unitsPerPackage(tx: Tx, tenantId: string, lines: { itemId: string; packagingId: string | null }[]): Promise<number[]> {
+export async function unitsPerPackage(tx: Tx, tenantId: string, lines: { itemId: string; packagingId: string | null }[]): Promise<number[]> {
   const itemIds = [...new Set(lines.map((l) => l.itemId))];
   const items = await tx.medicationInventory.findMany({ where: { tenantId, id: { in: itemIds } }, select: { id: true } });
   const known = new Set(items.map((i) => i.id));
@@ -94,23 +98,28 @@ async function lineData(tx: Tx, tenantId: string, input: OrderInput) {
   }));
 }
 
+// Draft order, inside the caller's transaction (a quote's acceptance creates its order in the
+// same one). `quoteId` links an order to the quote it comes from.
+export async function createOrderInTx(tx: Tx, actor: Actor, input: OrderInput, quoteId: string | null = null) {
+  await activeSupplier(tx, actor.tenantId, input.supplierId);
+  const lines = await lineData(tx, actor.tenantId, input);
+  return tx.purchaseOrder.create({
+    data: {
+      tenantId: actor.tenantId,
+      number: await nextDocumentNumber(tx, actor.tenantId, "BC"),
+      supplierId: input.supplierId,
+      expectedAt: input.expectedAt,
+      notes: input.notes,
+      createdById: actor.userId,
+      quoteId,
+      lines: { create: lines },
+    },
+    select: { id: true, number: true },
+  });
+}
+
 export async function createOrder(actor: Actor, input: OrderInput) {
-  const order = await prisma.$transaction(async (tx) => {
-    await activeSupplier(tx, actor.tenantId, input.supplierId);
-    const lines = await lineData(tx, actor.tenantId, input);
-    return tx.purchaseOrder.create({
-      data: {
-        tenantId: actor.tenantId,
-        number: await nextDocumentNumber(tx, actor.tenantId, "BC"),
-        supplierId: input.supplierId,
-        expectedAt: input.expectedAt,
-        notes: input.notes,
-        createdById: actor.userId,
-        lines: { create: lines },
-      },
-      select: { id: true, number: true },
-    });
-  }, TX_OPTIONS);
+  const order = await prisma.$transaction((tx) => createOrderInTx(tx, actor, input), TX_OPTIONS);
   await audit(actor, "logistics.order.create", "PurchaseOrder", order.id, { number: order.number, supplierId: input.supplierId, lines: input.lines.length });
   return order;
 }
@@ -145,11 +154,17 @@ export async function updateDraftOrder(actor: Actor, orderId: string, input: Ord
 export async function approveOrder(actor: Actor, orderId: string) {
   const order = await prisma.purchaseOrder.findFirst({ where: { id: orderId, tenantId: actor.tenantId }, select: { createdById: true } });
   if (!order) throw new PurchasingError("order_not_found");
-  const changed = await prisma.purchaseOrder.updateMany({
-    where: { id: orderId, tenantId: actor.tenantId, status: "draft" },
-    data: { status: "approved", approvedById: actor.userId, approvedAt: new Date() },
-  });
-  if (changed.count === 0) throw new PurchasingError("invalid_status");
+  await prisma.$transaction(async (tx) => {
+    const changed = await tx.purchaseOrder.updateMany({
+      where: { id: orderId, tenantId: actor.tenantId, status: "draft" },
+      data: { status: "approved", approvedById: actor.userId, approvedAt: new Date() },
+    });
+    if (changed.count === 0) throw new PurchasingError("invalid_status");
+    // What was ordered becomes the supplier's last known price.
+    const lines = await tx.purchaseOrderLine.findMany({ where: { orderId, tenantId: actor.tenantId }, select: { itemId: true, packagingId: true, unitPrice: true } });
+    const supplier = await tx.purchaseOrder.findUniqueOrThrow({ where: { id: orderId }, select: { supplierId: true } });
+    await recordSupplierPrices(tx, actor.tenantId, supplier.supplierId, lines.map((l) => ({ ...l, unitPrice: toQuantity(l.unitPrice) })), "order");
+  }, TX_OPTIONS);
   await audit(actor, "logistics.order.approve", "PurchaseOrder", orderId, { createdById: order.createdById, selfApproved: order.createdById === actor.userId });
 }
 

@@ -9,9 +9,10 @@ import { useAppStore } from "@/lib/store/useAppStore";
 import { DepotsTab } from "./_components/DepotsTab";
 import { ArticlesTab } from "./_components/ArticlesTab";
 import { OrdersTab } from "./_components/OrdersTab";
+import { QuotesTab } from "./_components/QuotesTab";
 import { ReceiptsTab } from "./_components/ReceiptsTab";
 
-const TABS = ["depots", "articles", "orders", "receipts"] as const;
+const TABS = ["depots", "articles", "quotes", "orders", "receipts"] as const;
 
 function LogisticsContent() {
   const t = useTranslations("logistics");
@@ -43,6 +44,7 @@ function LogisticsContent() {
         <TabsList>
           <TabsTrigger value="depots">{t("depots.tab")}</TabsTrigger>
           <TabsTrigger value="articles">{t("articles.tab")}</TabsTrigger>
+          <TabsTrigger value="quotes">{t("quotes.tab")}</TabsTrigger>
           <TabsTrigger value="orders">{t("orders.tab")}</TabsTrigger>
           <TabsTrigger value="receipts">{t("receipts.tab")}</TabsTrigger>
         </TabsList>
@@ -50,6 +52,7 @@ function LogisticsContent() {
         <TabsContent value="articles">
           <ArticlesTab canCreate={hasPermission("MODULE_LOGISTICS", "create")} canUpdate={hasPermission("MODULE_LOGISTICS", "update")} />
         </TabsContent>
+        <TabsContent value="quotes"><QuotesTab canCreate={hasPermission("MODULE_LOGISTICS", "create")} canUpdate={hasPermission("MODULE_LOGISTICS", "update")} /></TabsContent>
         <TabsContent value="orders">
           <OrdersTab canCreate={hasPermission("MODULE_LOGISTICS", "create")} canUpdate={hasPermission("MODULE_LOGISTICS", "update")} canApprove={hasPermission("MODULE_LOGISTICS", "validate")} />
         </TabsContent>

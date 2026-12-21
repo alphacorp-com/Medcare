@@ -4428,7 +4428,14 @@
       "lot_expiry_mismatch": "This lot number already exists with a different expiry date.",
       "invalid_supplier": "Choose a supplier.",
       "invalid_article": "Choose an article on every line.",
-      "receipt_not_found": "Receipt not found."
+      "receipt_not_found": "Receipt not found.",
+      "request_not_found": "Price request not found.",
+      "quote_not_found": "Quote not found.",
+      "quote_expired": "This quote is past its validity date.",
+      "invalid_suppliers": "Choose at least one supplier.",
+      "invalid_request": "Invalid price request.",
+      "invalid_reference": "Reference too long (80 characters at most).",
+      "invalid_expected_date": "Invalid date."
     },
     "articles": {
       "tab": "Articles",
@@ -4545,6 +4552,47 @@
         "delivered_by": "Delivered by",
         "blocked": "The browser blocked the print window."
       }
+    },
+    "quotes": {
+      "tab": "Quotes",
+      "new_request": "New price request",
+      "new_quote": "Record a quote",
+      "requests_title": "Price requests",
+      "requests_empty": "No price requests.",
+      "quotes_title": "Supplier quotes",
+      "quotes_empty": "No quotes.",
+      "request_summary": "{lines} line(s) · {suppliers} supplier(s) · {quotes} quote(s)",
+      "request_status": {
+        "open": "Open",
+        "closed": "Closed"
+      },
+      "quote_status": {
+        "received": "Received",
+        "accepted": "Accepted",
+        "rejected": "Rejected"
+      },
+      "without_request": "No price request",
+      "suppliers_consulted": "Suppliers consulted",
+      "notes": "Notes",
+      "create_request": "Create the request",
+      "article": "Article",
+      "quantity": "Quantity",
+      "offered_price": "Offered price",
+      "no_quotes_yet": "No quote received yet.",
+      "best_price_hint": "The best price of each line is in green.",
+      "print": "Print",
+      "print_request_title": "PRICE REQUEST",
+      "print_blocked": "The browser blocked the print window.",
+      "prepared_by": "Prepared by",
+      "record_quote": "Record a received quote",
+      "close_request": "Close the request",
+      "supplier": "Supplier",
+      "supplier_reference": "Supplier's quote reference",
+      "valid_until": "Valid until",
+      "save_quote": "Save the quote",
+      "accept": "Accept (creates a draft order)",
+      "reject": "Reject",
+      "order_created": "Draft order created: approve it in the Orders tab."
     }
   }
 }

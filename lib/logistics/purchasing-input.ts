@@ -32,11 +32,13 @@ export type PurchasingInputError =
   | "reason_required"
   | "invalid_reference"
   | "invalid_origin"
+  | "invalid_suppliers"
+  | "invalid_request"
   | "invalid_order_line"
   | "duplicate_order_line";
 
-type Result<T> = { ok: true; value: T } | { ok: false; error: PurchasingInputError; line?: number };
-const fail = (error: PurchasingInputError, line?: number) => ({ ok: false as const, error, ...(line === undefined ? {} : { line }) });
+export type Result<T> = { ok: true; value: T } | { ok: false; error: PurchasingInputError; line?: number };
+export const fail = (error: PurchasingInputError, line?: number) => ({ ok: false as const, error, ...(line === undefined ? {} : { line }) });
 
 function price(value: unknown): number | null | undefined {
   if (value === undefined || value === null || value === "") return null;
@@ -45,7 +47,7 @@ function price(value: unknown): number | null | undefined {
   return round2(n);
 }
 
-function lines(raw: unknown): Record<string, unknown>[] | PurchasingInputError {
+export function lines(raw: unknown): Record<string, unknown>[] | PurchasingInputError {
   if (!Array.isArray(raw) || raw.length === 0 || raw.some((entry) => !entry || typeof entry !== "object")) return "invalid_lines";
   if (raw.length > MAX_ORDER_LINES) return "too_many_lines";
   return raw as Record<string, unknown>[];

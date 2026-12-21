@@ -25,10 +25,19 @@ export function useArticleOptions() {
 }
 
 // Lines of an order (mode "order": price) or of an entry without order (mode "entry": lot, expiry, cost).
-export function ArticleLines({ lines, onChange, mode }: { lines: LineDraft[]; onChange: (lines: LineDraft[]) => void; mode: "order" | "entry" }) {
+// Mode "request": quantities only. `suggest` gives the supplier's last known price, used to fill an empty price.
+export function ArticleLines({ lines, onChange, mode, suggest }: { lines: LineDraft[]; onChange: (lines: LineDraft[]) => void; mode: "order" | "entry" | "request"; suggest?: (itemId: string, packagingId: string) => number | undefined }) {
   const t = useTranslations("logistics.lines");
   const articles = useArticleOptions();
-  const patch = (index: number, change: Partial<LineDraft>) => onChange(lines.map((line, i) => (i === index ? { ...line, ...change } : line)));
+  const patch = (index: number, change: Partial<LineDraft>) =>
+    onChange(
+      lines.map((line, i) => {
+        if (i !== index) return line;
+        const next = { ...line, ...change };
+        const suggested = ("itemId" in change || "packagingId" in change) && next.price === "" ? suggest?.(next.itemId, next.packagingId) : undefined;
+        return suggested === undefined ? next : { ...next, price: String(suggested) };
+      })
+    );
   return (
     <div className="space-y-2">
       {lines.map((line, index) => (
@@ -47,7 +56,7 @@ export function ArticleLines({ lines, onChange, mode }: { lines: LineDraft[]; on
           <PackagingSelect itemId={line.itemId} value={line.packagingId} onChange={(packagingId) => patch(index, { packagingId })} />
           <div className="grid grid-cols-2 gap-2">
             <Input aria-label={t("quantity")} placeholder={t("quantity")} inputMode="numeric" value={line.quantity} onChange={(e) => patch(index, { quantity: e.target.value })} />
-            <Input aria-label={mode === "order" ? t("unit_price") : t("unit_cost")} placeholder={mode === "order" ? t("unit_price") : t("unit_cost")} inputMode="decimal" value={line.price} onChange={(e) => patch(index, { price: e.target.value })} />
+            {mode !== "request" && <Input aria-label={mode === "order" ? t("unit_price") : t("unit_cost")} placeholder={mode === "order" ? t("unit_price") : t("unit_cost")} inputMode="decimal" value={line.price} onChange={(e) => patch(index, { price: e.target.value })} />}
             {mode === "entry" && (
               <>
                 <Input aria-label={t("lot")} placeholder={t("lot")} value={line.lotNumber} onChange={(e) => patch(index, { lotNumber: e.target.value })} />

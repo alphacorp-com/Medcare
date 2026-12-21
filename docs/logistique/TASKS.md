@@ -34,8 +34,9 @@ Routes ajoutées : `/api/v1/logistics/depots`, `/api/v1/logistics/articles` (lis
 
 ## Lot 2 : achats
 
-- [ ] Fournisseurs enrichis (prix par fournisseur)
-- [ ] Demande de prix et devis fournisseur
+- [x] ~~Prix par fournisseur : dernier prix connu par article et conditionnement, mis à jour par un devis accepté ou une commande approuvée, proposé (jamais imposé) dans le formulaire de commande~~
+- [x] ~~Demande de prix (DP-AAAA-NNNN, plusieurs fournisseurs, impression), devis fournisseur (DV-AAAA-NNNN), comparaison des prix, acceptation = brouillon de commande, refus, refus d'un devis périmé~~
+- [ ] Migration `20261222120000_logistics_quotes` à appliquer sur Neon (testée sur base jetable depuis zéro ; ajoute 6 tables et une colonne `quote_id` vide sur `purchase_orders`)
 - [x] ~~Bon de commande (brouillon, approbation par le droit `validate`, annulation, clôture avec motif), numérotation BC-AAAA-NNNN, audit~~
 - [x] ~~Réception avec origine (commande, achat direct, don, dotation), réception partielle, coût d'achat par unité de stock, blocage de la sur-réception~~
 - [x] ~~Rapport des entrées sans bon de commande (filtre « Sans commande », motif affiché)~~
