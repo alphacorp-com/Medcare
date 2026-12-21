@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { parseDepotRole, parsePackaging, toStockUnits } from "./input";
+import { parseDepotRole, parsePackaging, pickArticleFields, toStockUnits } from "./input";
 
 describe("packaging", () => {
   it("accepts a named group of several stock units", () => {
@@ -33,5 +33,12 @@ describe("depot role", () => {
   it("refuses an untracked central store and non-boolean values", () => {
     assert.deepEqual(parseDepotRole({ isCentral: true, isTracked: false }, ordinary), { ok: false, error: "central_depot_is_tracked" });
     assert.deepEqual(parseDepotRole({ isCentral: "yes" }, ordinary), { ok: false, error: "invalid_depot_role" });
+  });
+});
+
+describe("article fields", () => {
+  it("drops the stock, the sale price and the health fields", () => {
+    const sent = { name: "Gant", threshold: 5, stock: 99, unitPrice: 10, vaccineAntigenCode: "BCG", rma3Category: "tracer", tenantId: "x" };
+    assert.deepEqual(pickArticleFields(sent), { name: "Gant", threshold: 5 });
   });
 });

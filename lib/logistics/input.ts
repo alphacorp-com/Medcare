@@ -43,3 +43,11 @@ export function parseDepotRole(body: Record<string, unknown>, current: DepotRole
   if (isCentral && !isTracked) return { ok: false, error: "central_depot_is_tracked" };
   return { ok: true, value: { isCentral, isTracked } };
 }
+
+// What Logistics may set on an article. Sale price and health fields (vaccine, RMA3) stay with
+// the pharmacy (docs/adr/0004): anything else sent by the browser is dropped.
+export const LOGISTICS_ARTICLE_FIELDS = ["name", "manufacturer", "category", "unit", "threshold", "storageLocationId", "supplierId"] as const;
+
+export function pickArticleFields(body: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(LOGISTICS_ARTICLE_FIELDS.filter((key) => body[key] !== undefined).map((key) => [key, body[key]]));
+}

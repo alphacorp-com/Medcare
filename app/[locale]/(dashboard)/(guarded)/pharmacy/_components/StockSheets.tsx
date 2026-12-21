@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { createContext, useContext, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -18,8 +18,16 @@ import { useConfirm } from "@/components/providers/confirm-provider";
 // Receipt, loss and stock detail (lots, inventory count, journal) of one article. Every
 // quantity is applied server-side by lib/stock; these sheets only collect the input.
 
-const INVENTORY_KEY = ["pharmacy", "inventory"];
-const movementsKey = (itemId: string | undefined) => ["pharmacy", "inventory", itemId, "movements"];
+// Where these sheets send their requests and which lists they refresh. The default is the
+// pharmacy; another module (Logistics) provides its own. `defaultDepot` overrides the wording
+// of the depot used when none is chosen.
+export interface StockSheetsTarget {
+  articlesUrl: string;
+  queryKey: readonly string[];
+  defaultDepot?: { option: string; badge: string };
+}
+
+export const StockSheetsContext = createContext<StockSheetsTarget>({ articlesUrl: "/api/v1/pharmacy/inventory", queryKey: ["pharmacy", "inventory"] });
 
 interface MovementsResponse {
   dispensingLocationId: string | null;
@@ -49,16 +57,17 @@ function useRecordMovement(item: InventoryRow | null, onDone: () => void) {
   const queryClient = useQueryClient();
   const t = useTranslations("stock");
   const stockError = useStockErrorMessage();
+  const { articlesUrl, queryKey } = useContext(StockSheetsContext);
   return useMutation({
     mutationFn: (body: Record<string, unknown>) =>
-      apiFetch(`/api/v1/pharmacy/inventory/${item?.id}/movements`, {
+      apiFetch(`${articlesUrl}/${item?.id}/movements`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       }),
     onSuccess: async () => {
       toast.success(t("saved"));
-      await queryClient.invalidateQueries({ queryKey: INVENTORY_KEY });
+      await queryClient.invalidateQueries({ queryKey });
       onDone();
     },
     onError: (error) => toast.error(stockError(error instanceof Error ? error.message : null) ?? t("save_error")),
@@ -66,9 +75,10 @@ function useRecordMovement(item: InventoryRow | null, onDone: () => void) {
 }
 
 function useLotsAndMovements(item: InventoryRow | null, page = 1, pageSize = 10) {
+  const { articlesUrl, queryKey } = useContext(StockSheetsContext);
   return useQuery({
-    queryKey: [...movementsKey(item?.id), page, pageSize],
-    queryFn: () => apiFetch<MovementsResponse>(`/api/v1/pharmacy/inventory/${item?.id}/movements?page=${page}&pageSize=${pageSize}`),
+    queryKey: [...queryKey, item?.id, "movements", page, pageSize],
+    queryFn: () => apiFetch<MovementsResponse>(`${articlesUrl}/${item?.id}/movements?page=${page}&pageSize=${pageSize}`),
     enabled: Boolean(item),
   });
 }
@@ -96,6 +106,7 @@ export function ReceiptSheet({
     onOpenChange(false);
   };
   const mutation = useRecordMovement(item, close);
+  const { defaultDepot } = useContext(StockSheetsContext);
   const quantity = Number(form.quantity);
   const valid = form.lotNumber.trim() !== "" && Number.isInteger(quantity) && quantity > 0;
 
@@ -134,7 +145,7 @@ export function ReceiptSheet({
           </div>
           <Field label={t("receiving_location")}>
             <select value={form.locationId} onChange={(e) => setForm({ ...form, locationId: e.target.value })} className={selectClass}>
-              <option value="">{t("dispensing_location_default")}</option>
+              <option value="">{defaultDepot?.option ?? t("dispensing_location_default")}</option>
               {locations.filter((l) => l.id !== item?.storageLocationId).map((l) => (
                 <option key={l.id} value={l.id}>{l.name}</option>
               ))}
@@ -253,6 +264,7 @@ export function TransferSheet({
   onOpenChange: (open: boolean) => void;
 }) {
   const t = useTranslations("stock");
+  const { defaultDepot } = useContext(StockSheetsContext);
   const tc = useTranslations("common");
   const format = useFormatter();
   const empty = { lotId: "", toLocationId: "", quantity: "", reason: "", occurredAt: today() };
@@ -290,7 +302,7 @@ export function TransferSheet({
             <select value={form.toLocationId} onChange={(e) => setForm({ ...form, toLocationId: e.target.value })} className={selectClass} disabled={!lot}>
               <option value="">{tc("select_placeholder")}</option>
               {locations.filter((l) => l.id !== lot?.locationId).map((l) => (
-                <option key={l.id} value={l.id}>{l.name}{l.id === item?.storageLocationId ? ` (${t("dispensing_badge")})` : ""}</option>
+                <option key={l.id} value={l.id}>{l.name}{l.id === item?.storageLocationId ? ` (${defaultDepot?.badge ?? t("dispensing_badge")})` : ""}</option>
               ))}
             </select>
           </Field>
@@ -320,13 +332,14 @@ export function TransferSheet({
 // Open multi-dose vials of the article, with a discard action (doses left = wastage).
 function OpenVials({ vials }: { vials: OpenVialRow[] }) {
   const t = useTranslations("stock");
+  const { queryKey } = useContext(StockSheetsContext);
   const confirm = useConfirm();
   const format = useFormatter();
   const queryClient = useQueryClient();
   const stockError = useStockErrorMessage();
   const discard = useMutation({
     mutationFn: (id: string) => apiFetch(`/api/v1/stock/open-vials/${id}/discard`, { method: "POST" }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: INVENTORY_KEY }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey }),
     onError: (error) => toast.error(stockError(error instanceof Error ? error.message : null) ?? t("save_error")),
   });
   if (vials.length === 0) return null;
@@ -394,6 +407,7 @@ export function StockDetailSheet({ item, onOpenChange }: { item: InventoryRow | 
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const query = useLotsAndMovements(item, page, pageSize);
+  const { defaultDepot } = useContext(StockSheetsContext);
   const lots = query.data?.lots ?? [];
   const movements = query.data?.data ?? [];
   const date = (iso: string | null, withTime = false) =>
@@ -438,7 +452,7 @@ export function StockDetailSheet({ item, onOpenChange }: { item: InventoryRow | 
                             <td className="px-3 py-2">
                               {lot.locationName}
                               {lot.locationId === query.data?.dispensingLocationId && (
-                                <span className="ml-1 rounded bg-blue-50 px-1 py-0.5 text-[10px] font-semibold text-blue-700">{t("dispensing_badge")}</span>
+                                <span className="ml-1 rounded bg-blue-50 px-1 py-0.5 text-[10px] font-semibold text-blue-700">{defaultDepot?.badge ?? t("dispensing_badge")}</span>
                               )}
                             </td>
                             <td className="px-3 py-2">
@@ -455,7 +469,7 @@ export function StockDetailSheet({ item, onOpenChange }: { item: InventoryRow | 
                 )}
               </section>
 
-              <OpenVials vials={query.data?.openVials ?? []} />
+              <OpenVials vials={defaultDepot ? [] : query.data?.openVials ?? []} />
 
               <section className="space-y-2">
                 <h3 className="text-[10px] font-bold uppercase tracking-widest text-slate-500">{t("journal_title")}</h3>

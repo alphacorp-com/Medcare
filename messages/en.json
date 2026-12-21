@@ -580,7 +580,7 @@
     "confirm": "Confirm",
     "logistics": "Logistics",
     "nav_depots": "Depots",
-    "nav_packagings": "Packagings"
+    "nav_articles": "Articles"
   },
   "licensing": {
     "tenant_inactive_title": "Tenant Inactive",
@@ -4372,7 +4372,7 @@
   },
   "logistics": {
     "module_title": "Logistics",
-    "description": "Central store, depots and article packagings.",
+    "description": "Central store, depots and articles of the facility.",
     "depots": {
       "tab": "Depots",
       "help": "The central store receives deliveries. A tracked depot keeps its stock counted; for the others, what leaves the store is consumed.",
@@ -4385,10 +4385,6 @@
       "make_central": "Make central store"
     },
     "packagings": {
-      "tab": "Packagings",
-      "search": "Search an article",
-      "no_articles": "No article found.",
-      "manage": "Packagings",
       "title": "Packagings: {article}",
       "empty": "No packaging yet.",
       "unit": "units",
@@ -4406,7 +4402,38 @@
       "packaging_name_taken": "This article already has a packaging with that name.",
       "invalid_depot_role": "Invalid depot role.",
       "central_depot_is_tracked": "The central store is always tracked.",
-      "unknown": "The operation failed."
+      "unknown": "The operation failed.",
+      "invalid_field": "A field is invalid.",
+      "invalid_threshold": "The threshold must be a whole number, zero or more.",
+      "unknown_supplier": "Unknown supplier.",
+      "unknown_storage_location": "Unknown depot."
+    },
+    "articles": {
+      "tab": "Articles",
+      "search": "Search an article",
+      "empty": "No article found.",
+      "new": "New article",
+      "edit_title": "Edit article",
+      "name": "Name",
+      "category": "Category",
+      "manufacturer": "Manufacturer",
+      "unit": "Stock unit",
+      "threshold": "Alert threshold",
+      "depot": "Issuing depot",
+      "depot_default": "Central store (default)",
+      "supplier": "Usual supplier",
+      "save": "Save",
+      "in_stock": "In stock: {stock} {unit}",
+      "unit_fallback": "units",
+      "low": "Low stock",
+      "receipt": "Receipt",
+      "transfer": "Transfer",
+      "loss": "Loss",
+      "history": "Lots and history",
+      "packagings": "Packagings",
+      "edit": "Edit",
+      "default_depot_option": "Central store (default)",
+      "default_depot_badge": "default"
     }
   }
 }

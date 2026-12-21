@@ -123,7 +123,7 @@ export const NAV_ITEMS: NavItem[] = [
     group: "administrative",
     children: [
       { name: "nav_depots", href: "/logistics?tab=depots" },
-      { name: "nav_packagings", href: "/logistics?tab=packagings" },
+      { name: "nav_articles", href: "/logistics?tab=articles" },
     ],
   },
   {

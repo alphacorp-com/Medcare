@@ -7,9 +7,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useUrlTab } from "@/hooks/use-url-tab";
 import { useAppStore } from "@/lib/store/useAppStore";
 import { DepotsTab } from "./_components/DepotsTab";
-import { PackagingsTab } from "./_components/PackagingsTab";
+import { ArticlesTab } from "./_components/ArticlesTab";
 
-const TABS = ["depots", "packagings"] as const;
+const TABS = ["depots", "articles"] as const;
 
 function LogisticsContent() {
   const t = useTranslations("logistics");
@@ -40,11 +40,11 @@ function LogisticsContent() {
       <Tabs value={tab} onValueChange={(value) => setTab(value as (typeof TABS)[number])}>
         <TabsList>
           <TabsTrigger value="depots">{t("depots.tab")}</TabsTrigger>
-          <TabsTrigger value="packagings">{t("packagings.tab")}</TabsTrigger>
+          <TabsTrigger value="articles">{t("articles.tab")}</TabsTrigger>
         </TabsList>
         <TabsContent value="depots"><DepotsTab canUpdate={hasPermission("MODULE_LOGISTICS", "update")} /></TabsContent>
-        <TabsContent value="packagings">
-          <PackagingsTab canCreate={hasPermission("MODULE_LOGISTICS", "create")} canUpdate={hasPermission("MODULE_LOGISTICS", "update")} />
+        <TabsContent value="articles">
+          <ArticlesTab canCreate={hasPermission("MODULE_LOGISTICS", "create")} canUpdate={hasPermission("MODULE_LOGISTICS", "update")} />
         </TabsContent>
       </Tabs>
     </div>

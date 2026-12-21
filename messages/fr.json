@@ -580,7 +580,7 @@
     "confirm": "Confirmer",
     "logistics": "Logistique",
     "nav_depots": "Dépôts",
-    "nav_packagings": "Conditionnements"
+    "nav_articles": "Articles"
   },
   "licensing": {
     "tenant_inactive_title": "Tenant Inactif",
@@ -4373,7 +4373,7 @@
   },
   "logistics": {
     "module_title": "Logistique",
-    "description": "Magasin central, dépôts et conditionnements des articles.",
+    "description": "Magasin central, dépôts et articles de l'établissement.",
     "depots": {
       "tab": "Dépôts",
       "help": "Le magasin central reçoit les livraisons. Un dépôt suivi garde son stock compté ; pour les autres, ce qui sort du magasin est consommé.",
@@ -4386,10 +4386,6 @@
       "make_central": "Définir comme magasin central"
     },
     "packagings": {
-      "tab": "Conditionnements",
-      "search": "Rechercher un article",
-      "no_articles": "Aucun article trouvé.",
-      "manage": "Conditionnements",
       "title": "Conditionnements : {article}",
       "empty": "Aucun conditionnement.",
       "unit": "unités",
@@ -4407,7 +4403,38 @@
       "packaging_name_taken": "Cet article a déjà un conditionnement de ce nom.",
       "invalid_depot_role": "Rôle de dépôt invalide.",
       "central_depot_is_tracked": "Le magasin central est toujours suivi.",
-      "unknown": "L'opération a échoué."
+      "unknown": "L'opération a échoué.",
+      "invalid_field": "Un champ est invalide.",
+      "invalid_threshold": "Le seuil doit être un nombre entier positif ou nul.",
+      "unknown_supplier": "Fournisseur inconnu.",
+      "unknown_storage_location": "Dépôt inconnu."
+    },
+    "articles": {
+      "tab": "Articles",
+      "search": "Rechercher un article",
+      "empty": "Aucun article trouvé.",
+      "new": "Nouvel article",
+      "edit_title": "Modifier l'article",
+      "name": "Nom",
+      "category": "Catégorie",
+      "manufacturer": "Fabricant",
+      "unit": "Unité de stock",
+      "threshold": "Seuil d'alerte",
+      "depot": "Dépôt de sortie",
+      "depot_default": "Magasin central (par défaut)",
+      "supplier": "Fournisseur habituel",
+      "save": "Enregistrer",
+      "in_stock": "En stock : {stock} {unit}",
+      "unit_fallback": "unités",
+      "low": "Stock bas",
+      "receipt": "Réception",
+      "transfer": "Transfert",
+      "loss": "Perte",
+      "history": "Lots et historique",
+      "packagings": "Conditionnements",
+      "edit": "Modifier",
+      "default_depot_option": "Magasin central (par défaut)",
+      "default_depot_badge": "par défaut"
     }
   }
 }

@@ -12,6 +12,10 @@ const KNOWN_ERRORS = [
   "packaging_name_taken",
   "invalid_depot_role",
   "central_depot_is_tracked",
+  "invalid_field",
+  "invalid_threshold",
+  "unknown_supplier",
+  "unknown_storage_location",
 ] as const;
 
 export function useLogisticsError() {
