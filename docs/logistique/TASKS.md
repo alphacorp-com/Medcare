@@ -12,7 +12,7 @@ Vocabulaire : [CONTEXT.md](../../CONTEXT.md). Décisions : [ADR 0001 à 0004](..
 - [x] ~~Conserver la règle « entiers seulement » à la saisie, avec tests~~
 - [x] ~~Vérifier types, lint, tests~~
 - [x] ~~Essayer la migration sur une base de test, avec des données existantes~~
-- [ ] Appliquer la migration sur les bases en service (après sauvegarde et accord)
+- [x] ~~Appliquer la migration sur les bases en service (après sauvegarde et accord)~~
 
 Vérifié le 21/12/2026 : types, lint, 406 tests ; scénario du moteur de stock identique avant et après sur une base PostgreSQL jetable (PGlite) ; migration essayée sur des données existantes. Les écrans n'ont pas été essayés dans un navigateur.
 
@@ -20,18 +20,14 @@ Vérifié le 21/12/2026 : types, lint, 406 tests ; scénario du moteur de stock 
 
 - [ ] Catalogue d'articles généralisé (au-delà du médicament)
 - [ ] Sortir les champs de santé (antigène, RMA3) du cœur de la Logistique
-- [ ] Unité de stock et conditionnements
-  - [x] ~~Table, validation et API des conditionnements~~
-  - [ ] Écran
-- [ ] Magasin central et dépôts suivis
-  - [x] ~~Rôles des dépôts (schéma, validation, API)~~
-  - [ ] Écran
+- [x] ~~Unité de stock et conditionnements (table, API, écran)~~
+- [x] ~~Magasin central et dépôts suivis (schéma, API, écran)~~
 - [x] ~~Module sous licence `MODULE_LOGISTICS` (catalogue, contrôle de licence côté serveur, droits attribuables)~~
-  - [ ] Ajouter le code du module dans la console de licences AlphaCorp
-  - [ ] Entrée de menu et page Logistique
+  - [x] ~~Ajouter le code du module dans la console de licences AlphaCorp~~ (à déployer)
+  - [x] ~~Entrée de menu et page Logistique~~
 - [ ] Rôle magasinier et permissions (les mouvements de stock restent réservés au droit Pharmacie)
 
-Routes ajoutées : `/api/v1/logistics/depots` et `/api/v1/logistics/articles/[id]/packagings`. Vérifiées par types, lint et tests ; contraintes essayées sur une base jetable. **Pas encore appelées en conditions réelles** (session, licence). La migration `20261221130000_logistics_foundations` reste à appliquer avec celle du lot 0.
+Routes ajoutées : `/api/v1/logistics/depots` et `/api/v1/logistics/articles/[id]/packagings`. Vérifiées par types, lint et tests ; contraintes essayées sur une base jetable. Vérifiées de bout en bout avec une vraie session sur une base jetable (licence, droits, cloisonnement par établissement), et l'écran piloté dans Edge. Les migrations des lots 0 et 1 ont été appliquées sur la base Neon actuelle le 21/12/2026, avec des totaux de stock identiques avant et après.
 
 ## Lot 2 : achats
 
@@ -66,4 +62,5 @@ Routes ajoutées : `/api/v1/logistics/depots` et `/api/v1/logistics/articles/[id
 
 ## À traiter à part (constaté, non corrigé)
 
+- [ ] En-tête de l'application : quand le nom ou l'adresse de l'établissement manque, affiche ceux d'un hôpital précis (« Foumbot », clés `hospital_name` / `hospital_address`) au lieu d'un libellé neutre.
 - [ ] Journal de stock : les lignes d'une même sortie FEFO, antidatée ou suivie d'un recalcul, sont départagées par un identifiant aléatoire. Les soldes finaux sont justes, mais les soldes intermédiaires peuvent s'afficher dans un autre ordre que la sortie.

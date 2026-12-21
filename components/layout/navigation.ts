@@ -13,6 +13,7 @@ import {
   CalendarClock,
   ShieldPlus,
   ClipboardList,
+  Warehouse,
 } from "lucide-react";
 
 export type NavGroup = "clinical" | "administrative";
@@ -114,6 +115,17 @@ export const NAV_ITEMS: NavItem[] = [
   },
   { name: "surgery", href: "/surgery", icon: Syringe, module: "MODULE_SURGERY", group: "clinical" },
   { name: "radiology", href: "/radiology", icon: Activity, module: "MODULE_RADIOLOGY", group: "clinical" },
+  {
+    name: "logistics",
+    href: "/logistics",
+    icon: Warehouse,
+    module: "MODULE_LOGISTICS",
+    group: "administrative",
+    children: [
+      { name: "nav_depots", href: "/logistics?tab=depots" },
+      { name: "nav_packagings", href: "/logistics?tab=packagings" },
+    ],
+  },
   {
     name: "billing",
     href: "/billing",

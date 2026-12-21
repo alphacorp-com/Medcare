@@ -577,7 +577,10 @@
     "cpn_visits": "Visites CPN",
     "gravida_para": "Gestité/Parité",
     "invoice_generated": "Facture générée",
-    "confirm": "Confirmer"
+    "confirm": "Confirmer",
+    "logistics": "Logistique",
+    "nav_depots": "Dépôts",
+    "nav_packagings": "Conditionnements"
   },
   "licensing": {
     "tenant_inactive_title": "Tenant Inactif",
@@ -4369,6 +4372,42 @@
     }
   },
   "logistics": {
-    "module_title": "Logistique"
+    "module_title": "Logistique",
+    "description": "Magasin central, dépôts et conditionnements des articles.",
+    "depots": {
+      "tab": "Dépôts",
+      "help": "Le magasin central reçoit les livraisons. Un dépôt suivi garde son stock compté ; pour les autres, ce qui sort du magasin est consommé.",
+      "empty": "Aucun dépôt. Créez-en dans Paramètres.",
+      "central": "Magasin central",
+      "tracked": "Dépôt suivi",
+      "untracked": "Non suivi",
+      "start_tracking": "Suivre le stock",
+      "stop_tracking": "Ne plus suivre",
+      "make_central": "Définir comme magasin central"
+    },
+    "packagings": {
+      "tab": "Conditionnements",
+      "search": "Rechercher un article",
+      "no_articles": "Aucun article trouvé.",
+      "manage": "Conditionnements",
+      "title": "Conditionnements : {article}",
+      "empty": "Aucun conditionnement.",
+      "unit": "unités",
+      "name": "Nom",
+      "name_placeholder": "Boîte, carton…",
+      "units": "Contenu ({unit})",
+      "add": "Ajouter",
+      "deactivate": "Désactiver",
+      "reactivate": "Réactiver"
+    },
+    "errors": {
+      "module_not_licensed": "Le module Logistique n'est pas inclus dans votre licence.",
+      "invalid_name": "Le nom est obligatoire (60 caractères au plus).",
+      "invalid_units_per_package": "Le contenu doit être un nombre entier d'au moins 2.",
+      "packaging_name_taken": "Cet article a déjà un conditionnement de ce nom.",
+      "invalid_depot_role": "Rôle de dépôt invalide.",
+      "central_depot_is_tracked": "Le magasin central est toujours suivi.",
+      "unknown": "L'opération a échoué."
+    }
   }
 }

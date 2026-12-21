@@ -1,0 +1,60 @@
+"use client";
+
+import { Suspense } from "react";
+import { useTranslations } from "next-intl";
+import { PageLoader } from "@/components/shared/page-loader";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useUrlTab } from "@/hooks/use-url-tab";
+import { useAppStore } from "@/lib/store/useAppStore";
+import { DepotsTab } from "./_components/DepotsTab";
+import { PackagingsTab } from "./_components/PackagingsTab";
+
+const TABS = ["depots", "packagings"] as const;
+
+function LogisticsContent() {
+  const t = useTranslations("logistics");
+  const tc = useTranslations("common");
+  const [tab, setTab] = useUrlTab(TABS, "depots");
+  const hasModule = useAppStore((state) => state.hasModule);
+  // UI only: the routes check the licence and the permission server-side.
+  const hasPermission = useAppStore((state) => state.hasPermission);
+
+  if (!hasModule("MODULE_LOGISTICS")) {
+    return (
+      <div className="flex h-full items-center justify-center">
+        <div className="max-w-md rounded-lg border border-slate-200 bg-white p-8 text-center shadow-sm">
+          <h2 className="text-lg font-semibold text-slate-900">{tc("restricted_access")}</h2>
+          <p className="mt-2 text-sm text-slate-500">{t("description")}</p>
+          <p className="mt-4 text-xs font-medium text-blue-600">{tc("contact_admin")}</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <div>
+        <h1 className="text-xl font-bold text-slate-900">{t("module_title")}</h1>
+        <p className="text-xs text-slate-500">{t("description")}</p>
+      </div>
+      <Tabs value={tab} onValueChange={(value) => setTab(value as (typeof TABS)[number])}>
+        <TabsList>
+          <TabsTrigger value="depots">{t("depots.tab")}</TabsTrigger>
+          <TabsTrigger value="packagings">{t("packagings.tab")}</TabsTrigger>
+        </TabsList>
+        <TabsContent value="depots"><DepotsTab canUpdate={hasPermission("MODULE_LOGISTICS", "update")} /></TabsContent>
+        <TabsContent value="packagings">
+          <PackagingsTab canCreate={hasPermission("MODULE_LOGISTICS", "create")} canUpdate={hasPermission("MODULE_LOGISTICS", "update")} />
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}
+
+export default function LogisticsPage() {
+  return (
+    <Suspense fallback={<PageLoader />}>
+      <LogisticsContent />
+    </Suspense>
+  );
+}

@@ -577,7 +577,10 @@
     "cpn_visits": "CPN Visits",
     "gravida_para": "Gravida/Para",
     "invoice_generated": "Invoice generated",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "logistics": "Logistics",
+    "nav_depots": "Depots",
+    "nav_packagings": "Packagings"
   },
   "licensing": {
     "tenant_inactive_title": "Tenant Inactive",
@@ -4368,6 +4371,42 @@
     }
   },
   "logistics": {
-    "module_title": "Logistics"
+    "module_title": "Logistics",
+    "description": "Central store, depots and article packagings.",
+    "depots": {
+      "tab": "Depots",
+      "help": "The central store receives deliveries. A tracked depot keeps its stock counted; for the others, what leaves the store is consumed.",
+      "empty": "No depot yet. Create one in Settings.",
+      "central": "Central store",
+      "tracked": "Tracked depot",
+      "untracked": "Not tracked",
+      "start_tracking": "Track stock",
+      "stop_tracking": "Stop tracking",
+      "make_central": "Make central store"
+    },
+    "packagings": {
+      "tab": "Packagings",
+      "search": "Search an article",
+      "no_articles": "No article found.",
+      "manage": "Packagings",
+      "title": "Packagings: {article}",
+      "empty": "No packaging yet.",
+      "unit": "units",
+      "name": "Name",
+      "name_placeholder": "Box, carton…",
+      "units": "Content ({unit})",
+      "add": "Add",
+      "deactivate": "Deactivate",
+      "reactivate": "Reactivate"
+    },
+    "errors": {
+      "module_not_licensed": "The Logistics module is not included in your licence.",
+      "invalid_name": "A name is required (60 characters at most).",
+      "invalid_units_per_package": "The content must be a whole number of at least 2.",
+      "packaging_name_taken": "This article already has a packaging with that name.",
+      "invalid_depot_role": "Invalid depot role.",
+      "central_depot_is_tracked": "The central store is always tracked.",
+      "unknown": "The operation failed."
+    }
   }
 }
