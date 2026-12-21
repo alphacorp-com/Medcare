@@ -19,15 +19,18 @@ Vérifié le 21/12/2026 : types, lint, 406 tests ; scénario du moteur de stock 
 ## Lot 1 : socle
 
 - [ ] Catalogue d'articles généralisé (au-delà du médicament)
+  - [x] ~~Créer et modifier un article depuis la Logistique (sans prix de vente ni champs de santé)~~
+  - [ ] Type d'article (médicament, consommable, réactif, fourniture) : demande une colonne, donc une migration
 - [ ] Sortir les champs de santé (antigène, RMA3) du cœur de la Logistique
 - [x] ~~Unité de stock et conditionnements (table, API, écran)~~
 - [x] ~~Magasin central et dépôts suivis (schéma, API, écran)~~
 - [x] ~~Module sous licence `MODULE_LOGISTICS` (catalogue, contrôle de licence côté serveur, droits attribuables)~~
   - [x] ~~Ajouter le code du module dans la console de licences AlphaCorp~~ (à déployer)
   - [x] ~~Entrée de menu et page Logistique~~
-- [ ] Rôle magasinier et permissions (les mouvements de stock restent réservés au droit Pharmacie)
+- [x] ~~Rôle magasinier : réception, transfert, perte et inventaire depuis la Logistique, dépôt par défaut = magasin central (même code que la Pharmacie)~~
+  - [ ] Créer le profil « Magasinier » préconfiguré dans les rôles de l'établissement
 
-Routes ajoutées : `/api/v1/logistics/depots` et `/api/v1/logistics/articles/[id]/packagings`. Vérifiées par types, lint et tests ; contraintes essayées sur une base jetable. Vérifiées de bout en bout avec une vraie session sur une base jetable (licence, droits, cloisonnement par établissement), et l'écran piloté dans Edge. Les migrations des lots 0 et 1 ont été appliquées sur la base Neon actuelle le 21/12/2026, avec des totaux de stock identiques avant et après.
+Routes ajoutées : `/api/v1/logistics/depots`, `/api/v1/logistics/articles` (liste, création), `/articles/[id]` (modification), `/articles/[id]/movements` et `/articles/[id]/packagings`. Vérifiées par types, lint et tests ; contraintes essayées sur une base jetable. Vérifiées de bout en bout avec une vraie session sur une base jetable (licence, droits, cloisonnement par établissement), et l'écran piloté dans Edge. Les migrations des lots 0 et 1 ont été appliquées sur la base Neon actuelle le 21/12/2026, avec des totaux de stock identiques avant et après.
 
 ## Lot 2 : achats
 
