@@ -4,15 +4,18 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { apiFetch } from "@/lib/api-client";
 import { ArticleLines, emptyLine, type LineDraft } from "./ArticleLines";
 import { useStockReferences } from "./ArticleForm";
+import { printDocument, useFacility } from "./print";
 import { QueryState, useLogisticsError } from "./query-state";
 
 type Origin = "purchase_order" | "direct_purchase" | "donation" | "allocation";
+type ReceiptDetail = ReceiptRow & { reference: string | null; location: { name: string }; lines: { id: string; lotNumber: string; expiryDate: string | null; quantity: number; item: { name: string }; packaging: { name: string } | null }[] };
 type ReceiptRow = { id: string; number: string; origin: Origin; reason: string | null; receivedAt: string; lineCount: number; supplier: { name: string } | null; order: { number: string } | null };
 
 const KEY = ["logistics", "receipts"];
@@ -22,6 +25,33 @@ export function ReceiptsTab({ canCreate }: { canCreate: boolean }) {
   const t = useTranslations("logistics.receipts");
   const [withoutOrder, setWithoutOrder] = useState(false);
   const [creating, setCreating] = useState(false);
+  const facility = useFacility();
+  const message = useLogisticsError();
+  const print = async (id: string) => {
+    try {
+      const { data: r } = await apiFetch<{ data: ReceiptDetail }>(`/api/v1/logistics/receipts/${id}`);
+      const ok = printDocument({
+        title: t("print.title"),
+        number: r.number,
+        facility,
+        meta: [
+          [t("print.date"), new Date(r.receivedAt).toLocaleDateString()],
+          [t("origin_label"), t(`origin.${r.origin}`)],
+          [t("print.depot"), r.location.name],
+          ...(r.order ? ([[t("print.order"), r.order.number]] as [string, string][]) : []),
+          ...(r.supplier ? ([[t("supplier"), r.supplier.name]] as [string, string][]) : []),
+          ...(r.reference ? ([[t("reference"), r.reference]] as [string, string][]) : []),
+          ...(r.reason ? ([[t("reason"), r.reason]] as [string, string][]) : []),
+        ],
+        columns: [{ label: t("print.article") }, { label: t("print.lot") }, { label: t("print.expiry") }, { label: t("print.quantity"), align: "right" }],
+        rows: r.lines.map((l) => [l.item.name, l.lotNumber, l.expiryDate ? new Date(l.expiryDate).toLocaleDateString() : "", String(l.quantity)]),
+        signatures: [t("print.received_by"), t("print.delivered_by")],
+      });
+      if (!ok) toast.error(t("print.blocked"));
+    } catch (error) {
+      toast.error(message(error));
+    }
+  };
   const query = useQuery({ queryKey: [...KEY, withoutOrder], queryFn: () => apiFetch<{ data: ReceiptRow[] }>(`/api/v1/logistics/receipts${withoutOrder ? "?withoutOrder=1" : ""}`) });
   const receipts = query.data?.data ?? [];
   return (
@@ -38,6 +68,7 @@ export function ReceiptsTab({ canCreate }: { canCreate: boolean }) {
             {new Date(receipt.receivedAt).toLocaleDateString()} · {receipt.order?.number ?? receipt.supplier?.name ?? "—"} · {t("lines_count", { count: receipt.lineCount })}
           </p>
           {receipt.reason && <p className="text-xs text-slate-600">{receipt.reason}</p>}
+          <Button size="sm" variant="outline" className="mt-2 h-7 text-xs" onClick={() => print(receipt.id)}><Printer className="mr-1.5 h-3 w-3" />{t("print.action")}</Button>
         </div>
       ))}
       <Dialog open={creating} onOpenChange={setCreating}>

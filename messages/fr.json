@@ -4428,7 +4428,8 @@
       "duplicate_order_line": "Cette ligne est déjà dans la livraison avec ce lot.",
       "lot_expiry_mismatch": "Ce numéro de lot existe déjà avec une autre date de péremption.",
       "invalid_supplier": "Choisissez un fournisseur.",
-      "invalid_article": "Choisissez un article sur chaque ligne."
+      "invalid_article": "Choisissez un article sur chaque ligne.",
+      "receipt_not_found": "Réception introuvable."
     },
     "articles": {
       "tab": "Articles",
@@ -4494,6 +4495,22 @@
         "received": "Reçue",
         "closed": "Clôturée",
         "cancelled": "Annulée"
+      },
+      "edit": "Modifier le brouillon",
+      "edit_draft": "Modifier",
+      "print": {
+        "action": "Imprimer",
+        "title": "BON DE COMMANDE",
+        "date": "Date",
+        "article": "Article",
+        "packaging": "Conditionnement",
+        "quantity": "Quantité",
+        "unit_price": "Prix unitaire",
+        "line_total": "Total",
+        "total": "Total",
+        "prepared_by": "Établi par",
+        "approved_by": "Approuvé par",
+        "blocked": "Le navigateur a bloqué la fenêtre d'impression."
       }
     },
     "receipts": {
@@ -4514,6 +4531,20 @@
         "direct_purchase": "Achat direct",
         "donation": "Don",
         "allocation": "Dotation"
+      },
+      "print": {
+        "action": "Imprimer",
+        "title": "BON DE RÉCEPTION",
+        "date": "Date",
+        "depot": "Dépôt",
+        "order": "Commande",
+        "article": "Article",
+        "lot": "Lot",
+        "expiry": "Péremption",
+        "quantity": "Quantité (unités de stock)",
+        "received_by": "Reçu par",
+        "delivered_by": "Livré par",
+        "blocked": "Le navigateur a bloqué la fenêtre d'impression."
       }
     }
   }

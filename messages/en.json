@@ -4427,7 +4427,8 @@
       "duplicate_order_line": "This line is already in the delivery with that lot.",
       "lot_expiry_mismatch": "This lot number already exists with a different expiry date.",
       "invalid_supplier": "Choose a supplier.",
-      "invalid_article": "Choose an article on every line."
+      "invalid_article": "Choose an article on every line.",
+      "receipt_not_found": "Receipt not found."
     },
     "articles": {
       "tab": "Articles",
@@ -4493,6 +4494,22 @@
         "received": "Received",
         "closed": "Closed",
         "cancelled": "Cancelled"
+      },
+      "edit": "Edit draft",
+      "edit_draft": "Edit",
+      "print": {
+        "action": "Print",
+        "title": "PURCHASE ORDER",
+        "date": "Date",
+        "article": "Article",
+        "packaging": "Packaging",
+        "quantity": "Quantity",
+        "unit_price": "Unit price",
+        "line_total": "Total",
+        "total": "Total",
+        "prepared_by": "Prepared by",
+        "approved_by": "Approved by",
+        "blocked": "The browser blocked the print window."
       }
     },
     "receipts": {
@@ -4513,6 +4530,20 @@
         "direct_purchase": "Direct purchase",
         "donation": "Donation",
         "allocation": "Allocation"
+      },
+      "print": {
+        "action": "Print",
+        "title": "GOODS RECEIPT",
+        "date": "Date",
+        "depot": "Depot",
+        "order": "Order",
+        "article": "Article",
+        "lot": "Lot",
+        "expiry": "Expiry",
+        "quantity": "Quantity (stock units)",
+        "received_by": "Received by",
+        "delivered_by": "Delivered by",
+        "blocked": "The browser blocked the print window."
       }
     }
   }

@@ -37,6 +37,7 @@ const KNOWN_ERRORS = [
   "lot_expiry_mismatch",
   "invalid_supplier",
   "invalid_article",
+  "receipt_not_found",
 ] as const;
 
 export function useLogisticsError() {

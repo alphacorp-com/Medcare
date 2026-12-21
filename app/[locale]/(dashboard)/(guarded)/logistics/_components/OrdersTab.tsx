@@ -4,17 +4,19 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { apiFetch } from "@/lib/api-client";
 import { ArticleLines, emptyLine, type LineDraft } from "./ArticleLines";
 import { useStockReferences } from "./ArticleForm";
+import { printDocument, useFacility } from "./print";
 import { QueryState, useLogisticsError } from "./query-state";
 
 type Status = "draft" | "approved" | "partially_received" | "received" | "closed" | "cancelled";
-type OrderRow = { id: string; number: string; status: Status; createdAt: string; total: number; lineCount: number; supplier: { name: string } };
-type OrderLine = { id: string; quantity: number; unitPrice: number; unitsPerPackage: number; receivedUnits: number; orderedUnits: number; item: { name: string }; packaging: { name: string } | null };
+type OrderRow = { id: string; number: string; status: Status; createdAt: string; total: number; lineCount: number; supplier: { id: string; name: string } };
+type OrderLine = { id: string; itemId: string; packagingId: string | null; quantity: number; unitPrice: number; unitsPerPackage: number; receivedUnits: number; orderedUnits: number; item: { name: string }; packaging: { name: string } | null };
 type OrderDetail = OrderRow & { notes: string | null; expectedAt: string | null; closeReason: string | null; lines: OrderLine[] };
 
 export const ORDERS_KEY = ["logistics", "orders"];
@@ -58,19 +60,22 @@ export function OrdersTab({ canCreate, canUpdate, canApprove }: { canCreate: boo
   );
 }
 
-function OrderForm({ onDone }: { onDone: () => void }) {
+// Creation, or replacement of the content of a draft (`order` given).
+function OrderForm({ order, onDone }: { order?: OrderDetail; onDone: () => void }) {
   const t = useTranslations("logistics.orders");
   const message = useLogisticsError();
   const queryClient = useQueryClient();
   const { suppliers } = useStockReferences();
-  const [supplierId, setSupplierId] = useState("");
-  const [expectedAt, setExpectedAt] = useState("");
-  const [notes, setNotes] = useState("");
-  const [lines, setLines] = useState<LineDraft[]>([emptyLine()]);
+  const [supplierId, setSupplierId] = useState(order?.supplier.id ?? "");
+  const [expectedAt, setExpectedAt] = useState(order?.expectedAt?.slice(0, 10) ?? "");
+  const [notes, setNotes] = useState(order?.notes ?? "");
+  const [lines, setLines] = useState<LineDraft[]>(
+    order ? order.lines.map((l) => ({ ...emptyLine(), itemId: l.itemId, packagingId: l.packagingId ?? "", quantity: String(l.quantity), price: String(l.unitPrice) })) : [emptyLine()]
+  );
   const save = useMutation({
     mutationFn: () =>
-      apiFetch("/api/v1/logistics/purchase-orders", {
-        method: "POST",
+      apiFetch(order ? `/api/v1/logistics/purchase-orders/${order.id}` : "/api/v1/logistics/purchase-orders", {
+        method: order ? "PATCH" : "POST",
         headers: JSON_HEADERS,
         body: JSON.stringify({
           supplierId,
@@ -87,7 +92,7 @@ function OrderForm({ onDone }: { onDone: () => void }) {
   });
   return (
     <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
-      <DialogHeader><DialogTitle>{t("new")}</DialogTitle></DialogHeader>
+      <DialogHeader><DialogTitle>{order ? t("edit") : t("new")}</DialogTitle></DialogHeader>
       <select aria-label={t("supplier")} className={selectClass} value={supplierId} onChange={(e) => setSupplierId(e.target.value)} required>
         <option value="">{t("supplier")}</option>
         {suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
@@ -105,6 +110,8 @@ function OrderView({ id, canUpdate, canApprove, canReceive }: { id: string; canU
   const message = useLogisticsError();
   const queryClient = useQueryClient();
   const [reason, setReason] = useState("");
+  const [editing, setEditing] = useState(false);
+  const facility = useFacility();
   const [receiving, setReceiving] = useState<Record<string, { quantity: string; lotNumber: string; expiryDate: string }>>({});
   const key = [...ORDERS_KEY, id];
   const query = useQuery({ queryKey: key, queryFn: () => apiFetch<{ data: OrderDetail }>(`/api/v1/logistics/purchase-orders/${id}`) });
@@ -123,6 +130,26 @@ function OrderView({ id, canUpdate, canApprove, canReceive }: { id: string; canU
   });
 
   if (!order) return <QueryState isLoading={query.isLoading} error={query.error} isEmpty={false} emptyLabel="" />;
+  if (editing) return <OrderForm order={order} onDone={() => setEditing(false)} />;
+  const print = () => {
+    const total = order.lines.reduce((sum, l) => sum + l.quantity * l.unitPrice, 0);
+    const ok = printDocument({
+      title: t("print.title"),
+      number: order.number,
+      facility,
+      meta: [
+        [t("print.date"), new Date(order.createdAt).toLocaleDateString()],
+        [t("supplier"), order.supplier.name],
+        ...(order.expectedAt ? ([[t("expected"), new Date(order.expectedAt).toLocaleDateString()]] as [string, string][]) : []),
+      ],
+      columns: [{ label: t("print.article") }, { label: t("print.packaging") }, { label: t("print.quantity"), align: "right" }, { label: t("print.unit_price"), align: "right" }, { label: t("print.line_total"), align: "right" }],
+      rows: order.lines.map((l) => [l.item.name, l.packaging ? `${l.packaging.name} (${l.unitsPerPackage})` : "", String(l.quantity), money(l.unitPrice), money(l.quantity * l.unitPrice)]),
+      totals: [[t("print.total"), money(total)]],
+      notes: order.notes ? { label: t("notes"), text: order.notes } : null,
+      signatures: [t("print.prepared_by"), t("print.approved_by")],
+    });
+    if (!ok) toast.error(t("print.blocked"));
+  };
   const canReceiveNow = canReceive && (order.status === "approved" || order.status === "partially_received");
   const deliveries = order.lines.flatMap((line) => {
     const entry = receiving[line.id];
@@ -151,6 +178,8 @@ function OrderView({ id, canUpdate, canApprove, canReceive }: { id: string; canU
         );
       })}
       <div className="flex flex-wrap gap-2">
+        <Button size="sm" variant="outline" onClick={print}><Printer className="mr-1.5 h-3.5 w-3.5" />{t("print.action")}</Button>
+        {order.status === "draft" && canUpdate && <Button size="sm" variant="outline" onClick={() => setEditing(true)}>{t("edit_draft")}</Button>}
         {order.status === "draft" && canApprove && <Button size="sm" disabled={act.isPending} onClick={() => act.mutate({ path: "approve" })}>{t("approve")}</Button>}
         {canReceiveNow && deliveries.length > 0 && <Button size="sm" disabled={act.isPending} onClick={() => act.mutate({ path: "receipts", body: { lines: deliveries } })}>{t("receive")}</Button>}
       </div>
