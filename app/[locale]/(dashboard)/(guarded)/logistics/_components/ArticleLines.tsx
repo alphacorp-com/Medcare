@@ -1,0 +1,80 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
+import { Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { apiFetch } from "@/lib/api-client";
+import type { Article } from "./ArticleForm";
+
+type Packaging = { id: string; name: string; unitsPerPackage: number; isActive: boolean };
+
+export type LineDraft = { itemId: string; packagingId: string; quantity: string; price: string; lotNumber: string; expiryDate: string };
+export const emptyLine = (): LineDraft => ({ itemId: "", packagingId: "", quantity: "", price: "", lotNumber: "", expiryDate: "" });
+
+const selectClass = "flex h-9 w-full rounded-md border border-slate-200 bg-white px-2 text-xs";
+
+// The facility's articles (first 200 by name): enough to pick from in an order or an entry form.
+export function useArticleOptions() {
+  const query = useQuery({
+    queryKey: ["logistics", "article-options"],
+    queryFn: () => apiFetch<{ data: Article[] }>("/api/v1/logistics/articles?page=1&pageSize=200&search="),
+  });
+  return query.data?.data ?? [];
+}
+
+// Lines of an order (mode "order": price) or of an entry without order (mode "entry": lot, expiry, cost).
+export function ArticleLines({ lines, onChange, mode }: { lines: LineDraft[]; onChange: (lines: LineDraft[]) => void; mode: "order" | "entry" }) {
+  const t = useTranslations("logistics.lines");
+  const articles = useArticleOptions();
+  const patch = (index: number, change: Partial<LineDraft>) => onChange(lines.map((line, i) => (i === index ? { ...line, ...change } : line)));
+  return (
+    <div className="space-y-2">
+      {lines.map((line, index) => (
+        <div key={index} className="space-y-1.5 rounded-lg border border-slate-200 p-2">
+          <div className="flex gap-2">
+            <select aria-label={t("article")} className={selectClass} value={line.itemId} onChange={(e) => patch(index, { itemId: e.target.value, packagingId: "" })}>
+              <option value="">{t("article")}</option>
+              {articles.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+            </select>
+            {lines.length > 1 && (
+              <Button type="button" variant="ghost" size="icon" className="h-9 w-9 shrink-0" aria-label={t("remove")} onClick={() => onChange(lines.filter((_, i) => i !== index))}>
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            )}
+          </div>
+          <PackagingSelect itemId={line.itemId} value={line.packagingId} onChange={(packagingId) => patch(index, { packagingId })} />
+          <div className="grid grid-cols-2 gap-2">
+            <Input aria-label={t("quantity")} placeholder={t("quantity")} inputMode="numeric" value={line.quantity} onChange={(e) => patch(index, { quantity: e.target.value })} />
+            <Input aria-label={mode === "order" ? t("unit_price") : t("unit_cost")} placeholder={mode === "order" ? t("unit_price") : t("unit_cost")} inputMode="decimal" value={line.price} onChange={(e) => patch(index, { price: e.target.value })} />
+            {mode === "entry" && (
+              <>
+                <Input aria-label={t("lot")} placeholder={t("lot")} value={line.lotNumber} onChange={(e) => patch(index, { lotNumber: e.target.value })} />
+                <Input aria-label={t("expiry")} type="date" value={line.expiryDate} onChange={(e) => patch(index, { expiryDate: e.target.value })} />
+              </>
+            )}
+          </div>
+        </div>
+      ))}
+      <Button type="button" variant="outline" size="sm" className="h-8 text-xs" onClick={() => onChange([...lines, emptyLine()])}>{t("add")}</Button>
+    </div>
+  );
+}
+
+function PackagingSelect({ itemId, value, onChange }: { itemId: string; value: string; onChange: (id: string) => void }) {
+  const t = useTranslations("logistics.lines");
+  const query = useQuery({
+    queryKey: ["logistics", "packagings", itemId],
+    queryFn: () => apiFetch<{ data: Packaging[] }>(`/api/v1/logistics/articles/${itemId}/packagings`),
+    enabled: Boolean(itemId),
+  });
+  const packagings = (query.data?.data ?? []).filter((p) => p.isActive);
+  if (!itemId || packagings.length === 0) return null;
+  return (
+    <select aria-label={t("packaging")} className={selectClass} value={value} onChange={(e) => onChange(e.target.value)}>
+      <option value="">{t("stock_unit")}</option>
+      {packagings.map((p) => <option key={p.id} value={p.id}>{p.name} ({p.unitsPerPackage})</option>)}
+    </select>
+  );
+}

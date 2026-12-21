@@ -8,8 +8,10 @@ import { useUrlTab } from "@/hooks/use-url-tab";
 import { useAppStore } from "@/lib/store/useAppStore";
 import { DepotsTab } from "./_components/DepotsTab";
 import { ArticlesTab } from "./_components/ArticlesTab";
+import { OrdersTab } from "./_components/OrdersTab";
+import { ReceiptsTab } from "./_components/ReceiptsTab";
 
-const TABS = ["depots", "articles"] as const;
+const TABS = ["depots", "articles", "orders", "receipts"] as const;
 
 function LogisticsContent() {
   const t = useTranslations("logistics");
@@ -41,11 +43,17 @@ function LogisticsContent() {
         <TabsList>
           <TabsTrigger value="depots">{t("depots.tab")}</TabsTrigger>
           <TabsTrigger value="articles">{t("articles.tab")}</TabsTrigger>
+          <TabsTrigger value="orders">{t("orders.tab")}</TabsTrigger>
+          <TabsTrigger value="receipts">{t("receipts.tab")}</TabsTrigger>
         </TabsList>
         <TabsContent value="depots"><DepotsTab canUpdate={hasPermission("MODULE_LOGISTICS", "update")} /></TabsContent>
         <TabsContent value="articles">
           <ArticlesTab canCreate={hasPermission("MODULE_LOGISTICS", "create")} canUpdate={hasPermission("MODULE_LOGISTICS", "update")} />
         </TabsContent>
+        <TabsContent value="orders">
+          <OrdersTab canCreate={hasPermission("MODULE_LOGISTICS", "create")} canUpdate={hasPermission("MODULE_LOGISTICS", "update")} canApprove={hasPermission("MODULE_LOGISTICS", "validate")} />
+        </TabsContent>
+        <TabsContent value="receipts"><ReceiptsTab canCreate={hasPermission("MODULE_LOGISTICS", "create")} /></TabsContent>
       </Tabs>
     </div>
   );

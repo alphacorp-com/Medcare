@@ -5,7 +5,6 @@
 import { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { recordAuditEvent } from "@/lib/audit";
-import { centralDepotId } from "@/lib/logistics/depots";
 import { nextDocumentNumber } from "@/lib/logistics/numbering";
 import { costPerStockUnit, orderedUnits, remainingUnits, statusAfterReceipt } from "@/lib/logistics/purchasing-math";
 import type { DirectReceiptInput, OrderInput, OrderReceiptInput } from "@/lib/logistics/purchasing-input";
@@ -72,10 +71,12 @@ async function unitsPerPackage(tx: Tx, tenantId: string, lines: { itemId: string
 }
 
 async function receivingLocation(tx: Tx, tenantId: string, requested: string | null): Promise<string> {
-  const id = requested ?? (await centralDepotId(tenantId));
-  if (!id) throw new PurchasingError("central_store_missing");
-  const location = await tx.storageLocation.findFirst({ where: { id, tenantId, isActive: true }, select: { id: true } });
-  if (!location) throw new PurchasingError("location_not_found");
+  // Read through the transaction: the default (central store) must be the one seen by the receipt.
+  const location = await tx.storageLocation.findFirst({
+    where: { tenantId, isActive: true, ...(requested ? { id: requested } : { isCentral: true }) },
+    select: { id: true },
+  });
+  if (!location) throw new PurchasingError(requested ? "location_not_found" : "central_store_missing");
   return location.id;
 }
 

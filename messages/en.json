@@ -4406,7 +4406,28 @@
       "invalid_field": "A field is invalid.",
       "invalid_threshold": "The threshold must be a whole number, zero or more.",
       "unknown_supplier": "Unknown supplier.",
-      "unknown_storage_location": "Unknown depot."
+      "unknown_storage_location": "Unknown depot.",
+      "supplier_not_found": "Supplier not found.",
+      "supplier_inactive": "This supplier is deactivated.",
+      "article_not_found": "Article not found.",
+      "packaging_not_found": "Packaging not found for this article.",
+      "order_not_found": "Order not found.",
+      "invalid_status": "The order's current status does not allow this action.",
+      "order_line_not_found": "Order line not found.",
+      "over_receipt": "The quantity received exceeds what is left to deliver.",
+      "location_not_found": "Depot not found.",
+      "central_store_missing": "No central store is set: set one in the Depots tab.",
+      "invalid_lines": "The lines are invalid or duplicated.",
+      "too_many_lines": "Too many lines (100 at most).",
+      "invalid_quantity": "The quantity must be a positive whole number.",
+      "invalid_unit_price": "The price is invalid.",
+      "invalid_lot_number": "The lot number is required.",
+      "invalid_expiry_date": "Invalid expiry date.",
+      "reason_required": "A reason is required.",
+      "duplicate_order_line": "This line is already in the delivery with that lot.",
+      "lot_expiry_mismatch": "This lot number already exists with a different expiry date.",
+      "invalid_supplier": "Choose a supplier.",
+      "invalid_article": "Choose an article on every line."
     },
     "articles": {
       "tab": "Articles",
@@ -4434,6 +4455,65 @@
       "edit": "Edit",
       "default_depot_option": "Central store (default)",
       "default_depot_badge": "default"
+    },
+    "lines": {
+      "article": "Article",
+      "packaging": "Packaging",
+      "stock_unit": "Stock unit",
+      "quantity": "Quantity",
+      "unit_price": "Unit price",
+      "unit_cost": "Unit cost",
+      "lot": "Lot no.",
+      "expiry": "Expiry",
+      "add": "Add a line",
+      "remove": "Remove the line"
+    },
+    "orders": {
+      "tab": "Orders",
+      "new": "New order",
+      "empty": "No orders.",
+      "lines_count": "{count} line(s)",
+      "supplier": "Supplier",
+      "expected": "Expected delivery",
+      "notes": "Notes",
+      "create_draft": "Save draft",
+      "approve": "Approve",
+      "receive": "Record delivery",
+      "received_now": "Received",
+      "lot": "Lot no.",
+      "expiry": "Expiry",
+      "reason": "Reason",
+      "cancel": "Cancel order",
+      "close": "Close (rest not delivered)",
+      "line_summary": "Ordered: {quantity} at {price} · received {received} / {ordered} stock units",
+      "status": {
+        "draft": "Draft",
+        "approved": "Approved",
+        "partially_received": "Partly received",
+        "received": "Received",
+        "closed": "Closed",
+        "cancelled": "Cancelled"
+      }
+    },
+    "receipts": {
+      "tab": "Receipts",
+      "new_direct": "Entry without order",
+      "only_without_order": "Without order",
+      "empty": "No receipts.",
+      "lines_count": "{count} line(s)",
+      "direct_help": "Urgent purchase, donation or allocation: the reason is required and appears in the report of entries without an order.",
+      "origin_label": "Origin",
+      "reason": "Reason",
+      "supplier": "Supplier",
+      "supplier_none": "No supplier",
+      "reference": "Delivery note no.",
+      "save": "Record entry",
+      "origin": {
+        "purchase_order": "Order",
+        "direct_purchase": "Direct purchase",
+        "donation": "Donation",
+        "allocation": "Allocation"
+      }
     }
   }
 }

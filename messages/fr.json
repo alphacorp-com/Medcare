@@ -4407,7 +4407,28 @@
       "invalid_field": "Un champ est invalide.",
       "invalid_threshold": "Le seuil doit être un nombre entier positif ou nul.",
       "unknown_supplier": "Fournisseur inconnu.",
-      "unknown_storage_location": "Dépôt inconnu."
+      "unknown_storage_location": "Dépôt inconnu.",
+      "supplier_not_found": "Fournisseur introuvable.",
+      "supplier_inactive": "Ce fournisseur est désactivé.",
+      "article_not_found": "Article introuvable.",
+      "packaging_not_found": "Conditionnement introuvable pour cet article.",
+      "order_not_found": "Commande introuvable.",
+      "invalid_status": "L'état actuel de la commande ne permet pas cette action.",
+      "order_line_not_found": "Ligne de commande introuvable.",
+      "over_receipt": "La quantité reçue dépasse ce qui reste à livrer.",
+      "location_not_found": "Dépôt introuvable.",
+      "central_store_missing": "Aucun magasin central n'est défini : définissez-le dans l'onglet Dépôts.",
+      "invalid_lines": "Les lignes sont invalides ou en double.",
+      "too_many_lines": "Trop de lignes (100 au plus).",
+      "invalid_quantity": "La quantité doit être un nombre entier positif.",
+      "invalid_unit_price": "Le prix est invalide.",
+      "invalid_lot_number": "Le numéro de lot est obligatoire.",
+      "invalid_expiry_date": "Date de péremption invalide.",
+      "reason_required": "Un motif est obligatoire.",
+      "duplicate_order_line": "Cette ligne est déjà dans la livraison avec ce lot.",
+      "lot_expiry_mismatch": "Ce numéro de lot existe déjà avec une autre date de péremption.",
+      "invalid_supplier": "Choisissez un fournisseur.",
+      "invalid_article": "Choisissez un article sur chaque ligne."
     },
     "articles": {
       "tab": "Articles",
@@ -4435,6 +4456,65 @@
       "edit": "Modifier",
       "default_depot_option": "Magasin central (par défaut)",
       "default_depot_badge": "par défaut"
+    },
+    "lines": {
+      "article": "Article",
+      "packaging": "Conditionnement",
+      "stock_unit": "Unité de stock",
+      "quantity": "Quantité",
+      "unit_price": "Prix unitaire",
+      "unit_cost": "Coût unitaire",
+      "lot": "N° de lot",
+      "expiry": "Péremption",
+      "add": "Ajouter une ligne",
+      "remove": "Retirer la ligne"
+    },
+    "orders": {
+      "tab": "Commandes",
+      "new": "Nouvelle commande",
+      "empty": "Aucune commande.",
+      "lines_count": "{count} ligne(s)",
+      "supplier": "Fournisseur",
+      "expected": "Livraison attendue",
+      "notes": "Remarques",
+      "create_draft": "Enregistrer le brouillon",
+      "approve": "Approuver",
+      "receive": "Enregistrer la livraison",
+      "received_now": "Reçu",
+      "lot": "N° de lot",
+      "expiry": "Péremption",
+      "reason": "Motif",
+      "cancel": "Annuler la commande",
+      "close": "Clôturer (reste non livré)",
+      "line_summary": "Commandé : {quantity} à {price} · reçu {received} / {ordered} unités de stock",
+      "status": {
+        "draft": "Brouillon",
+        "approved": "Approuvée",
+        "partially_received": "Reçue en partie",
+        "received": "Reçue",
+        "closed": "Clôturée",
+        "cancelled": "Annulée"
+      }
+    },
+    "receipts": {
+      "tab": "Réceptions",
+      "new_direct": "Entrée sans commande",
+      "only_without_order": "Sans commande",
+      "empty": "Aucune réception.",
+      "lines_count": "{count} ligne(s)",
+      "direct_help": "Achat urgent, don ou dotation : le motif est obligatoire et figure dans le rapport des entrées sans commande.",
+      "origin_label": "Origine",
+      "reason": "Motif",
+      "supplier": "Fournisseur",
+      "supplier_none": "Aucun fournisseur",
+      "reference": "N° du bon de livraison",
+      "save": "Enregistrer l'entrée",
+      "origin": {
+        "purchase_order": "Commande",
+        "direct_purchase": "Achat direct",
+        "donation": "Don",
+        "allocation": "Dotation"
+      }
     }
   }
 }
