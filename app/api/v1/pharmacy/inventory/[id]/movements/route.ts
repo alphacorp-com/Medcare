@@ -7,6 +7,7 @@ import { parsePagination } from "@/lib/pagination";
 import { isExpired } from "@/lib/stock/fefo";
 import { parseCount, parseLoss, parseReceipt, parseTransfer } from "@/lib/stock/input";
 import { StockError, consumeStock, countLot, receiveStock, stockErrorResponse, transferStock } from "@/lib/stock/movements";
+import { plainQuantities } from "@/lib/stock/quantity";
 
 // A depot id from the browser must be one of this tenant's active storage locations.
 async function isTenantLocation(tenantId: string, locationId: string | null): Promise<boolean> {
@@ -74,10 +75,10 @@ export async function GET(
 
     return NextResponse.json({
       dispensingLocationId: item.storageLocationId,
-      lots: lots.map(({ location, ...lot }) => ({ ...lot, locationId: location.id, locationName: location.name, isExpired: isExpired(lot.expiryDate, now) })),
+      lots: lots.map(({ location, ...lot }) => ({ ...plainQuantities(lot), locationId: location.id, locationName: location.name, isExpired: isExpired(lot.expiryDate, now) })),
       openVials: openVials.map(({ lot, ...vial }) => ({ ...vial, lotNumber: lot.lotNumber, dosesLeft: vial.dosesPerVial - vial.dosesUsed })),
       data: movements.map(({ lot, location, ...m }) => ({
-        ...m,
+        ...plainQuantities(m),
         unitCost: m.unitCost === null ? null : Number(m.unitCost),
         lotNumber: lot?.lotNumber ?? null,
         locationName: location.name,
@@ -138,7 +139,7 @@ export async function POST(
         }
         if (!(await isTenantLocation(tenantId, parsed.value.locationId))) return invalid("unknown_storage_location");
         const movement = await prisma.$transaction((tx) => receiveStock(tx, { ...actor, itemId, ...parsed.value }));
-        return NextResponse.json({ data: movement, success: true }, { status: 201 });
+        return NextResponse.json({ data: plainQuantities(movement), success: true }, { status: 201 });
       }
       if (input.kind === "loss") {
         const parsed = parseLoss(input);
@@ -154,13 +155,13 @@ export async function POST(
         if (!parsed.ok) return invalid(parsed.error);
         if (!(await isTenantLocation(tenantId, parsed.value.toLocationId))) return invalid("unknown_storage_location");
         const lot = await prisma.$transaction((tx) => transferStock(tx, { ...actor, itemId, ...parsed.value }));
-        return NextResponse.json({ data: lot, success: true }, { status: 201 });
+        return NextResponse.json({ data: plainQuantities(lot), success: true }, { status: 201 });
       }
       if (input.kind === "count") {
         const parsed = parseCount(input);
         if (!parsed.ok) return invalid(parsed.error);
         const movement = await prisma.$transaction((tx) => countLot(tx, { ...actor, itemId, ...parsed.value }));
-        return NextResponse.json({ data: movement, success: true }, { status: movement ? 201 : 200 });
+        return NextResponse.json({ data: movement && plainQuantities(movement), success: true }, { status: movement ? 201 : 200 });
       }
       return invalid("invalid_kind");
     } catch (error) {

@@ -4,6 +4,7 @@ import prisma from "@/lib/prisma";
 import { authOptions } from "@/lib/auth";
 import { requireModulePermission } from "@/lib/permissions";
 import { isExpired } from "@/lib/stock/fefo";
+import { plainQuantities } from "@/lib/stock/quantity";
 
 // Lots expiring within this many days are flagged on the dashboard.
 const EXPIRY_ALERT_DAYS = 30;
@@ -54,7 +55,7 @@ export async function GET() {
     });
 
     const alerts = [
-      ...lowStockMedications.map((item) => ({
+      ...lowStockMedications.map(plainQuantities).map((item) => ({
         id: `low-stock-${item.id}`,
         type: 'low_stock' as const,
         medication: item.name,
@@ -66,7 +67,7 @@ export async function GET() {
           ? `Out of stock - ${item.name}`
           : `Low stock: ${item.stock} ${item.unit || 'units'} remaining`,
       })),
-      ...expiringLots.map((lot) => {
+      ...expiringLots.map(plainQuantities).map((lot) => {
         const expired = isExpired(lot.expiryDate, now);
         const daysUntilExpiry = Math.round((lot.expiryDate!.getTime() - today) / DAY_MS);
         return {

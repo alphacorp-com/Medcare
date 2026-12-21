@@ -7,6 +7,7 @@ import { recordAuditEvent, extractRequestMeta } from "@/lib/audit";
 import { parseItemFields } from "@/lib/stock/input";
 import { checkItemReferences } from "@/lib/stock/item-references";
 import { ensureDefaultLocation } from "@/lib/stock/locations";
+import { plainQuantities, toQuantity } from "@/lib/stock/quantity";
 
 // ── PATCH /api/v1/pharmacy/inventory/:id ────────────────────────────────────
 // Updates the article's settings. `stock` is refused (400 stock_is_read_only): it only
@@ -41,7 +42,7 @@ export async function PATCH(
     }
     // The edit form sends the whole row back: ignore the read-only stock when unchanged.
     const raw = { ...(body as Record<string, unknown>) };
-    if (raw.stock !== undefined && Number(raw.stock) === existingItem.stock) delete raw.stock;
+    if (raw.stock !== undefined && Number(raw.stock) === toQuantity(existingItem.stock)) delete raw.stock;
     for (const key of ["id", "tenantId", "isActive", "createdAt", "updatedAt", "expiredQuantity", "expiringSoonQuantity", "nearestExpiry", "dispensableStock"]) delete raw[key];
 
     const parsed = parseItemFields(raw, { partial: true });
@@ -86,7 +87,7 @@ export async function PATCH(
       });
     }
 
-    return NextResponse.json({ data: item, success: true });
+    return NextResponse.json({ data: plainQuantities(item), success: true });
   } catch (error) {
     console.error("[PATCH /api/v1/pharmacy/inventory/[id]]", error);
     return NextResponse.json({ error: "Failed to update inventory item", success: false }, { status: 500 });

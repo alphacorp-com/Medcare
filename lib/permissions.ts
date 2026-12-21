@@ -23,6 +23,7 @@ const MODULE_LABELS: Record<string, { en: string; fr: string }> = {
   MODULE_ADMISSION: { en: "Admissions", fr: "Admissions" },
   MODULE_APPOINTMENTS: { en: "Appointments", fr: "Rendez-vous" },
   MODULE_PHARMACY: { en: "Pharmacy", fr: "Pharmacie" },
+  MODULE_LOGISTICS: { en: "Logistics", fr: "Logistique" },
   MODULE_LAB: { en: "Laboratory", fr: "Laboratoire" },
   MODULE_SURGERY: { en: "Surgery", fr: "Chirurgie" },
   MODULE_RADIOLOGY: { en: "Radiology", fr: "Radiologie" },

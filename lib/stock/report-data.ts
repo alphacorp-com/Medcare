@@ -2,6 +2,7 @@ import prisma from "@/lib/prisma";
 import type { Rma3StockCategory } from "@/lib/stock/input";
 import { buildStockReport, monthStart, type StockReportRow } from "@/lib/stock/report";
 import { closeExpiredVials } from "@/lib/stock/vaccines";
+import { plainQuantities, toQuantity } from "@/lib/stock/quantity";
 
 // Loads the journal of a month (and the two before, for the CMM) and builds the monthly
 // stock report; adds the EPI figures of multi-dose vaccines.
@@ -63,11 +64,11 @@ export async function computeStockReport(tenantId: string, period: string, now =
     }),
   ]);
 
-  const balanceBefore = new Map(before.map((b) => [b.lotId, b._sum.quantity ?? 0]));
+  const balanceBefore = new Map(before.map((b) => [b.lotId, toQuantity(b._sum.quantity ?? 0)]));
   const rows = buildStockReport({
     itemIds,
     lots: lots.map((lot) => ({ ...lot, balanceBefore: balanceBefore.get(lot.id) ?? 0 })),
-    movements,
+    movements: movements.map(plainQuantities),
     windowStart,
     start,
     end,

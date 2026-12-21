@@ -40,6 +40,14 @@ export const MODULE_CATALOG: Array<{
     isPublished: true,
   },
   {
+    code: "MODULE_LOGISTICS",
+    name: "Logistics",
+    category: "admin",
+    tier: "advanced",
+    description: "Central store, internal requests, purchasing and supplier invoices.",
+    isPublished: true,
+  },
+  {
     code: "MODULE_LAB",
     name: "Laboratory",
     category: "clinical",

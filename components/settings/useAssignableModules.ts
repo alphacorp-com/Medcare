@@ -11,6 +11,7 @@ export const ASSIGNABLE_MODULE_IDS = [
   "MODULE_ADMISSION",
   "MODULE_APPOINTMENTS",
   "MODULE_PHARMACY",
+  "MODULE_LOGISTICS",
   "MODULE_LAB",
   "MODULE_SURGERY",
   "MODULE_RADIOLOGY",
@@ -28,6 +29,7 @@ export function useAssignableModules(): Array<{ id: string; name: string }> {
   const tadm = useTranslations("admissions");
   const tappt = useTranslations("appointments");
   const tph = useTranslations("pharmacy");
+  const tlog = useTranslations("logistics");
   const tlab = useTranslations("lab");
   const trad = useTranslations("radiology");
   const tsurg = useTranslations("surgery");
@@ -42,6 +44,7 @@ export function useAssignableModules(): Array<{ id: string; name: string }> {
     MODULE_ADMISSION: tadm("title"),
     MODULE_APPOINTMENTS: tappt("module_title"),
     MODULE_PHARMACY: tph("title"),
+    MODULE_LOGISTICS: tlog("module_title"),
     MODULE_LAB: tlab("title"),
     MODULE_SURGERY: tsurg("title"),
     MODULE_RADIOLOGY: trad("title"),

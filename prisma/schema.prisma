@@ -1170,7 +1170,7 @@ model SurgicalSupplyUse {
   kind         SurgicalSupplyKind
   itemId       String?            @map("item_id") @db.Uuid
   itemName     String             @map("item_name") @db.VarChar(255)
-  quantity     Int
+  quantity     Decimal @db.Decimal(14, 3)
   lotNumber    String?            @map("lot_number") @db.VarChar(60)
   serialNumber String?            @map("serial_number") @db.VarChar(120)
   manufacturer String?            @db.VarChar(255)
@@ -1218,8 +1218,8 @@ model MedicationInventory {
   name              String   @db.VarChar(255)
   manufacturer      String?  @db.VarChar(255)
   category          String?  @db.VarChar(100)
-  stock             Int      @default(0)
-  threshold         Int      @default(0)
+  stock             Decimal      @default(0) @db.Decimal(14, 3)
+  threshold         Decimal      @default(0) @db.Decimal(14, 3)
   unit              String?  @db.VarChar(50)
   unitPrice         Decimal? @map("unit_price") @db.Decimal(12, 2)
   // Dispensing depot: dispensings and vaccinations take from the lots stored here; other
@@ -1245,7 +1245,8 @@ model MedicationInventory {
   // transaction as every movement; it is never written directly.
   lots      StockLot[]
   movements StockMovement[]
-  openVials StockOpenVial[]
+  openVials  StockOpenVial[]
+  packagings ArticlePackaging[]
 
   @@index([tenantId])
   @@index([tenantId, vaccineAntigenCode])
@@ -1277,7 +1278,7 @@ model StockLot {
   locationId String    @map("location_id") @db.Uuid
   lotNumber  String    @map("lot_number") @db.VarChar(60)
   expiryDate DateTime? @map("expiry_date") @db.Date
-  quantity   Int       @default(0)
+  quantity   Decimal       @default(0) @db.Decimal(14, 3)
   receivedAt DateTime  @default(now()) @map("received_at") @db.Timestamptz
   createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz
 
@@ -1302,8 +1303,8 @@ model StockMovement {
   lotId        String?           @map("lot_id") @db.Uuid
   locationId   String            @map("location_id") @db.Uuid
   type         StockMovementType
-  quantity     Int
-  balanceAfter Int               @map("balance_after")
+  quantity     Decimal @db.Decimal(14, 3)
+  balanceAfter Decimal               @map("balance_after") @db.Decimal(14, 3)
   reason       String?           @db.VarChar(255)
   sourceType   String?           @map("source_type") @db.VarChar(40)
   sourceId     String?           @map("source_id") @db.Uuid
@@ -1871,6 +1872,10 @@ model StorageLocation {
   name      String   @db.VarChar(150)
   address   String?
   isActive  Boolean  @default(true) @map("is_active")
+  // Logistics roles (CONTEXT.md). At most one central store per facility (partial unique index
+  // in the migration). An untracked depot's stock is consumed as soon as it leaves the store.
+  isCentral Boolean  @default(false) @map("is_central")
+  isTracked Boolean  @default(true) @map("is_tracked")
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
@@ -1880,6 +1885,25 @@ model StorageLocation {
   @@unique([tenantId, code])
   @@index([tenantId])
   @@map("storage_locations")
+  @@schema("tenant_template")
+}
+
+// How an article is bought, e.g. a box of 100 pieces. The stock is always counted in the
+// article's own unit.
+model ArticlePackaging {
+  id              String   @id @default(uuid()) @db.Uuid
+  tenantId        String   @map("tenant_id") @db.Uuid
+  itemId          String   @map("item_id") @db.Uuid
+  name            String   @db.VarChar(60)
+  unitsPerPackage Decimal  @map("units_per_package") @db.Decimal(14, 3)
+  isActive        Boolean  @default(true) @map("is_active")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  item MedicationInventory @relation(fields: [itemId], references: [id])
+
+  @@unique([itemId, name])
+  @@index([tenantId])
+  @@map("article_packagings")
   @@schema("tenant_template")
 }
 

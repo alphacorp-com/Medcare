@@ -9,6 +9,7 @@ import { parseItemFields } from "@/lib/stock/input";
 import { checkItemReferences } from "@/lib/stock/item-references";
 import { loadDispensableStock } from "@/lib/stock/availability";
 import { ensureDefaultLocation } from "@/lib/stock/locations";
+import { plainQuantities, toQuantity } from "@/lib/stock/quantity";
 
 // Lots expiring within this many days are flagged in the inventory.
 const EXPIRY_WARNING_DAYS = 90;
@@ -48,9 +49,10 @@ export async function GET() {
     const summary = new Map<string, { expiredQuantity: number; expiringSoonQuantity: number; nearestExpiry: Date | null }>();
     for (const lot of lots) {
       const s = summary.get(lot.itemId) ?? { expiredQuantity: 0, expiringSoonQuantity: 0, nearestExpiry: null };
-      if (isExpired(lot.expiryDate, now)) s.expiredQuantity += lot.quantity;
+      const quantity = toQuantity(lot.quantity);
+      if (isExpired(lot.expiryDate, now)) s.expiredQuantity += quantity;
       else if (lot.expiryDate) {
-        if (lot.expiryDate <= warnBefore) s.expiringSoonQuantity += lot.quantity;
+        if (lot.expiryDate <= warnBefore) s.expiringSoonQuantity += quantity;
         if (!s.nearestExpiry || lot.expiryDate < s.nearestExpiry) s.nearestExpiry = lot.expiryDate;
       }
       summary.set(lot.itemId, s);
@@ -58,7 +60,7 @@ export async function GET() {
 
     const dispensable = await loadDispensableStock(tenantId, inventory, now);
     const data = inventory.map((item) => ({
-      ...item,
+      ...plainQuantities(item),
       dispensableStock: dispensable.get(item.id) ?? 0,
       expiredQuantity: summary.get(item.id)?.expiredQuantity ?? 0,
       expiringSoonQuantity: summary.get(item.id)?.expiringSoonQuantity ?? 0,
@@ -122,7 +124,7 @@ export async function POST(request: Request) {
       ...extractRequestMeta(request.headers),
     });
 
-    return NextResponse.json({ data: item, success: true }, { status: 201 });
+    return NextResponse.json({ data: plainQuantities(item), success: true }, { status: 201 });
   } catch (error) {
     console.error("[POST /api/v1/pharmacy/inventory]", error);
     return NextResponse.json({ error: "Failed to create inventory item", success: false }, { status: 500 });

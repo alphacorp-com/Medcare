@@ -1,6 +1,7 @@
 import { Prisma, type StockMovementType } from "@prisma/client";
 import { isExpired, planFefo } from "@/lib/stock/fefo";
 import { dispensingLocationId } from "@/lib/stock/locations";
+import { roundQuantity, toQuantity } from "@/lib/stock/quantity";
 
 // The ONLY code that changes stock. Every entry/exit:
 //  1. locks the article row (SELECT … FOR UPDATE), so concurrent movements on the same
@@ -54,7 +55,7 @@ export interface LockedItem {
 
 export async function lockItem(tx: Tx, tenantId: string, itemId: string): Promise<LockedItem> {
   const rows = await tx.$queryRaw<LockedItem[]>(Prisma.sql`
-    SELECT id::text AS id, name, stock, storage_location_id::text AS "storageLocationId",
+    SELECT id::text AS id, name, stock::float8 AS stock, storage_location_id::text AS "storageLocationId",
            doses_per_unit AS "dosesPerUnit", open_vial_hours AS "openVialHours"
     FROM "tenant_template"."medication_inventory"
     WHERE id = ${itemId}::uuid AND tenant_id = ${tenantId}::uuid
@@ -124,7 +125,7 @@ export async function receiveStock(tx: Tx, input: ReceiveStockInput) {
       receivedAt: input.occurredAt,
     },
   });
-  const balanceAfter = item.stock + input.quantity;
+  const balanceAfter = roundQuantity(item.stock + input.quantity);
   await tx.medicationInventory.update({ where: { id: item.id }, data: { stock: balanceAfter } });
   const movement = await tx.stockMovement.create({
     data: {
@@ -188,14 +189,15 @@ export async function consumeStock(tx: Tx, input: ConsumeStockInput, lockedItem?
     where: { itemId: item.id, locationId, quantity: { gt: 0 }, ...(input.lotId ? { id: input.lotId } : {}) },
     select: { id: true, lotNumber: true, expiryDate: true, quantity: true },
   });
-  const plan = planFefo(lots, input.quantity, input.occurredAt, { allowExpired });
+  const balances = lots.map((lot) => ({ ...lot, quantity: toQuantity(lot.quantity) }));
+  const plan = planFefo(balances, input.quantity, input.occurredAt, { allowExpired });
   if (!plan.ok) throw new StockError("insufficient_stock", { available: plan.available, itemName: item.name });
 
   let balance = item.stock;
   const movements: Prisma.StockMovementCreateManyInput[] = [];
   for (const allocation of plan.allocations) {
     await tx.stockLot.update({ where: { id: allocation.lotId }, data: { quantity: { decrement: allocation.quantity } } });
-    balance -= allocation.quantity;
+    balance = roundQuantity(balance - allocation.quantity);
     movements.push({
       tenantId: input.tenantId,
       itemId: item.id,
@@ -241,7 +243,8 @@ export async function transferStock(tx: Tx, input: TransferStockInput) {
   const lot = await tx.stockLot.findFirst({ where: { id: input.lotId, itemId: item.id } });
   if (!lot) throw new StockError("lot_not_found");
   if (lot.locationId === input.toLocationId) throw new StockError("same_location");
-  if (lot.quantity < input.quantity) throw new StockError("insufficient_stock", { available: lot.quantity, itemName: item.name });
+  const available = toQuantity(lot.quantity);
+  if (available < input.quantity) throw new StockError("insufficient_stock", { available, itemName: item.name });
 
   await tx.stockLot.update({ where: { id: lot.id }, data: { quantity: { decrement: input.quantity } } });
   const destination = await tx.stockLot.upsert({
@@ -260,7 +263,7 @@ export async function transferStock(tx: Tx, input: TransferStockInput) {
   const common = { tenantId: input.tenantId, itemId: item.id, reason: input.reason ?? null, occurredAt: input.occurredAt, recordedById: input.userId };
   await tx.stockMovement.createMany({
     data: [
-      { ...common, lotId: lot.id, locationId: lot.locationId, type: "transfer_out", quantity: -input.quantity, balanceAfter: item.stock - input.quantity, sourceType: "stock_transfer", sourceId: destination.id },
+      { ...common, lotId: lot.id, locationId: lot.locationId, type: "transfer_out", quantity: -input.quantity, balanceAfter: roundQuantity(item.stock - input.quantity), sourceType: "stock_transfer", sourceId: destination.id },
       { ...common, lotId: destination.id, locationId: input.toLocationId, type: "transfer_in", quantity: input.quantity, balanceAfter: item.stock, sourceType: "stock_transfer", sourceId: lot.id },
     ],
   });
@@ -283,9 +286,9 @@ export async function countLot(tx: Tx, input: CountLotInput) {
   const item = await lockItem(tx, input.tenantId, input.itemId);
   const lot = await tx.stockLot.findFirst({ where: { id: input.lotId, itemId: item.id } });
   if (!lot) throw new StockError("lot_not_found");
-  const delta = input.countedQuantity - lot.quantity;
+  const delta = roundQuantity(input.countedQuantity - toQuantity(lot.quantity));
   if (delta === 0) return null;
-  const balanceAfter = item.stock + delta;
+  const balanceAfter = roundQuantity(item.stock + delta);
   await tx.stockLot.update({ where: { id: lot.id }, data: { quantity: input.countedQuantity } });
   await tx.medicationInventory.update({ where: { id: item.id }, data: { stock: balanceAfter } });
   return tx.stockMovement.create({

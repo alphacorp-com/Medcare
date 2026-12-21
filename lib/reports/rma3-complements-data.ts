@@ -5,6 +5,7 @@ import { buildComplementTables } from "@/lib/reports/rma3-complements";
 import { allocateIncome, defaultRubric, UNCLASSIFIED, type IncomeLine, type IncomePayment } from "@/lib/reports/rma3-income";
 import { codeMatchesItems, parseIcd10Ranges } from "@/lib/diagnoses/icd10-ranges";
 import { parseStoredLines, resolveLineArticle } from "@/lib/stock/prescription-items";
+import { toQuantity } from "@/lib/stock/quantity";
 
 // Loads the last RMA3 complements (rma3-complements.ts) and the billing income of the month
 // (rma3-income.ts). Every query is scoped to the facility.
@@ -133,8 +134,9 @@ export async function computeBillingIncome(tenantId: string, start: Date, end: D
   const costSums = new Map<string, { cost: number; quantity: number }>();
   for (const r of receipts) {
     const sum = costSums.get(r.itemId) ?? { cost: 0, quantity: 0 };
-    sum.cost += Number(r.unitCost) * r.quantity;
-    sum.quantity += r.quantity;
+    const quantity = toQuantity(r.quantity);
+    sum.cost += Number(r.unitCost) * quantity;
+    sum.quantity += quantity;
     costSums.set(r.itemId, sum);
   }
   const averageCost = (itemId: string) => {

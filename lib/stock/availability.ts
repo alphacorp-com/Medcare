@@ -1,5 +1,6 @@
 import prisma from "@/lib/prisma";
 import { isExpired } from "@/lib/stock/fefo";
+import { roundQuantity, toQuantity } from "@/lib/stock/quantity";
 
 // Stock that can actually be handed to a patient: non-expired lots of the article's
 // dispensing depot. The article's `stock` counts every depot and expired lots still on the
@@ -20,7 +21,7 @@ export async function loadDispensableStock(
     select: { itemId: true, expiryDate: true, quantity: true },
   });
   for (const lot of lots) {
-    if (!isExpired(lot.expiryDate, at)) result.set(lot.itemId, (result.get(lot.itemId) ?? 0) + lot.quantity);
+    if (!isExpired(lot.expiryDate, at)) result.set(lot.itemId, roundQuantity((result.get(lot.itemId) ?? 0) + toQuantity(lot.quantity)));
   }
   return result;
 }

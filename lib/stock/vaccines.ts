@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import prisma from "@/lib/prisma";
 import { fefoOrder, isExpired } from "@/lib/stock/fefo";
 import { StockError, consumeStock, lockItem } from "@/lib/stock/movements";
+import { plainQuantities } from "@/lib/stock/quantity";
 
 // Vaccines in stock: an article whose vaccineAntigenCode is set supplies the doses of that
 // antigen from its dispensing depot. A stock unit is a vial of `dosesPerUnit` doses:
@@ -79,7 +80,7 @@ export async function loadVaccineStock(tenantId: string, antigenCode: string, at
     .map(({ openVials, ...lot }) => {
       const vial = openVials[0];
       return {
-        ...lot,
+        ...plainQuantities(lot),
         itemName: byId.get(lot.itemId)?.name ?? "",
         dosesPerUnit: byId.get(lot.itemId)?.dosesPerUnit ?? 1,
         openVial: vial ? { id: vial.id, dosesLeft: vial.dosesPerVial - vial.dosesUsed, discardAt: vial.discardAt } : null,

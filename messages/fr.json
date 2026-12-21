@@ -4367,5 +4367,8 @@
       "invalid_leftAt": "Date de départ invalide (après l'arrivée).",
       "invalid_user": "Compte utilisateur introuvable."
     }
+  },
+  "logistics": {
+    "module_title": "Logistique"
   }
 }

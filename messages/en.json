@@ -4366,5 +4366,8 @@
       "invalid_leftAt": "Invalid departure date (after the arrival).",
       "invalid_user": "User account not found."
     }
+  },
+  "logistics": {
+    "module_title": "Logistics"
   }
 }
