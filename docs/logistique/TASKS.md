@@ -40,8 +40,8 @@ Routes ajoutées : `/api/v1/logistics/depots`, `/api/v1/logistics/articles` (lis
 - [x] ~~Réception avec origine (commande, achat direct, don, dotation), réception partielle, coût d'achat par unité de stock, blocage de la sur-réception~~
 - [x] ~~Rapport des entrées sans bon de commande (filtre « Sans commande », motif affiché)~~
 - [x] ~~Migration `20261222090000_logistics_purchasing` appliquée sur la base Neon (sauvegarde `medcare_stock_avant_achats_20261222.json`, totaux identiques)~~
-- [ ] Test de l'écran Commandes / Réceptions dans un navigateur (routes testées de bout en bout, écran compilé mais pas encore exercé)
-- [ ] Création d'un fournisseur et édition d'un brouillon depuis l'écran (l'API de modification du brouillon existe)
+- [x] ~~Écran Commandes / Réceptions exercé dans un navigateur (créer, approuver, livraison partielle, entrée sans commande, filtre « Sans commande »), sans erreur console ni HTTP~~
+- [ ] Modification d'un brouillon depuis l'écran (l'API `PATCH` existe ; les fournisseurs se créent déjà dans Paramètres > Fournisseurs)
 - [ ] Impression des documents (bon de commande, bon de réception)
 
 ## Lot 3 : services

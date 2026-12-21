@@ -382,3 +382,17 @@ export async function listReceipts(tenantId: string, filter: { withoutOrder?: bo
   });
   return receipts.map(({ lines, ...receipt }) => ({ ...receipt, lineCount: lines.length }));
 }
+
+export async function getReceipt(tenantId: string, receiptId: string) {
+  const receipt = await prisma.goodsReceipt.findFirst({
+    where: { id: receiptId, tenantId },
+    include: {
+      supplier: { select: { id: true, name: true } },
+      location: { select: { id: true, name: true } },
+      order: { select: { id: true, number: true } },
+      lines: { include: { item: { select: { id: true, name: true } }, packaging: { select: { id: true, name: true } } } },
+    },
+  });
+  if (!receipt) return null;
+  return { ...receipt, lines: receipt.lines.map((line) => ({ ...line, quantity: toQuantity(line.quantity), unitCost: line.unitCost === null ? null : toQuantity(line.unitCost) })) };
+}
