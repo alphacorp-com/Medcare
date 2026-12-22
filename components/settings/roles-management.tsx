@@ -40,6 +40,8 @@ export function RolesManagement() {
   const [isAdminRole, setIsAdminRole] = useState(false);
   const [isClinicalProviderRole, setIsClinicalProviderRole] = useState(false);
   const [selectedModules, setSelectedModules] = useState<Record<string, ModuleAction[]>>({});
+  // Name filled in by a role template; empty for a role started from scratch.
+  const [presetName, setPresetName] = useState("");
 
   const t = useTranslations('settings');
   const confirm = useConfirm();
@@ -66,7 +68,17 @@ export function RolesManagement() {
     setFormError(null);
     setIsAdminRole(false);
     setIsClinicalProviderRole(false);
+    setPresetName("");
     setSelectedModules({ MODULE_CORE_PATIENT: ['read'] });
+  };
+
+  // Starting point for the storekeeper (CONTEXT.md): the Logistics module without its approval
+  // right, which stays the facility's call. Nothing is saved until the administrator submits.
+  const applyStorekeeperTemplate = () => {
+    setPresetName(t('storekeeper_role_name'));
+    setIsAdminRole(false);
+    setIsClinicalProviderRole(false);
+    setSelectedModules({ MODULE_LOGISTICS: ['read', 'create', 'update'] });
   };
 
   const handleAdd = () => {
@@ -167,10 +179,17 @@ export function RolesManagement() {
           <SheetHeader>
             <SheetTitle>{editingRole ? t('edit_role') : t('add_role')}</SheetTitle>
           </SheetHeader>
-          <form key={editingRole ? editingRole.id : 'new-role'} onSubmit={handleSubmit} className="space-y-6 mt-4">
+          <form key={editingRole ? editingRole.id : `new-role-${presetName}`} onSubmit={handleSubmit} className="space-y-6 mt-4">
+            {!editingRole && (
+              <div className="rounded-xl border border-dashed border-slate-300 p-3 space-y-2">
+                <p className="text-xs text-slate-500">{t('role_templates_hint')}</p>
+                <Button type="button" variant="outline" size="sm" onClick={applyStorekeeperTemplate}>{t('storekeeper_template')}</Button>
+                {presetName && <p className="text-xs text-slate-500">{t('storekeeper_template_note')}</p>}
+              </div>
+            )}
             <div className="space-y-2">
               <Label>{t('role_name')}</Label>
-              <Input name="name" defaultValue={editingRole?.name} required placeholder="Médecin, Infirmier, ..." />
+              <Input name="name" defaultValue={editingRole?.name ?? presetName} required placeholder="Médecin, Infirmier, ..." />
             </div>
 
             <label className="flex items-start gap-3 rounded-xl border border-slate-200 p-4 cursor-pointer hover:border-blue-200">

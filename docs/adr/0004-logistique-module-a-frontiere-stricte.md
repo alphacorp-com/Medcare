@@ -8,6 +8,6 @@ Un produit autonome avec sa propre application et sa propre base : utilisateurs,
 
 ## Conséquences
 
-- Les champs propres à la santé portés par l'article (antigène vaccinal, catégorie RMA3) sortent du cœur de la Logistique.
+- Les champs propres à la santé portés par l'article (antigène vaccinal, catégorie et traitement RMA3, doses par unité, heures de flacon ouvert) sortent du cœur de la Logistique. Au 22/12/2026 la frontière est tenue au niveau du code : aucune route, aucun écran ni aucune requête de la Logistique ne les lit ni ne les écrit, et un test (`lib/logistics/health-boundary.test.ts`) échoue si cela change. Leurs colonnes restent dans la table d'articles partagée avec la Pharmacie : les déplacer toucherait le moteur de stock, la vaccination et le RMA3 pour un bénéfice qui n'apparaît qu'à l'extraction du module. Cette séparation physique est donc repoussée à ce jour-là.
 - Un client sans MedCare installe MedCare avec ce seul module activé.
 - Chaque route de la Logistique vérifie la licence et le droit de l'utilisateur côté serveur.

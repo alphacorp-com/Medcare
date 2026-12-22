@@ -18,17 +18,17 @@ Vérifié le 21/12/2026 : types, lint, 406 tests ; scénario du moteur de stock 
 
 ## Lot 1 : socle
 
-- [ ] Catalogue d'articles généralisé (au-delà du médicament)
+- [x] ~~Catalogue d'articles généralisé (au-delà du médicament)~~
   - [x] ~~Créer et modifier un article depuis la Logistique (sans prix de vente ni champs de santé)~~
   - [x] ~~Type d'article (médicament, consommable, réactif, fourniture) : colonne nullable, filtre et saisie ; migration `20261225090000_logistics_article_type` appliquée sur Neon (sauvegarde avant, totaux identiques)~~
-- [ ] Sortir les champs de santé (antigène, RMA3) du cœur de la Logistique
+- [x] ~~Champs de santé (antigène, RMA3, doses, flacon ouvert) hors du cœur de la Logistique : aucune route, aucun écran ni aucune requête de la Logistique ne les lit ni ne les écrit, verrouillé par un test (`health-boundary.test.ts`). Leurs colonnes restent dans la table d'articles partagée avec la Pharmacie ; la séparation physique est repoussée à l'extraction du module (ADR 0004)~~
 - [x] ~~Unité de stock et conditionnements (table, API, écran)~~
 - [x] ~~Magasin central et dépôts suivis (schéma, API, écran)~~
 - [x] ~~Module sous licence `MODULE_LOGISTICS` (catalogue, contrôle de licence côté serveur, droits attribuables)~~
   - [x] ~~Ajouter le code du module dans la console de licences AlphaCorp~~ (à déployer)
   - [x] ~~Entrée de menu et page Logistique~~
 - [x] ~~Rôle magasinier : réception, transfert, perte et inventaire depuis la Logistique, dépôt par défaut = magasin central (même code que la Pharmacie)~~
-  - [ ] Créer le profil « Magasinier » préconfiguré dans les rôles de l'établissement
+  - [x] ~~Profil « Magasinier » : modèle proposé dans Paramètres → Rôles (bouton « Modèle Magasinier » : nom et droits Logistique lire, créer, modifier, rien n'est enregistré avant la création du rôle). Le droit `validate` n'est pas accordé par défaut. Pas de rôle créé d'office : les rôles restent définis par l'établissement~~
 
 Routes ajoutées : `/api/v1/logistics/depots`, `/api/v1/logistics/articles` (liste, création), `/articles/[id]` (modification), `/articles/[id]/movements` et `/articles/[id]/packagings`. Vérifiées par types, lint et tests ; contraintes essayées sur une base jetable. Vérifiées de bout en bout avec une vraie session sur une base jetable (licence, droits, cloisonnement par établissement), et l'écran piloté dans Edge. Les migrations des lots 0 et 1 ont été appliquées sur la base Neon actuelle le 21/12/2026, avec des totaux de stock identiques avant et après.
 
@@ -82,5 +82,5 @@ Routes ajoutées : `/api/v1/logistics/depots`, `/api/v1/logistics/articles` (lis
 
 ## À traiter à part (constaté, non corrigé)
 
-- [ ] En-tête de l'application : quand le nom ou l'adresse de l'établissement manque, affiche ceux d'un hôpital précis (« Foumbot », clés `hospital_name` / `hospital_address`) au lieu d'un libellé neutre.
-- [ ] Journal de stock : les lignes d'une même sortie FEFO, antidatée ou suivie d'un recalcul, sont départagées par un identifiant aléatoire. Les soldes finaux sont justes, mais les soldes intermédiaires peuvent s'afficher dans un autre ordre que la sortie.
+- [x] ~~En-tête de l'application : sans nom ni adresse d'établissement, il affiche désormais des libellés neutres (« Établissement de santé », « Adresse non renseignée ») au lieu de ceux d'un hôpital précis~~
+- [x] ~~Journal de stock : les mouvements ont des identifiants ordonnés dans le temps (UUID v7) qui départagent les lignes d'une même transaction ; l'affichage et le recalcul des soldes suivent le même ordre. Les mouvements antérieurs à ce correctif gardent leurs identifiants aléatoires : leur ordre à l'intérieur d'une même sortie peut encore s'afficher différemment, leurs soldes finaux sont justes~~

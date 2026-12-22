@@ -462,8 +462,8 @@
     "disabled": "Désactivé",
     "tenant_env": "Environnement Tenant",
     "powered_by": "Propulsé par ",
-    "hospital_name": "Hopital Général de Foumbot",
-    "hospital_address": "Route de Bandjoun, Foumbot",
+    "hospital_name": "Établissement de santé",
+    "hospital_address": "Adresse non renseignée",
     "actions": "Actions",
     "to": "à",
     "save": "Enregistrer",
@@ -1752,7 +1752,11 @@
     "onprem_mode_online_desc": "Activation en ligne : ce serveur contacte AlphaCorp.",
     "onprem_mode_offline_desc": "Activation hors ligne : par fichier de demande et fichier de licence.",
     "onprem_mode_change": "Changer de mode",
-    "onprem_mode_online_unavailable": "Non configurée sur ce serveur (identifiants ou adresse AlphaCorp manquants)."
+    "onprem_mode_online_unavailable": "Non configurée sur ce serveur (identifiants ou adresse AlphaCorp manquants).",
+    "storekeeper_role_name": "Magasinier",
+    "role_templates_hint": "Partir d'un modèle (rien n'est enregistré avant la création du rôle) :",
+    "storekeeper_template": "Modèle Magasinier",
+    "storekeeper_template_note": "Droits Logistique : lire, créer, modifier (réceptions, transferts, pertes, service des demandes, inventaires). Le droit de valider (approuver les demandes, valider inventaires, factures et paiements) n'est pas accordé : ajoutez-le seulement si l'établissement le décide."
   },
   "surgery": {
     "postpone": "Reporter",

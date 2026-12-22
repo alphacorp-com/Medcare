@@ -462,8 +462,8 @@
     "disabled": "Disabled",
     "tenant_env": "Tenant Environment",
     "powered_by": "Powered by",
-    "hospital_name": "Foumbot general hospital",
-    "hospital_address": "Route de Bandjoun, Foumbot",
+    "hospital_name": "Health facility",
+    "hospital_address": "Address not set",
     "actions": "Actions",
     "to": "to",
     "save": "Save",
@@ -1751,7 +1751,11 @@
     "onprem_mode_online_desc": "Online activation: this server contacts AlphaCorp.",
     "onprem_mode_offline_desc": "Offline activation: with a request file and a license file.",
     "onprem_mode_change": "Change mode",
-    "onprem_mode_online_unavailable": "Not configured on this server (credentials or AlphaCorp address missing)."
+    "onprem_mode_online_unavailable": "Not configured on this server (credentials or AlphaCorp address missing).",
+    "storekeeper_role_name": "Storekeeper",
+    "role_templates_hint": "Start from a template (nothing is saved until the role is created):",
+    "storekeeper_template": "Storekeeper template",
+    "storekeeper_template_note": "Logistics rights: read, create, update (receipts, transfers, losses, serving requests, inventories). The validate right (approving requests, validating inventories, invoices and payments) is not granted: add it only if the facility decides so."
   },
   "surgery": {
     "postpone": "Postpone",
