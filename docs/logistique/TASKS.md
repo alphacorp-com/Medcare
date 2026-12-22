@@ -51,7 +51,7 @@ Routes ajoutées : `/api/v1/logistics/depots`, `/api/v1/logistics/articles` (lis
 - [x] ~~Déclaration de consommation (dépôt de service suivi, FEFO, mouvement « consommation » compté dans le rapport de stock), numérotation CO-AAAA-NNNN~~
 - [x] ~~Inventaire par dépôt : ouverture (liste des lots), saisie des comptages, validation (droit `validate`) par ajustements tracés, abandon, un seul inventaire ouvert par dépôt, numérotation IV-AAAA-NNNN~~
 - [x] ~~Écrans Demandes / Consommation / Inventaires exercés dans un navigateur (demande 40 → accordé 30 → servi 30, consommation 10, inventaire compté 18), stock final cohérent~~
-- [ ] Migration `20261223090000_logistics_services` à appliquer sur Neon (sauvegarde d'abord, accord de l'utilisateur requis)
+- [x] ~~Migration `20261223090000_logistics_services` appliquée sur Neon (sauvegarde `medcare_stock_avant_services_20261223.json`, totaux identiques)~~
 - [ ] Reste à faire plus tard : affecter les utilisateurs à un ou plusieurs dépôts (aujourd'hui tout demandeur peut choisir n'importe quel dépôt de service), saisie d'un lot trouvé en trop à l'inventaire, détail du stock disponible par ligne à l'écran « Servir »
 
 ## Lot 4 : finances
