@@ -93,6 +93,21 @@ const KNOWN_ERRORS = [
   "already_exported",
   "entry_unbalanced",
   "export_not_found",
+  "invalid_code",
+  "invalid_type",
+  "invalid_label",
+  "invalid_text",
+  "invalid_cost",
+  "invalid_exam",
+  "invalid_key_name",
+  "invalid_expiry",
+  "duplicate_code",
+  "equipment_not_found",
+  "catalog_entry_not_found",
+  "duplicate_article",
+  "key_not_found",
+  "too_many_keys",
+  "rate_limited",
 ] as const;
 
 export function useLogisticsError() {

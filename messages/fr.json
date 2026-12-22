@@ -4485,7 +4485,22 @@
       "nothing_to_export": "Aucune facture validée ni paiement à exporter.",
       "already_exported": "Cette facture a déjà été exportée vers la comptabilité : elle ne peut plus être annulée ici.",
       "entry_unbalanced": "Une écriture n'est pas équilibrée : l'export est refusé. Contactez le support.",
-      "export_not_found": "Export introuvable."
+      "export_not_found": "Export introuvable.",
+      "invalid_code": "Code invalide (lettres, chiffres, . _ -, 40 caractères au plus).",
+      "invalid_type": "Type invalide.",
+      "invalid_label": "Libellé obligatoire (150 caractères au plus).",
+      "invalid_text": "Texte trop long ou invalide.",
+      "invalid_cost": "Montant invalide.",
+      "invalid_exam": "Examen invalide.",
+      "invalid_key_name": "Nom de clé obligatoire (100 caractères au plus).",
+      "invalid_expiry": "Date d'expiration invalide (future, cinq ans au plus).",
+      "duplicate_code": "Ce code existe déjà.",
+      "equipment_not_found": "Équipement introuvable.",
+      "catalog_entry_not_found": "Examen introuvable.",
+      "duplicate_article": "Article en double.",
+      "key_not_found": "Clé introuvable.",
+      "too_many_keys": "Trop de clés actives : révoquez-en une avant d'en créer.",
+      "rate_limited": "Trop de requêtes, réessayez dans un instant."
     },
     "articles": {
       "tab": "Articles",
@@ -4867,6 +4882,83 @@
           "dmy_compact": "311226"
         }
       }
+    },
+    "equipment": {
+      "tab": "Équipements",
+      "search": "Rechercher (code, libellé, série, marque)",
+      "status": "Statut",
+      "all_statuses": "Tous les statuts",
+      "new": "Nouvel équipement",
+      "edit": "Modifier",
+      "empty": "Aucun équipement enregistré.",
+      "serial": "série",
+      "save": "Enregistrer",
+      "statuses": {
+        "functional": "En service",
+        "broken": "En panne",
+        "maintenance": "En maintenance",
+        "retired": "Réformé"
+      },
+      "types": {
+        "pulse_oximeter": "Oxymètre de pouls",
+        "oxygen_concentrator": "Concentrateur d'oxygène",
+        "ventilator": "Ventilateur",
+        "oxygen_cylinder_7500": "Bouteille d'oxygène 7 500 L",
+        "other": "Autre équipement"
+      },
+      "fields": {
+        "code": "Code",
+        "label": "Libellé",
+        "type": "Type (RMA3)",
+        "status": "Statut",
+        "category": "Catégorie",
+        "brand": "Marque",
+        "model": "Modèle",
+        "serialNumber": "N° de série",
+        "acquiredAt": "Date d'acquisition",
+        "acquisitionCost": "Valeur d'acquisition",
+        "warrantyUntil": "Garantie jusqu'au",
+        "supplier": "Fournisseur",
+        "location": "Affectation (dépôt / service)",
+        "notes": "Notes"
+      }
+    },
+    "recipes": {
+      "tab": "Recettes",
+      "help": "Chaque examen de laboratoire peut consommer des articles (réactifs, tubes…) : leurs quantités sortent du dépôt choisi à la validation du résultat. La validation n'est jamais retardée par le stock.",
+      "empty": "Aucun examen de laboratoire dans le catalogue.",
+      "no_recipe": "Pas de recette : rien n'est consommé automatiquement.",
+      "edit": "Modifier la recette",
+      "article": "Article",
+      "depot": "Dépôt",
+      "quantity": "Quantité par examen",
+      "remove": "Retirer la ligne",
+      "add_line": "Ajouter un article",
+      "save": "Enregistrer",
+      "shortfalls": "Consommations non réalisées",
+      "shortfalls_help": "Stock insuffisant au moment de la validation : le résultat a été publié, mais ces quantités ne sont pas sorties du stock. À régulariser par le magasinier (réception ou ajustement).",
+      "no_shortfall": "Aucune consommation manquée."
+    },
+    "api": {
+      "tab": "Accès API",
+      "restricted": "La gestion des clés d'accès est réservée aux personnes autorisées à valider.",
+      "help": "Une clé permet à un autre logiciel de lire (sans rien modifier) les articles, fournisseurs, commandes, factures et le stock de l'établissement. La clé n'est affichée qu'une fois : conservez-la en lieu sûr, et révoquez-la dès qu'elle n'est plus utile.",
+      "docs": "Description technique de l'API :",
+      "copy_now": "Copiez cette clé maintenant : elle ne sera plus jamais affichée.",
+      "copy": "Copier",
+      "copied": "Clé copiée.",
+      "hide": "Masquer",
+      "name": "Nom (usage de la clé)",
+      "expires": "Expire le (facultatif)",
+      "create": "Créer une clé",
+      "empty": "Aucune clé d'accès.",
+      "created": "créée le {date}",
+      "expires_on": "expire le {date}",
+      "last_used": "dernier usage {date}",
+      "never_used": "jamais utilisée",
+      "revoked": "Révoquée",
+      "revoke": "Révoquer",
+      "confirm_revoke": "Révoquer cette clé ? Les programmes qui l'utilisent seront refusés immédiatement."
     }
   }
 }

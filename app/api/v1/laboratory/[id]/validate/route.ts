@@ -7,6 +7,7 @@ import { findExamOfModule } from "@/lib/exams/find-exam";
 import { suggestInvoiceLine } from "@/lib/billing/suggestCharge";
 import { recordScreeningFromLab, recordViralLoadFromLab } from "@/lib/hiv/lab-link";
 import type { ResultData } from "@/lib/laboratory/results";
+import { consumeForResult } from "@/lib/logistics/recipes";
 
 // PATCH /api/v1/laboratory/[id]/validate
 // Requires an unvalidated result; publishes it and completes the exam request. For an exam
@@ -42,7 +43,7 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
   const tenantId = session.user.tenantId;
   const [catalogEntry, stay] = await Promise.all([
     tenantId
-      ? prisma.examCatalogEntry.findFirst({ where: { tenantId, code: exam.examCode }, select: { screeningTestType: true, viralLoadProgram: true } })
+      ? prisma.examCatalogEntry.findFirst({ where: { tenantId, code: exam.examCode }, select: { id: true, screeningTestType: true, viralLoadProgram: true } })
       : null,
     exam.stayId ? prisma.stay.findFirst({ where: { id: exam.stayId, tenantId }, select: { type: true } }) : null,
   ]);
@@ -80,8 +81,13 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
         validatedById: session.user.id,
       });
     }
+    // The reagents of the exam's recipe (Logistics) leave the stock with the validation. A depot
+    // that cannot cover them is recorded for the storekeeper; the result is never held back.
+    if (tenantId && catalogEntry) {
+      await consumeForResult(tx, { tenantId, userId: session.user.id, resultId: pendingResult.id, catalogEntryId: catalogEntry.id, occurredAt: now });
+    }
     return updated;
-  });
+  }, { timeout: 20_000, maxWait: 10_000 });
 
   const billing = session.user.tenantId
     ? await suggestInvoiceLine({

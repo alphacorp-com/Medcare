@@ -1061,6 +1061,7 @@ model ExamResult {
   addenda      ExamResultAddendum[]
   malariaCases MalariaCase[]
   tbCases      TbCase[]
+  consumptions ExamConsumption[]
 
   @@index([tenantId])
   @@index([isCritical])
@@ -1271,6 +1272,8 @@ model MedicationInventory {
   consumptionLines  ConsumptionLine[]
   countLines        StockCountLine[]
   invoiceLines      SupplierInvoiceLine[]
+  recipeLines       ExamRecipeLine[]
+  examConsumptions  ExamConsumption[]
 
   @@index([tenantId])
   @@index([tenantId, vaccineAntigenCode])
@@ -1866,7 +1869,8 @@ model ExamCatalogEntry {
   createdAt            DateTime           @default(now()) @map("created_at") @db.Timestamptz
   updatedAt            DateTime           @updatedAt @map("updated_at") @db.Timestamptz
 
-  examType ExamCatalogType @relation(fields: [examTypeId], references: [id])
+  examType    ExamCatalogType  @relation(fields: [examTypeId], references: [id])
+  recipeLines ExamRecipeLine[]
 
   @@unique([tenantId, code])
   @@index([tenantId])
@@ -1906,9 +1910,12 @@ model StorageLocation {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
-  stockLots      StockLot[]
-  stockMovements StockMovement[]
-  goodsReceipts  GoodsReceipt[]
+  stockLots        StockLot[]
+  stockMovements   StockMovement[]
+  goodsReceipts    GoodsReceipt[]
+  equipment        BiomedicalEquipment[]
+  recipeLines      ExamRecipeLine[]
+  examConsumptions ExamConsumption[]
 
   requestsFrom InternalRequest[]        @relation("RequestSource")
   requestsTo   InternalRequest[]        @relation("RequestDestination")
@@ -1965,6 +1972,7 @@ model Supplier {
   quotes         SupplierQuote[]
   invoices       SupplierInvoice[]
   prices         SupplierPrice[]
+  equipment      BiomedicalEquipment[]
 
   @@unique([tenantId, code])
   @@index([tenantId])
@@ -2900,21 +2908,38 @@ enum BiomedicalEquipmentStatus {
   @@schema("tenant_template")
 }
 
-// Biomedical equipment park (RMA3 V.9): current state only, like the cold chain.
+// Equipment registry. Born as the biomedical park of the RMA3 (V.9, current state only, like the cold
+// chain); the Logistics registry (Lot 6) reuses it for any durable equipment: the columns after
+// `status` are optional and only filled there. Equipment outside the RMA3's types is `other`.
 model BiomedicalEquipment {
-  id           String                    @id @default(uuid()) @db.Uuid
-  tenantId     String                    @map("tenant_id") @db.Uuid
-  code         String                    @db.VarChar(40)
-  type         BiomedicalEquipmentType
-  label        String                    @db.VarChar(150)
-  serialNumber String?                   @map("serial_number") @db.VarChar(80)
-  location     String?                   @db.VarChar(150)
-  status       BiomedicalEquipmentStatus @default(functional)
-  createdAt    DateTime                  @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt    DateTime                  @updatedAt @map("updated_at") @db.Timestamptz
+  id                String                    @id @default(uuid()) @db.Uuid
+  tenantId          String                    @map("tenant_id") @db.Uuid
+  code              String                    @db.VarChar(40)
+  type              BiomedicalEquipmentType
+  label             String                    @db.VarChar(150)
+  serialNumber      String?                   @map("serial_number") @db.VarChar(80)
+  location          String?                   @db.VarChar(150)
+  status            BiomedicalEquipmentStatus @default(functional)
+  category          String?                   @db.VarChar(60)
+  brand             String?                   @db.VarChar(80)
+  model             String?                   @db.VarChar(80)
+  acquiredAt        DateTime?                 @map("acquired_at") @db.Date
+  acquisitionCost   Decimal?                  @map("acquisition_cost") @db.Decimal(14, 2)
+  supplierId        String?                   @map("supplier_id") @db.Uuid
+  warrantyUntil     DateTime?                 @map("warranty_until") @db.Date
+  // Depot or service the equipment is assigned to.
+  storageLocationId String?                   @map("storage_location_id") @db.Uuid
+  notes             String?
+  createdAt         DateTime                  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime                  @updatedAt @map("updated_at") @db.Timestamptz
+
+  supplier        Supplier?        @relation(fields: [supplierId], references: [id])
+  storageLocation StorageLocation? @relation(fields: [storageLocationId], references: [id])
 
   @@unique([tenantId, code])
   @@index([tenantId])
+  @@index([supplierId])
+  @@index([storageLocationId])
   @@map("biomedical_equipment")
   @@schema("tenant_template")
 }
@@ -4396,5 +4421,81 @@ model AccountingExport {
   @@unique([tenantId, number])
   @@index([tenantId, createdAt])
   @@map("accounting_exports")
+  @@schema("tenant_template")
+}
+
+enum ExamConsumptionStatus {
+  consumed
+  insufficient
+
+  @@schema("tenant_template")
+}
+
+// What one exam of the catalogue consumes (Logistics, Lot 6): this quantity of this article leaves
+// this depot each time a result of the exam is validated. One line per article and exam.
+model ExamRecipeLine {
+  id             String   @id @default(uuid()) @db.Uuid
+  tenantId       String   @map("tenant_id") @db.Uuid
+  catalogEntryId String   @map("catalog_entry_id") @db.Uuid
+  itemId         String   @map("item_id") @db.Uuid
+  locationId     String   @map("location_id") @db.Uuid
+  quantity       Decimal  @db.Decimal(14, 3)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  catalogEntry ExamCatalogEntry    @relation(fields: [catalogEntryId], references: [id])
+  item         MedicationInventory @relation(fields: [itemId], references: [id])
+  location     StorageLocation     @relation(fields: [locationId], references: [id])
+
+  @@unique([catalogEntryId, itemId])
+  @@index([tenantId])
+  @@index([itemId])
+  @@index([locationId])
+  @@map("exam_recipe_lines")
+  @@schema("tenant_template")
+}
+
+// The outcome of a recipe line for one validated result: taken out of stock, or skipped because
+// the depot did not hold enough (the result is never held back for it). One per result and article,
+// which also keeps a result from consuming twice.
+model ExamConsumption {
+  id         String                @id @default(uuid()) @db.Uuid
+  tenantId   String                @map("tenant_id") @db.Uuid
+  resultId   String                @map("result_id") @db.Uuid
+  itemId     String                @map("item_id") @db.Uuid
+  locationId String                @map("location_id") @db.Uuid
+  quantity   Decimal               @db.Decimal(14, 3)
+  status     ExamConsumptionStatus
+  createdAt  DateTime              @default(now()) @map("created_at") @db.Timestamptz
+
+  result   ExamResult          @relation(fields: [resultId], references: [id])
+  item     MedicationInventory @relation(fields: [itemId], references: [id])
+  location StorageLocation     @relation(fields: [locationId], references: [id])
+
+  @@unique([resultId, itemId])
+  @@index([tenantId, status])
+  @@index([itemId])
+  @@index([locationId])
+  @@map("exam_consumptions")
+  @@schema("tenant_template")
+}
+
+// Access key of the public API (Lot 6): the key itself is shown once, only its SHA-256 is kept.
+// `scopes` lists what it may do ("logistics:read"); a revoked or expired key is refused.
+model ApiKey {
+  id          String    @id @default(uuid()) @db.Uuid
+  tenantId    String    @map("tenant_id") @db.Uuid
+  name        String    @db.VarChar(100)
+  // First characters of the key, to recognise it in the list.
+  keyPrefix   String    @map("key_prefix") @db.VarChar(16)
+  keyHash     String    @unique @map("key_hash") @db.VarChar(64)
+  scopes      String[]
+  expiresAt   DateTime? @map("expires_at") @db.Timestamptz
+  revokedAt   DateTime? @map("revoked_at") @db.Timestamptz
+  lastUsedAt  DateTime? @map("last_used_at") @db.Timestamptz
+  createdById String    @map("created_by_id") @db.Uuid
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([tenantId])
+  @@map("api_keys")
   @@schema("tenant_template")
 }

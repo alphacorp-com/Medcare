@@ -39,7 +39,15 @@ export type ServicesErrorCode =
   | "accounting_not_configured"
   | "nothing_to_export"
   | "entry_unbalanced"
-  | "already_exported";
+  | "already_exported"
+  | "equipment_not_found"
+  | "duplicate_code"
+  | "supplier_not_found"
+  | "catalog_entry_not_found"
+  | "recipe_line_not_found"
+  | "duplicate_article"
+  | "key_not_found"
+  | "too_many_keys";
 
 export class ServicesError extends Error {
   constructor(

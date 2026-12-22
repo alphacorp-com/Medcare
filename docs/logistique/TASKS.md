@@ -73,9 +73,12 @@ Routes ajoutées : `/api/v1/logistics/depots`, `/api/v1/logistics/articles` (lis
 
 ## Lot 6 : ouverture
 
-- [ ] Registre d'équipements élargi
-- [ ] API publique (clés d'accès, documentation)
-- [ ] Recettes d'examens du laboratoire
+- [x] ~~Registre d'équipements élargi : la table du parc biomédical RMA3 reçoit catégorie, marque, modèle, acquisition (date, valeur), fournisseur, garantie, affectation à un dépôt ou service, notes ; écran et routes Logistique (le RMA3 ne compte que ses types, les autres équipements sont « autre ») ; équipement réformé conservé, jamais supprimé~~
+- [x] ~~API publique en lecture seule : clés par établissement (affichées une fois, empreinte seule conservée, expiration, révocation), articles / fournisseurs / commandes / factures / stock, pagination par curseur, limitation de débit, description OpenAPI, [documentation](API-PUBLIQUE.md) et [ADR 0005](../adr/0005-api-publique-lecture-seule-cles-par-etablissement.md)~~
+- [x] ~~Recettes d'examens du laboratoire : articles et quantités par examen, sortie du dépôt choisi (FEFO, type consommation) à la validation du résultat, jamais de retard de la validation (stock insuffisant = consommation non réalisée, signalée au magasinier), une seule fois par résultat, ignorée si la licence Logistique est inactive~~
+- [x] ~~Écrans Équipements / Recettes / Accès API exercés dans un navigateur ; routes exercées par HTTP (droits, cloisonnement, validation)~~
+- [x] ~~Migration `20261227090000_logistics_lot6` appliquée sur Neon (sauvegarde `medcare_stock_avant_lot6_20261227.json`, totaux identiques)~~
+- [ ] Reste à faire plus tard : maintenance et amortissement des équipements, équipement créé depuis une réception, régularisation en un clic des consommations non réalisées, recettes de la radiologie, API en écriture, journal détaillé des appels, limitation de débit partagée entre instances
 
 ## À traiter à part (constaté, non corrigé)
 

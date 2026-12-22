@@ -6,6 +6,9 @@ import { PageLoader } from "@/components/shared/page-loader";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useUrlTab } from "@/hooks/use-url-tab";
 import { useAppStore } from "@/lib/store/useAppStore";
+import { ApiKeysTab } from "./_components/ApiKeysTab";
+import { EquipmentTab } from "./_components/EquipmentTab";
+import { RecipesTab } from "./_components/RecipesTab";
 import { AccountingTab } from "./_components/AccountingTab";
 import { ConsumptionTab } from "./_components/ConsumptionTab";
 import { CountsTab } from "./_components/CountsTab";
@@ -18,7 +21,7 @@ import { QuotesTab } from "./_components/QuotesTab";
 import { ReceiptsTab } from "./_components/ReceiptsTab";
 import { RequestsTab } from "./_components/RequestsTab";
 
-const TABS = ["depots", "articles", "quotes", "orders", "receipts", "requests", "consumption", "counts", "invoices", "finance", "accounting"] as const;
+const TABS = ["depots", "articles", "quotes", "orders", "receipts", "requests", "consumption", "counts", "invoices", "finance", "accounting", "equipment", "recipes", "api"] as const;
 
 function LogisticsContent() {
   const t = useTranslations("logistics");
@@ -59,6 +62,9 @@ function LogisticsContent() {
           <TabsTrigger value="invoices">{t("invoices.tab")}</TabsTrigger>
           <TabsTrigger value="finance">{t("finance.tab")}</TabsTrigger>
           <TabsTrigger value="accounting">{t("accounting.tab")}</TabsTrigger>
+          <TabsTrigger value="equipment">{t("equipment.tab")}</TabsTrigger>
+          <TabsTrigger value="recipes">{t("recipes.tab")}</TabsTrigger>
+          <TabsTrigger value="api">{t("api.tab")}</TabsTrigger>
         </TabsList>
         <TabsContent value="depots"><DepotsTab canUpdate={hasPermission("MODULE_LOGISTICS", "update")} /></TabsContent>
         <TabsContent value="articles">
@@ -81,6 +87,9 @@ function LogisticsContent() {
         </TabsContent>
         <TabsContent value="finance"><FinanceTab /></TabsContent>
         <TabsContent value="accounting"><AccountingTab canManage={hasPermission("MODULE_LOGISTICS", "validate")} /></TabsContent>
+        <TabsContent value="equipment"><EquipmentTab canCreate={hasPermission("MODULE_LOGISTICS", "create")} canUpdate={hasPermission("MODULE_LOGISTICS", "update")} /></TabsContent>
+        <TabsContent value="recipes"><RecipesTab canUpdate={hasPermission("MODULE_LOGISTICS", "update")} /></TabsContent>
+        <TabsContent value="api"><ApiKeysTab canManage={hasPermission("MODULE_LOGISTICS", "validate")} /></TabsContent>
       </Tabs>
     </div>
   );

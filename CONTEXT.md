@@ -77,6 +77,15 @@ _À éviter_ : facture seule (désigne aussi la facture patient)
 **Export comptable** :
 Fichier d'écritures SYSCOHADA remis au logiciel comptable de l'établissement. MedCare ne tient pas la comptabilité. Un export prend toutes les factures validées et tous les paiements pas encore exportés ; chacun part dans un seul fichier, conservé tel que généré. Les comptes et journaux sont ceux du paramétrage comptable, confirmé par le comptable avant le premier export.
 
+**Recette d'examen** :
+Liste des articles (réactifs, tubes…) et des quantités qu'un examen de laboratoire consomme, avec le dépôt d'où ils sortent. À la validation du résultat, ces quantités sortent du stock ; si le dépôt n'en a pas assez, la validation passe quand même et le manque est signalé au magasinier.
+
+**Registre d'équipements** :
+Liste du matériel durable de l'établissement (lits, appareils, mobilier…) avec son acquisition, sa garantie et son affectation. Il prolonge le parc biomédical du RMA3. Ni la maintenance ni l'amortissement n'y sont tenus.
+
+**Clé d'accès** :
+Secret remis à un autre logiciel pour lire les données de l'établissement par l'API publique. Propre à un établissement, révocable, affichée une seule fois.
+
 **Magasinier** :
 La personne qui tient le magasin central. Rôle distinct du pharmacien.
 _À éviter_ : économe, gestionnaire de stock

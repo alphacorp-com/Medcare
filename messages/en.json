@@ -4484,7 +4484,22 @@
       "nothing_to_export": "No validated invoice or payment to export.",
       "already_exported": "This invoice was already exported to accounting: it can no longer be cancelled here.",
       "entry_unbalanced": "An entry does not balance: the export is refused. Contact support.",
-      "export_not_found": "Export not found."
+      "export_not_found": "Export not found.",
+      "invalid_code": "Invalid code (letters, digits, . _ -, 40 characters at most).",
+      "invalid_type": "Invalid type.",
+      "invalid_label": "Label required (150 characters at most).",
+      "invalid_text": "Text too long or invalid.",
+      "invalid_cost": "Invalid amount.",
+      "invalid_exam": "Invalid exam.",
+      "invalid_key_name": "Key name required (100 characters at most).",
+      "invalid_expiry": "Invalid expiry date (in the future, five years at most).",
+      "duplicate_code": "This code already exists.",
+      "equipment_not_found": "Equipment not found.",
+      "catalog_entry_not_found": "Exam not found.",
+      "duplicate_article": "Duplicate article.",
+      "key_not_found": "Key not found.",
+      "too_many_keys": "Too many active keys: revoke one before creating another.",
+      "rate_limited": "Too many requests, try again shortly."
     },
     "articles": {
       "tab": "Articles",
@@ -4866,6 +4881,83 @@
           "dmy_compact": "311226"
         }
       }
+    },
+    "equipment": {
+      "tab": "Equipment",
+      "search": "Search (code, label, serial, brand)",
+      "status": "Status",
+      "all_statuses": "All statuses",
+      "new": "New equipment",
+      "edit": "Edit",
+      "empty": "No equipment registered.",
+      "serial": "serial",
+      "save": "Save",
+      "statuses": {
+        "functional": "In service",
+        "broken": "Broken",
+        "maintenance": "In maintenance",
+        "retired": "Retired"
+      },
+      "types": {
+        "pulse_oximeter": "Pulse oximeter",
+        "oxygen_concentrator": "Oxygen concentrator",
+        "ventilator": "Ventilator",
+        "oxygen_cylinder_7500": "Oxygen cylinder 7,500 L",
+        "other": "Other equipment"
+      },
+      "fields": {
+        "code": "Code",
+        "label": "Label",
+        "type": "Type (RMA3)",
+        "status": "Status",
+        "category": "Category",
+        "brand": "Brand",
+        "model": "Model",
+        "serialNumber": "Serial number",
+        "acquiredAt": "Acquisition date",
+        "acquisitionCost": "Acquisition value",
+        "warrantyUntil": "Warranty until",
+        "supplier": "Supplier",
+        "location": "Assigned to (depot / service)",
+        "notes": "Notes"
+      }
+    },
+    "recipes": {
+      "tab": "Recipes",
+      "help": "Each laboratory exam can consume articles (reagents, tubes…): their quantities leave the chosen depot when the result is validated. Validation is never held back by the stock.",
+      "empty": "No laboratory exam in the catalogue.",
+      "no_recipe": "No recipe: nothing is consumed automatically.",
+      "edit": "Edit recipe",
+      "article": "Article",
+      "depot": "Depot",
+      "quantity": "Quantity per exam",
+      "remove": "Remove line",
+      "add_line": "Add an article",
+      "save": "Save",
+      "shortfalls": "Consumptions not made",
+      "shortfalls_help": "Not enough stock when the result was validated: the result was published, but these quantities did not leave the stock. The storekeeper should regularise them (receipt or adjustment).",
+      "no_shortfall": "No missed consumption."
+    },
+    "api": {
+      "tab": "API access",
+      "restricted": "Access keys can only be managed by people allowed to validate.",
+      "help": "A key lets another program read (never modify) the facility's articles, suppliers, orders, invoices and stock. The key is shown only once: keep it safe, and revoke it as soon as it is no longer needed.",
+      "docs": "Technical description of the API:",
+      "copy_now": "Copy this key now: it will never be shown again.",
+      "copy": "Copy",
+      "copied": "Key copied.",
+      "hide": "Hide",
+      "name": "Name (what the key is used for)",
+      "expires": "Expires on (optional)",
+      "create": "Create a key",
+      "empty": "No access key.",
+      "created": "created {date}",
+      "expires_on": "expires {date}",
+      "last_used": "last used {date}",
+      "never_used": "never used",
+      "revoked": "Revoked",
+      "revoke": "Revoke",
+      "confirm_revoke": "Revoke this key? Programs using it will be refused immediately."
     }
   }
 }
