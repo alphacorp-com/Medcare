@@ -25,8 +25,9 @@ export function useArticleOptions() {
 }
 
 // Lines of an order (mode "order": price) or of an entry without order (mode "entry": lot, expiry, cost).
+// `packagings` false hides the packaging choice (stock-unit forms: internal requests, consumption).
 // Mode "request": quantities only. `suggest` gives the supplier's last known price, used to fill an empty price.
-export function ArticleLines({ lines, onChange, mode, suggest }: { lines: LineDraft[]; onChange: (lines: LineDraft[]) => void; mode: "order" | "entry" | "request"; suggest?: (itemId: string, packagingId: string) => number | undefined }) {
+export function ArticleLines({ lines, onChange, mode, suggest, packagings = true }: { lines: LineDraft[]; onChange: (lines: LineDraft[]) => void; mode: "order" | "entry" | "request"; packagings?: boolean; suggest?: (itemId: string, packagingId: string) => number | undefined }) {
   const t = useTranslations("logistics.lines");
   const articles = useArticleOptions();
   const patch = (index: number, change: Partial<LineDraft>) =>
@@ -53,7 +54,7 @@ export function ArticleLines({ lines, onChange, mode, suggest }: { lines: LineDr
               </Button>
             )}
           </div>
-          <PackagingSelect itemId={line.itemId} value={line.packagingId} onChange={(packagingId) => patch(index, { packagingId })} />
+          {packagings && <PackagingSelect itemId={line.itemId} value={line.packagingId} onChange={(packagingId) => patch(index, { packagingId })} />}
           <div className="grid grid-cols-2 gap-2">
             <Input aria-label={t("quantity")} placeholder={t("quantity")} inputMode="numeric" value={line.quantity} onChange={(e) => patch(index, { quantity: e.target.value })} />
             {mode !== "request" && <Input aria-label={mode === "order" ? t("unit_price") : t("unit_cost")} placeholder={mode === "order" ? t("unit_price") : t("unit_cost")} inputMode="decimal" value={line.price} onChange={(e) => patch(index, { price: e.target.value })} />}

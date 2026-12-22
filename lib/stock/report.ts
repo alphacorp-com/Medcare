@@ -41,7 +41,7 @@ export interface StockReportRow {
   stockoutDays: number;
 }
 
-const CONSUMPTION: ReadonlySet<StockMovementType> = new Set(["dispensing", "vaccination"]);
+const CONSUMPTION: ReadonlySet<StockMovementType> = new Set(["dispensing", "vaccination", "consumption"]);
 const DAY = 86_400_000;
 
 export function monthStart(year: number, monthIndex: number): Date {

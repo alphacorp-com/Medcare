@@ -6,13 +6,16 @@ import { PageLoader } from "@/components/shared/page-loader";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useUrlTab } from "@/hooks/use-url-tab";
 import { useAppStore } from "@/lib/store/useAppStore";
+import { ConsumptionTab } from "./_components/ConsumptionTab";
+import { CountsTab } from "./_components/CountsTab";
 import { DepotsTab } from "./_components/DepotsTab";
 import { ArticlesTab } from "./_components/ArticlesTab";
 import { OrdersTab } from "./_components/OrdersTab";
 import { QuotesTab } from "./_components/QuotesTab";
 import { ReceiptsTab } from "./_components/ReceiptsTab";
+import { RequestsTab } from "./_components/RequestsTab";
 
-const TABS = ["depots", "articles", "quotes", "orders", "receipts"] as const;
+const TABS = ["depots", "articles", "quotes", "orders", "receipts", "requests", "consumption", "counts"] as const;
 
 function LogisticsContent() {
   const t = useTranslations("logistics");
@@ -47,6 +50,9 @@ function LogisticsContent() {
           <TabsTrigger value="quotes">{t("quotes.tab")}</TabsTrigger>
           <TabsTrigger value="orders">{t("orders.tab")}</TabsTrigger>
           <TabsTrigger value="receipts">{t("receipts.tab")}</TabsTrigger>
+          <TabsTrigger value="requests">{t("requests.tab")}</TabsTrigger>
+          <TabsTrigger value="consumption">{t("consumption.tab")}</TabsTrigger>
+          <TabsTrigger value="counts">{t("counts.tab")}</TabsTrigger>
         </TabsList>
         <TabsContent value="depots"><DepotsTab canUpdate={hasPermission("MODULE_LOGISTICS", "update")} /></TabsContent>
         <TabsContent value="articles">
@@ -57,6 +63,13 @@ function LogisticsContent() {
           <OrdersTab canCreate={hasPermission("MODULE_LOGISTICS", "create")} canUpdate={hasPermission("MODULE_LOGISTICS", "update")} canApprove={hasPermission("MODULE_LOGISTICS", "validate")} />
         </TabsContent>
         <TabsContent value="receipts"><ReceiptsTab canCreate={hasPermission("MODULE_LOGISTICS", "create")} /></TabsContent>
+        <TabsContent value="requests">
+          <RequestsTab canCreate={hasPermission("MODULE_LOGISTICS", "create")} canUpdate={hasPermission("MODULE_LOGISTICS", "update")} canApprove={hasPermission("MODULE_LOGISTICS", "validate")} />
+        </TabsContent>
+        <TabsContent value="consumption"><ConsumptionTab canCreate={hasPermission("MODULE_LOGISTICS", "create")} /></TabsContent>
+        <TabsContent value="counts">
+          <CountsTab canCreate={hasPermission("MODULE_LOGISTICS", "create")} canUpdate={hasPermission("MODULE_LOGISTICS", "update")} canApprove={hasPermission("MODULE_LOGISTICS", "validate")} />
+        </TabsContent>
       </Tabs>
     </div>
   );

@@ -37,6 +37,13 @@ _À éviter_ : sortie (qui désigne aussi un transfert ou une perte)
 Demande d'articles adressée par un service au magasinier, qui l'approuve puis la sert.
 _À éviter_ : demande d'achat (qui vise un fournisseur), commande
 
+**Déclaration de consommation** :
+Relevé de ce qu'un service a utilisé dans son dépôt suivi. Le stock diminue, lots à péremption la plus proche d'abord. Le magasin central n'en fait pas : ses sorties passent par les demandes internes, les pertes et les ajustements.
+
+**Inventaire** :
+Comptage physique d'un dépôt suivi. L'ouvrir fige la liste de ses lots ; le valider (droit `validate`) ramène chaque lot compté à la quantité comptée, par un ajustement tracé. Un lot non compté n'est pas modifié. Un seul inventaire ouvert par dépôt.
+_À éviter_ : ajustement (qui désigne une seule correction)
+
 **Devis fournisseur** :
 Offre de prix reçue d'un fournisseur, avant toute commande. Facultatif.
 _À éviter_ : devis seul (ambigu avec un devis destiné au patient), pro forma

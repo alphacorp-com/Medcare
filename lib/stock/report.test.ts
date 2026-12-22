@@ -51,6 +51,17 @@ describe("buildStockReport", () => {
   });
 });
 
+describe("service consumption", () => {
+  it("counts what a service consumed like a dispensing, in the month and in the CMM", () => {
+    const lots: ReportLot[] = [{ id: "L1", itemId: "A", expiryDate: null, balanceBefore: 100 }];
+    const movements = [mv("L1", "consumption", -12, "2026-09-10T09:00:00"), mv("L1", "consumption", -8, "2026-10-12T09:00:00")];
+    const [row] = buildStockReport({ itemIds: ["A"], lots, movements, windowStart, start, end, now: afterMonth, firstMovementAt: new Map([["A", day("2026-01-01")]]) });
+    assert.equal(row.consumed, 8);
+    assert.equal(row.closing, 80);
+    assert.equal(row.cmm, 6.7); // (12 + 8) / 3
+  });
+});
+
 describe("countStockoutDays", () => {
   it("counts the days ending without non-expired stock", () => {
     const lots: ReportLot[] = [

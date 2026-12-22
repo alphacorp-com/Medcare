@@ -151,7 +151,7 @@ export async function receiveStock(tx: Tx, input: ReceiveStockInput) {
 
 // ── Exits ───────────────────────────────────────────────────────────────────
 
-export type ExitType = Extract<StockMovementType, "dispensing" | "vaccination" | "expired" | "damaged" | "lost">;
+export type ExitType = Extract<StockMovementType, "dispensing" | "vaccination" | "consumption" | "expired" | "damaged" | "lost">;
 
 export interface ConsumeStockInput extends Actor, Source {
   itemId: string;
@@ -229,7 +229,7 @@ export async function consumeStock(tx: Tx, input: ConsumeStockInput, lockedItem?
 
 // ── Transfer between depots ─────────────────────────────────────────────────
 
-export interface TransferStockInput extends Actor {
+export interface TransferStockInput extends Actor, Source {
   itemId: string;
   lotId: string;
   toLocationId: string;
@@ -239,7 +239,9 @@ export interface TransferStockInput extends Actor {
 }
 
 // Moves quantity of one lot to the same lot number in another depot (created if needed).
-// The article's total does not change: one transfer_out and one transfer_in movement.
+// The article's total does not change: one transfer_out and one transfer_in movement. By default
+// they point at each other's lot (source "stock_transfer"); a caller may give its own source
+// (e.g. the internal request that asked for the transfer).
 export async function transferStock(tx: Tx, input: TransferStockInput) {
   const item = await lockItem(tx, input.tenantId, input.itemId);
   const lot = await tx.stockLot.findFirst({ where: { id: input.lotId, itemId: item.id } });
@@ -265,17 +267,42 @@ export async function transferStock(tx: Tx, input: TransferStockInput) {
   const common = { tenantId: input.tenantId, itemId: item.id, reason: input.reason ?? null, occurredAt: input.occurredAt, recordedById: input.userId };
   await tx.stockMovement.createMany({
     data: [
-      { ...common, lotId: lot.id, locationId: lot.locationId, type: "transfer_out", quantity: -input.quantity, balanceAfter: roundQuantity(item.stock - input.quantity), sourceType: "stock_transfer", sourceId: destination.id },
-      { ...common, lotId: destination.id, locationId: input.toLocationId, type: "transfer_in", quantity: input.quantity, balanceAfter: item.stock, sourceType: "stock_transfer", sourceId: lot.id },
+      { ...common, lotId: lot.id, locationId: lot.locationId, type: "transfer_out", quantity: -input.quantity, balanceAfter: roundQuantity(item.stock - input.quantity), sourceType: input.sourceType ?? "stock_transfer", sourceId: input.sourceId ?? destination.id },
+      { ...common, lotId: destination.id, locationId: input.toLocationId, type: "transfer_in", quantity: input.quantity, balanceAfter: item.stock, sourceType: input.sourceType ?? "stock_transfer", sourceId: input.sourceId ?? lot.id },
     ],
   });
   await rebalanceIfBackdated(tx, item.id, input.occurredAt);
   return destination;
 }
 
+export interface TransferFefoInput extends Actor, Source {
+  itemId: string;
+  fromLocationId: string;
+  toLocationId: string;
+  quantity: number;
+  reason?: string | null;
+  occurredAt: Date;
+}
+
+// Moves `quantity` of an article from one depot to another, taking the lots first-expiry-first-out
+// and never an expired one. Refused (StockError) when the source depot cannot cover it.
+export async function transferFefo(tx: Tx, input: TransferFefoInput) {
+  if (input.fromLocationId === input.toLocationId) throw new StockError("same_location");
+  const item = await lockItem(tx, input.tenantId, input.itemId);
+  const lots = await tx.stockLot.findMany({
+    where: { itemId: item.id, locationId: input.fromLocationId, quantity: { gt: 0 } },
+    select: { id: true, lotNumber: true, expiryDate: true, quantity: true },
+  });
+  const plan = planFefo(lots.map((lot) => ({ ...lot, quantity: toQuantity(lot.quantity) })), input.quantity, input.occurredAt);
+  if (!plan.ok) throw new StockError("insufficient_stock", { available: plan.available, itemName: item.name });
+  for (const allocation of plan.allocations) {
+    await transferStock(tx, { ...input, lotId: allocation.lotId, quantity: allocation.quantity });
+  }
+}
+
 // ── Inventory count ─────────────────────────────────────────────────────────
 
-export interface CountLotInput extends Actor {
+export interface CountLotInput extends Actor, Source {
   itemId: string;
   lotId: string;
   countedQuantity: number;
@@ -303,6 +330,8 @@ export async function countLot(tx: Tx, input: CountLotInput) {
       quantity: delta,
       balanceAfter,
       reason: input.reason,
+      sourceType: input.sourceType ?? null,
+      sourceId: input.sourceId ?? null,
       occurredAt: new Date(),
       recordedById: input.userId,
     },

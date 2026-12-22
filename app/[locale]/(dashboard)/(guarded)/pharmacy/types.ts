@@ -89,7 +89,7 @@ export type StockLotRow = {
 
 export type StockMovementRow = {
   id: string;
-  type: "opening_balance" | "receipt" | "dispensing" | "vaccination" | "expired" | "damaged" | "lost" | "adjustment" | "transfer_out" | "transfer_in";
+  type: "opening_balance" | "receipt" | "dispensing" | "vaccination" | "expired" | "damaged" | "lost" | "adjustment" | "transfer_out" | "transfer_in" | "consumption";
   quantity: number;
   balanceAfter: number;
   reason: string | null;

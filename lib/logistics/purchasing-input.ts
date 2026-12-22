@@ -35,7 +35,9 @@ export type PurchasingInputError =
   | "invalid_suppliers"
   | "invalid_request"
   | "invalid_order_line"
-  | "duplicate_order_line";
+  | "duplicate_order_line"
+  | "invalid_line"
+  | "duplicate_line";
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: PurchasingInputError; line?: number };
 export const fail = (error: PurchasingInputError, line?: number) => ({ ok: false as const, error, ...(line === undefined ? {} : { line }) });

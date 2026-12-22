@@ -3909,7 +3909,8 @@
     "report_print": "Print report",
     "report_pdf_title": "Monthly stock report",
     "report_pdf_articles": "Articles",
-    "report_pdf_in_stockout": "Articles out of stock"
+    "report_pdf_in_stockout": "Articles out of stock",
+    "movement_consumption": "Consumption"
   },
   "rma3Entry": {
     "civil": {
@@ -4435,7 +4436,30 @@
       "invalid_suppliers": "Choose at least one supplier.",
       "invalid_request": "Invalid price request.",
       "invalid_reference": "Reference too long (80 characters at most).",
-      "invalid_expected_date": "Invalid date."
+      "invalid_expected_date": "Invalid date.",
+      "invalid_location": "Invalid depot.",
+      "declaration_not_found": "Declaration not found.",
+      "count_not_found": "Inventory not found.",
+      "count_line_not_found": "This line does not belong to the inventory.",
+      "not_requester": "Only the author of the request can cancel it.",
+      "line_mismatch": "The lines do not match the request.",
+      "over_approval": "The approved quantity exceeds the quantity asked.",
+      "over_serving": "The served quantity exceeds the approved quantity.",
+      "nothing_approved": "Nothing is approved: reject the request instead of approving it.",
+      "nothing_served": "Nothing is served: enter at least one quantity.",
+      "depot_not_tracked": "This depot is not tracked: its stock is consumed as soon as it leaves the store.",
+      "central_depot_forbidden": "The central store does not declare consumption: its exits go through internal requests.",
+      "count_in_progress": "An inventory is already open on this depot.",
+      "empty_depot": "This depot has no stock to count.",
+      "invalid_line": "Invalid line.",
+      "duplicate_line": "The same line is repeated.",
+      "insufficient_stock": "Not enough usable stock for at least one line (expired lots excluded). Nothing was recorded.",
+      "invalid_date": "Invalid date.",
+      "future_date": "The date cannot be in the future.",
+      "invalid_notes": "Notes too long.",
+      "invalid_reason": "Reason too long.",
+      "lot_not_found": "Lot not found.",
+      "same_location": "The requesting depot and the store must differ."
     },
     "articles": {
       "tab": "Articles",
@@ -4593,6 +4617,86 @@
       "accept": "Accept (creates a draft order)",
       "reject": "Reject",
       "order_created": "Draft order created: approve it in the Orders tab."
+    },
+    "requests": {
+      "tab": "Requests",
+      "new": "New request",
+      "empty": "No internal requests.",
+      "filter_all": "All",
+      "lines_count": "{count} article(s)",
+      "to": "Requesting service's depot",
+      "from": "Store asked",
+      "notes": "Notes",
+      "to_help": "The central store serves the request. An untracked depot does not keep the stock: it is consumed as soon as it is served.",
+      "create": "Send the request",
+      "reason": "Reason",
+      "status": {
+        "submitted": "Pending",
+        "approved": "Approved",
+        "served": "Served",
+        "rejected": "Rejected",
+        "cancelled": "Cancelled"
+      },
+      "asked": "Asked",
+      "approved": "Approved",
+      "served": "Served",
+      "approve": "Approve",
+      "reject": "Reject",
+      "serve": "Serve",
+      "cancel": "Cancel the request",
+      "route": "{from} → {to}",
+      "print": {
+        "action": "Print",
+        "title": "STORE ISSUE NOTE",
+        "date": "Date",
+        "from": "Store",
+        "to": "Service",
+        "article": "Article",
+        "asked": "Asked",
+        "approved": "Approved",
+        "served": "Served",
+        "issued_by": "Issued by",
+        "received_by": "Received by",
+        "blocked": "The print window was blocked by the browser."
+      }
+    },
+    "consumption": {
+      "tab": "Consumption",
+      "new": "Declare consumption",
+      "empty": "No consumption declared.",
+      "help": "What the service used from its depot: the stock goes down, earliest expiry first.",
+      "depot": "Service depot",
+      "date": "Date of use",
+      "reason": "Service or reason (optional)",
+      "save": "Save",
+      "lines_count": "{count} article(s)",
+      "no_depot": "No tracked service depot."
+    },
+    "counts": {
+      "tab": "Inventories",
+      "new": "Open an inventory",
+      "empty": "No inventories.",
+      "depot": "Depot to count",
+      "notes": "Notes",
+      "open": "Open",
+      "help": "Opening an inventory lists the depot's lots. On validation each counted lot is adjusted to the counted quantity; a lot left uncounted is not changed.",
+      "status": {
+        "open": "In progress",
+        "validated": "Validated",
+        "cancelled": "Abandoned"
+      },
+      "progress": "{counted} / {total} lots counted",
+      "article": "Article",
+      "lot": "Lot",
+      "expiry": "Expiry",
+      "expected": "At opening",
+      "current": "Now",
+      "counted": "Counted",
+      "moved": "This lot's stock moved since the inventory was opened: check the count.",
+      "save": "Save counts",
+      "validate": "Validate the inventory",
+      "cancel": "Abandon",
+      "result": "Inventory validated: {adjustments} stock correction(s) recorded."
     }
   }
 }

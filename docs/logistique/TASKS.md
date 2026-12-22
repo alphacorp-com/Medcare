@@ -36,7 +36,7 @@ Routes ajoutées : `/api/v1/logistics/depots`, `/api/v1/logistics/articles` (lis
 
 - [x] ~~Prix par fournisseur : dernier prix connu par article et conditionnement, mis à jour par un devis accepté ou une commande approuvée, proposé (jamais imposé) dans le formulaire de commande~~
 - [x] ~~Demande de prix (DP-AAAA-NNNN, plusieurs fournisseurs, impression), devis fournisseur (DV-AAAA-NNNN), comparaison des prix, acceptation = brouillon de commande, refus, refus d'un devis périmé~~
-- [ ] Migration `20261222120000_logistics_quotes` à appliquer sur Neon (testée sur base jetable depuis zéro ; ajoute 6 tables et une colonne `quote_id` vide sur `purchase_orders`)
+- [x] ~~Migration `20261222120000_logistics_quotes` appliquée sur Neon (sauvegarde `medcare_stock_avant_devis_20261222.json`, totaux identiques)~~
 - [x] ~~Bon de commande (brouillon, approbation par le droit `validate`, annulation, clôture avec motif), numérotation BC-AAAA-NNNN, audit~~
 - [x] ~~Réception avec origine (commande, achat direct, don, dotation), réception partielle, coût d'achat par unité de stock, blocage de la sur-réception~~
 - [x] ~~Rapport des entrées sans bon de commande (filtre « Sans commande », motif affiché)~~
@@ -47,9 +47,12 @@ Routes ajoutées : `/api/v1/logistics/depots`, `/api/v1/logistics/articles` (lis
 
 ## Lot 3 : services
 
-- [ ] Demandes internes (demander, approuver, servir)
-- [ ] Déclaration de consommation
-- [ ] Inventaire par dépôt
+- [x] ~~Demandes internes : demander, approuver (droit `validate`, quantité accordée), refuser, annuler par l'auteur, servir (transfert FEFO vers un dépôt suivi, consommation vers un dépôt non suivi), tout ou rien, bon de sortie imprimable, numérotation DI-AAAA-NNNN, audit~~
+- [x] ~~Déclaration de consommation (dépôt de service suivi, FEFO, mouvement « consommation » compté dans le rapport de stock), numérotation CO-AAAA-NNNN~~
+- [x] ~~Inventaire par dépôt : ouverture (liste des lots), saisie des comptages, validation (droit `validate`) par ajustements tracés, abandon, un seul inventaire ouvert par dépôt, numérotation IV-AAAA-NNNN~~
+- [x] ~~Écrans Demandes / Consommation / Inventaires exercés dans un navigateur (demande 40 → accordé 30 → servi 30, consommation 10, inventaire compté 18), stock final cohérent~~
+- [ ] Migration `20261223090000_logistics_services` à appliquer sur Neon (sauvegarde d'abord, accord de l'utilisateur requis)
+- [ ] Reste à faire plus tard : affecter les utilisateurs à un ou plusieurs dépôts (aujourd'hui tout demandeur peut choisir n'importe quel dépôt de service), saisie d'un lot trouvé en trop à l'inventaire, détail du stock disponible par ligne à l'écran « Servir »
 
 ## Lot 4 : finances
 

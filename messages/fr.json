@@ -3910,7 +3910,8 @@
     "report_print": "Imprimer le rapport",
     "report_pdf_title": "Rapport mensuel de stock",
     "report_pdf_articles": "Articles",
-    "report_pdf_in_stockout": "Articles en rupture"
+    "report_pdf_in_stockout": "Articles en rupture",
+    "movement_consumption": "Consommation"
   },
   "rma3Entry": {
     "civil": {
@@ -4436,7 +4437,30 @@
       "invalid_suppliers": "Choisissez au moins un fournisseur.",
       "invalid_request": "Demande de prix invalide.",
       "invalid_reference": "Référence trop longue (80 caractères au plus).",
-      "invalid_expected_date": "Date invalide."
+      "invalid_expected_date": "Date invalide.",
+      "invalid_location": "Dépôt invalide.",
+      "declaration_not_found": "Déclaration introuvable.",
+      "count_not_found": "Inventaire introuvable.",
+      "count_line_not_found": "Cette ligne n'appartient pas à l'inventaire.",
+      "not_requester": "Seul l'auteur de la demande peut l'annuler.",
+      "line_mismatch": "Les lignes ne correspondent pas à la demande.",
+      "over_approval": "La quantité accordée dépasse la quantité demandée.",
+      "over_serving": "La quantité servie dépasse la quantité accordée.",
+      "nothing_approved": "Rien n'est accordé : refusez la demande plutôt que de l'approuver.",
+      "nothing_served": "Rien n'est servi : saisissez au moins une quantité.",
+      "depot_not_tracked": "Ce dépôt n'est pas suivi : son stock est consommé dès sa sortie du magasin.",
+      "central_depot_forbidden": "Le magasin central ne déclare pas de consommation : ses sorties passent par les demandes internes.",
+      "count_in_progress": "Un inventaire est déjà ouvert sur ce dépôt.",
+      "empty_depot": "Ce dépôt n'a aucun stock à compter.",
+      "invalid_line": "Ligne invalide.",
+      "duplicate_line": "Une même ligne est répétée.",
+      "insufficient_stock": "Stock utilisable insuffisant pour au moins une ligne (lots périmés exclus). Rien n'a été enregistré.",
+      "invalid_date": "Date invalide.",
+      "future_date": "La date ne peut pas être dans le futur.",
+      "invalid_notes": "Remarques trop longues.",
+      "invalid_reason": "Motif trop long.",
+      "lot_not_found": "Lot introuvable.",
+      "same_location": "Le dépôt demandeur et le magasin doivent être différents."
     },
     "articles": {
       "tab": "Articles",
@@ -4594,6 +4618,86 @@
       "accept": "Accepter (crée un brouillon de commande)",
       "reject": "Refuser",
       "order_created": "Brouillon de commande créé : à approuver dans l'onglet Commandes."
+    },
+    "requests": {
+      "tab": "Demandes",
+      "new": "Nouvelle demande",
+      "empty": "Aucune demande interne.",
+      "filter_all": "Toutes",
+      "lines_count": "{count} article(s)",
+      "to": "Dépôt du service demandeur",
+      "from": "Magasin sollicité",
+      "notes": "Remarques",
+      "to_help": "Le magasin central sert la demande. Un dépôt non suivi ne conserve pas le stock : il est consommé dès qu'il est servi.",
+      "create": "Envoyer la demande",
+      "reason": "Motif",
+      "status": {
+        "submitted": "En attente",
+        "approved": "Approuvée",
+        "served": "Servie",
+        "rejected": "Refusée",
+        "cancelled": "Annulée"
+      },
+      "asked": "Demandé",
+      "approved": "Accordé",
+      "served": "Servi",
+      "approve": "Approuver",
+      "reject": "Refuser",
+      "serve": "Servir",
+      "cancel": "Annuler la demande",
+      "route": "{from} → {to}",
+      "print": {
+        "action": "Imprimer",
+        "title": "BON DE SORTIE DU MAGASIN",
+        "date": "Date",
+        "from": "Magasin",
+        "to": "Service",
+        "article": "Article",
+        "asked": "Demandé",
+        "approved": "Accordé",
+        "served": "Servi",
+        "issued_by": "Servi par",
+        "received_by": "Reçu par",
+        "blocked": "La fenêtre d'impression a été bloquée par le navigateur."
+      }
+    },
+    "consumption": {
+      "tab": "Consommation",
+      "new": "Déclarer une consommation",
+      "empty": "Aucune consommation déclarée.",
+      "help": "Ce que le service a utilisé dans son dépôt : le stock diminue, lots à péremption la plus proche d'abord.",
+      "depot": "Dépôt du service",
+      "date": "Date d'utilisation",
+      "reason": "Service ou motif (facultatif)",
+      "save": "Enregistrer",
+      "lines_count": "{count} article(s)",
+      "no_depot": "Aucun dépôt de service suivi."
+    },
+    "counts": {
+      "tab": "Inventaires",
+      "new": "Ouvrir un inventaire",
+      "empty": "Aucun inventaire.",
+      "depot": "Dépôt à compter",
+      "notes": "Remarques",
+      "open": "Ouvrir",
+      "help": "Ouvrir un inventaire liste les lots du dépôt. Chaque lot compté est ajusté à la quantité comptée à la validation ; un lot non compté n'est pas modifié.",
+      "status": {
+        "open": "En cours",
+        "validated": "Validé",
+        "cancelled": "Abandonné"
+      },
+      "progress": "{counted} / {total} lots comptés",
+      "article": "Article",
+      "lot": "Lot",
+      "expiry": "Péremption",
+      "expected": "À l'ouverture",
+      "current": "Actuel",
+      "counted": "Compté",
+      "moved": "Le stock de ce lot a bougé depuis l'ouverture : vérifiez le comptage.",
+      "save": "Enregistrer les comptages",
+      "validate": "Valider l'inventaire",
+      "cancel": "Abandonner",
+      "result": "Inventaire validé : {adjustments} correction(s) de stock enregistrée(s)."
     }
   }
 }
