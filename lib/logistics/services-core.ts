@@ -34,7 +34,12 @@ export type ServicesErrorCode =
   | "total_mismatch"
   | "duplicate_invoice"
   | "discrepancy_reason_required"
-  | "over_payment";
+  | "over_payment"
+  | "export_not_found"
+  | "accounting_not_configured"
+  | "nothing_to_export"
+  | "entry_unbalanced"
+  | "already_exported";
 
 export class ServicesError extends Error {
   constructor(

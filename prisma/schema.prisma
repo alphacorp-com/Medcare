@@ -4258,6 +4258,8 @@ model SupplierInvoice {
   total         Decimal       @db.Decimal(14, 2)
   paidAmount    Decimal       @default(0) @map("paid_amount") @db.Decimal(14, 2)
   // Why a validation went ahead despite discrepancies with the order and the receipts.
+  // The accounting export that carried this invoice, once validated; it never leaves twice.
+  exportId      String?       @map("export_id") @db.Uuid
   matchReason   String?       @map("match_reason") @db.VarChar(500)
   cancelReason  String?       @map("cancel_reason") @db.VarChar(500)
   notes         String?
@@ -4269,12 +4271,14 @@ model SupplierInvoice {
 
   supplier Supplier              @relation(fields: [supplierId], references: [id])
   order    PurchaseOrder?        @relation(fields: [orderId], references: [id])
+  export   AccountingExport?     @relation(fields: [exportId], references: [id], onDelete: Restrict)
   lines    SupplierInvoiceLine[]
   payments SupplierPayment[]
 
   @@unique([tenantId, number])
   @@index([tenantId, status])
   @@index([supplierId])
+  @@index([exportId])
   @@map("supplier_invoices")
   @@schema("tenant_template")
 }
@@ -4315,12 +4319,82 @@ model SupplierPayment {
   // Cheque number, transfer or mobile-money reference.
   reference    String?               @db.VarChar(80)
   recordedById String                @map("recorded_by_id") @db.Uuid
+  exportId     String?               @map("export_id") @db.Uuid
   createdAt    DateTime              @default(now()) @map("created_at") @db.Timestamptz
 
-  invoice SupplierInvoice @relation(fields: [invoiceId], references: [id])
+  invoice SupplierInvoice   @relation(fields: [invoiceId], references: [id])
+  export  AccountingExport? @relation(fields: [exportId], references: [id], onDelete: Restrict)
 
   @@unique([tenantId, number])
   @@index([invoiceId])
+  @@index([exportId])
   @@map("supplier_payments")
+  @@schema("tenant_template")
+}
+
+enum AccountingFormat {
+  generic
+  sage100
+  odoo
+
+  @@schema("tenant_template")
+}
+
+// Accounts, journals and file conventions of the facility's accounting export (docs/adr/0003).
+// One row per facility; no row means the accountant has not confirmed the settings yet and
+// nothing can be exported. Accounts are plain codes of the facility's own chart (SYSCOHADA).
+model AccountingSettings {
+  id                String   @id @default(uuid()) @db.Uuid
+  tenantId          String   @unique @map("tenant_id") @db.Uuid
+  supplierAccount   String   @map("supplier_account") @db.VarChar(20)
+  vatAccount        String   @map("vat_account") @db.VarChar(20)
+  expenseMedication String   @map("expense_medication") @db.VarChar(20)
+  expenseConsumable String   @map("expense_consumable") @db.VarChar(20)
+  expenseReagent    String   @map("expense_reagent") @db.VarChar(20)
+  expenseSupply     String   @map("expense_supply") @db.VarChar(20)
+  // For articles with no type.
+  expenseDefault    String   @map("expense_default") @db.VarChar(20)
+  cashAccount       String   @map("cash_account") @db.VarChar(20)
+  bankAccount       String   @map("bank_account") @db.VarChar(20)
+  mobileAccount     String   @map("mobile_account") @db.VarChar(20)
+  purchasesJournal  String   @map("purchases_journal") @db.VarChar(10)
+  cashJournal       String   @map("cash_journal") @db.VarChar(10)
+  bankJournal       String   @map("bank_journal") @db.VarChar(10)
+  mobileJournal     String   @map("mobile_journal") @db.VarChar(10)
+  // Conventions of the generic file: separator (semicolon, comma, tab), decimal mark (comma, point)
+  // and date layout (iso 2026-12-31, dmy 31/12/2026, dmy_compact 311226).
+  csvSeparator      String   @default("semicolon") @map("csv_separator") @db.VarChar(10)
+  csvDecimal        String   @default("comma") @map("csv_decimal") @db.VarChar(10)
+  csvDateFormat     String   @default("dmy") @map("csv_date_format") @db.VarChar(12)
+  updatedById       String   @map("updated_by_id") @db.Uuid
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("accounting_settings")
+  @@schema("tenant_template")
+}
+
+// One file handed to the accountant. The file is kept as generated, so downloading it again gives
+// the same bytes even if the settings changed since; the invoices and payments it carried point
+// back to it and are never exported again.
+model AccountingExport {
+  id           String           @id @default(uuid()) @db.Uuid
+  tenantId     String           @map("tenant_id") @db.Uuid
+  number       String           @db.VarChar(30)
+  format       AccountingFormat
+  filename     String           @db.VarChar(120)
+  content      String
+  invoiceCount Int              @map("invoice_count")
+  paymentCount Int              @map("payment_count")
+  entryCount   Int              @map("entry_count")
+  totalAmount  Decimal          @map("total_amount") @db.Decimal(14, 2)
+  createdById  String           @map("created_by_id") @db.Uuid
+  createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz
+
+  invoices SupplierInvoice[]
+  payments SupplierPayment[]
+
+  @@unique([tenantId, number])
+  @@index([tenantId, createdAt])
+  @@map("accounting_exports")
   @@schema("tenant_template")
 }

@@ -136,12 +136,19 @@ export async function validateInvoice(actor: Actor, invoiceId: string, reason: s
 
 // Cancelled while nothing was paid on it: its debt disappears and its supplier number can be entered again.
 export async function cancelInvoice(actor: Actor, invoiceId: string, reason: string) {
-  if (!(await prisma.supplierInvoice.count({ where: { id: invoiceId, tenantId: actor.tenantId } }))) throw new ServicesError("invoice_not_found");
+  const existing = await prisma.supplierInvoice.findFirst({ where: { id: invoiceId, tenantId: actor.tenantId }, select: { exportId: true } });
+  if (!existing) throw new ServicesError("invoice_not_found");
+  // Already handed to the accountant: cancelling it here would leave their books unchanged.
+  if (existing.exportId) throw new ServicesError("already_exported");
   const changed = await prisma.supplierInvoice.updateMany({
-    where: { id: invoiceId, tenantId: actor.tenantId, status: { in: ["recorded", "validated"] }, paidAmount: 0 },
+    where: { id: invoiceId, tenantId: actor.tenantId, status: { in: ["recorded", "validated"] }, paidAmount: 0, exportId: null },
     data: { status: "cancelled", cancelReason: reason },
   });
-  if (changed.count === 0) throw new ServicesError("invalid_status");
+  if (changed.count === 0) {
+    // An export may have taken it between the two statements.
+    const now = await prisma.supplierInvoice.findFirst({ where: { id: invoiceId, tenantId: actor.tenantId }, select: { exportId: true } });
+    throw new ServicesError(now?.exportId ? "already_exported" : "invalid_status");
+  }
   await audit(actor, "logistics.invoice.cancel", "SupplierInvoice", invoiceId, { reason });
 }
 

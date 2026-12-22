@@ -6,6 +6,7 @@ import { PageLoader } from "@/components/shared/page-loader";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useUrlTab } from "@/hooks/use-url-tab";
 import { useAppStore } from "@/lib/store/useAppStore";
+import { AccountingTab } from "./_components/AccountingTab";
 import { ConsumptionTab } from "./_components/ConsumptionTab";
 import { CountsTab } from "./_components/CountsTab";
 import { DepotsTab } from "./_components/DepotsTab";
@@ -17,7 +18,7 @@ import { QuotesTab } from "./_components/QuotesTab";
 import { ReceiptsTab } from "./_components/ReceiptsTab";
 import { RequestsTab } from "./_components/RequestsTab";
 
-const TABS = ["depots", "articles", "quotes", "orders", "receipts", "requests", "consumption", "counts", "invoices", "finance"] as const;
+const TABS = ["depots", "articles", "quotes", "orders", "receipts", "requests", "consumption", "counts", "invoices", "finance", "accounting"] as const;
 
 function LogisticsContent() {
   const t = useTranslations("logistics");
@@ -57,6 +58,7 @@ function LogisticsContent() {
           <TabsTrigger value="counts">{t("counts.tab")}</TabsTrigger>
           <TabsTrigger value="invoices">{t("invoices.tab")}</TabsTrigger>
           <TabsTrigger value="finance">{t("finance.tab")}</TabsTrigger>
+          <TabsTrigger value="accounting">{t("accounting.tab")}</TabsTrigger>
         </TabsList>
         <TabsContent value="depots"><DepotsTab canUpdate={hasPermission("MODULE_LOGISTICS", "update")} /></TabsContent>
         <TabsContent value="articles">
@@ -78,6 +80,7 @@ function LogisticsContent() {
           <InvoicesTab canCreate={hasPermission("MODULE_LOGISTICS", "create")} canUpdate={hasPermission("MODULE_LOGISTICS", "update")} canApprove={hasPermission("MODULE_LOGISTICS", "validate")} />
         </TabsContent>
         <TabsContent value="finance"><FinanceTab /></TabsContent>
+        <TabsContent value="accounting"><AccountingTab canManage={hasPermission("MODULE_LOGISTICS", "validate")} /></TabsContent>
       </Tabs>
     </div>
   );

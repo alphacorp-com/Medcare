@@ -44,7 +44,11 @@ export type PurchasingInputError =
   | "invalid_tax"
   | "invalid_total"
   | "invalid_amount"
-  | "invalid_method";
+  | "invalid_method"
+  | "invalid_account"
+  | "invalid_journal"
+  | "invalid_csv_option"
+  | "invalid_format";
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: PurchasingInputError; line?: number };
 export const fail = (error: PurchasingInputError, line?: number) => ({ ok: false as const, error, ...(line === undefined ? {} : { line }) });

@@ -20,7 +20,7 @@ Vérifié le 21/12/2026 : types, lint, 406 tests ; scénario du moteur de stock 
 
 - [ ] Catalogue d'articles généralisé (au-delà du médicament)
   - [x] ~~Créer et modifier un article depuis la Logistique (sans prix de vente ni champs de santé)~~
-  - [x] ~~Type d'article (médicament, consommable, réactif, fourniture) : colonne nullable, filtre et saisie ; migration `20261225090000_logistics_article_type` prête, pas encore appliquée sur Neon~~
+  - [x] ~~Type d'article (médicament, consommable, réactif, fourniture) : colonne nullable, filtre et saisie ; migration `20261225090000_logistics_article_type` appliquée sur Neon (sauvegarde avant, totaux identiques)~~
 - [ ] Sortir les champs de santé (antigène, RMA3) du cœur de la Logistique
 - [x] ~~Unité de stock et conditionnements (table, API, écran)~~
 - [x] ~~Magasin central et dépôts suivis (schéma, API, écran)~~
@@ -65,8 +65,11 @@ Routes ajoutées : `/api/v1/logistics/depots`, `/api/v1/logistics/articles` (lis
 
 ## Lot 5 : comptabilité
 
-- [ ] Paramétrage des comptes et journaux SYSCOHADA
-- [ ] Export paramétrable (Sage 100, Odoo, générique), sans double envoi
+- [x] ~~Paramétrage des comptes et journaux (fournisseurs, TVA, achats par type d’article avec compte par défaut, caisse / banque / mobile money) : valeurs usuelles proposées, rien ne s’exporte tant que le comptable ne les a pas confirmées ; droit `validate`~~
+- [x] ~~Export en CSV : générique (séparateur, décimale et date réglables), Sage 100, Odoo ; écritures d’achat des factures validées (charges ventilées, TVA, fournisseur avec échéance) et de règlement des paiements ; fichier conservé tel que généré et re-téléchargeable~~
+- [x] ~~Sans double envoi : chaque facture et paiement part dans un seul fichier (lignes verrouillées puis marquées, deux exports simultanés ne se partagent pas les mêmes lignes) ; une facture exportée ne peut plus être annulée ; écriture non équilibrée refusée~~
+- [x] ~~Migration `20261226090000_logistics_accounting` appliquée sur Neon (sauvegarde `medcare_stock_avant_comptabilite_20261226.json`, totaux identiques)~~
+- [ ] Reste à faire plus tard : valider les fichiers Sage 100 et Odoo sur de vrais imports (les colonnes suivent la documentation d’import, non testées sur le logiciel), écritures de variation de stock (inventaire comptable), avoirs et annulation d’une facture déjà exportée par écriture d’extourne, export par période, écran testé dans un navigateur
 
 ## Lot 6 : ouverture
 

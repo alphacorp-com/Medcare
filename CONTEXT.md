@@ -75,7 +75,7 @@ Somme réclamée par un fournisseur, rapprochée du bon de commande et de la ré
 _À éviter_ : facture seule (désigne aussi la facture patient)
 
 **Export comptable** :
-Fichier d'écritures SYSCOHADA remis au logiciel comptable de l'établissement. MedCare ne tient pas la comptabilité.
+Fichier d'écritures SYSCOHADA remis au logiciel comptable de l'établissement. MedCare ne tient pas la comptabilité. Un export prend toutes les factures validées et tous les paiements pas encore exportés ; chacun part dans un seul fichier, conservé tel que généré. Les comptes et journaux sont ceux du paramétrage comptable, confirmé par le comptable avant le premier export.
 
 **Magasinier** :
 La personne qui tient le magasin central. Rôle distinct du pharmacien.

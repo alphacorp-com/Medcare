@@ -4475,7 +4475,16 @@
       "invalid_total": "Invalid total.",
       "invalid_amount": "Invalid amount.",
       "invalid_method": "Invalid payment method.",
-      "invalid_article_type": "Invalid article type."
+      "invalid_article_type": "Invalid article type.",
+      "invalid_account": "Invalid account (letters and digits, 20 characters at most).",
+      "invalid_journal": "Invalid journal (letters and digits, 10 characters at most).",
+      "invalid_csv_option": "Invalid file convention (a comma cannot be both separator and decimal mark).",
+      "invalid_format": "Unknown export format.",
+      "accounting_not_configured": "Confirm the accounting settings first.",
+      "nothing_to_export": "No validated invoice or payment to export.",
+      "already_exported": "This invoice was already exported to accounting: it can no longer be cancelled here.",
+      "entry_unbalanced": "An entry does not balance: the export is refused. Contact support.",
+      "export_not_found": "Export not found."
     },
     "articles": {
       "tab": "Articles",
@@ -4798,6 +4807,65 @@
       "uncosted": "{count} article(s) in stock have no known cost (no receipt with a price): they are not valued.",
       "valuation_empty": "No article in stock.",
       "no_cost": "—"
+    },
+    "accounting": {
+      "tab": "Accounting",
+      "restricted": "The accounting export is reserved to people allowed to validate.",
+      "exports": "Accounting exports",
+      "pending": "To export: {invoices} validated invoice(s), {payments} payment(s).",
+      "not_configured": "Accounts and journals have not been confirmed yet: review the settings below with your accountant, then save them.",
+      "format": "File format",
+      "formats": {
+        "generic": "Generic CSV (configurable)",
+        "sage100": "Sage 100",
+        "odoo": "Odoo"
+      },
+      "export_button": "Generate export",
+      "export_done": "Export generated.",
+      "no_export": "No export yet.",
+      "export_counts": "{invoices} invoice(s), {payments} payment(s), {entries} line(s)",
+      "download": "Download",
+      "settings": "Settings",
+      "settings_help": "The facility's accounts and journals (SYSCOHADA chart). The suggested values are usual ones: confirm them with your accountant before the first export.",
+      "conventions_help": "File conventions apply to the generic format only: Sage 100 and Odoo impose their own.",
+      "save": "Save",
+      "confirm": "Confirm settings",
+      "saved": "Settings saved.",
+      "fields": {
+        "supplierAccount": "Suppliers account",
+        "vatAccount": "Recoverable VAT account",
+        "expenseMedication": "Purchases: medications",
+        "expenseConsumable": "Purchases: consumables",
+        "expenseReagent": "Purchases: reagents",
+        "expenseSupply": "Purchases: supplies",
+        "expenseDefault": "Purchases: unclassified article",
+        "cashAccount": "Cash account",
+        "bankAccount": "Bank account",
+        "mobileAccount": "Mobile money account",
+        "purchasesJournal": "Purchases journal",
+        "cashJournal": "Cash journal",
+        "bankJournal": "Bank journal",
+        "mobileJournal": "Mobile money journal",
+        "csvSeparator": "Column separator",
+        "csvDecimal": "Decimal mark",
+        "csvDateFormat": "Date format"
+      },
+      "options": {
+        "csvSeparator": {
+          "semicolon": "Semicolon (;)",
+          "comma": "Comma (,)",
+          "tab": "Tab"
+        },
+        "csvDecimal": {
+          "comma": "Comma (12,50)",
+          "point": "Point (12.50)"
+        },
+        "csvDateFormat": {
+          "iso": "2026-12-31",
+          "dmy": "31/12/2026",
+          "dmy_compact": "311226"
+        }
+      }
     }
   }
 }

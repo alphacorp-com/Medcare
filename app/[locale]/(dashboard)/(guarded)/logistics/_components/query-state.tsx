@@ -84,6 +84,15 @@ const KNOWN_ERRORS = [
   "invalid_total",
   "invalid_amount",
   "invalid_method",
+  "invalid_account",
+  "invalid_journal",
+  "invalid_csv_option",
+  "invalid_format",
+  "accounting_not_configured",
+  "nothing_to_export",
+  "already_exported",
+  "entry_unbalanced",
+  "export_not_found",
 ] as const;
 
 export function useLogisticsError() {

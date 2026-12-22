@@ -4476,7 +4476,16 @@
       "invalid_total": "Total invalide.",
       "invalid_amount": "Montant invalide.",
       "invalid_method": "Mode de règlement invalide.",
-      "invalid_article_type": "Type d'article invalide."
+      "invalid_article_type": "Type d'article invalide.",
+      "invalid_account": "Compte invalide (lettres et chiffres, 20 caractères au plus).",
+      "invalid_journal": "Journal invalide (lettres et chiffres, 10 caractères au plus).",
+      "invalid_csv_option": "Convention de fichier invalide (la virgule ne peut pas être à la fois séparateur et décimale).",
+      "invalid_format": "Format d'export inconnu.",
+      "accounting_not_configured": "Confirmez d'abord le paramétrage comptable.",
+      "nothing_to_export": "Aucune facture validée ni paiement à exporter.",
+      "already_exported": "Cette facture a déjà été exportée vers la comptabilité : elle ne peut plus être annulée ici.",
+      "entry_unbalanced": "Une écriture n'est pas équilibrée : l'export est refusé. Contactez le support.",
+      "export_not_found": "Export introuvable."
     },
     "articles": {
       "tab": "Articles",
@@ -4799,6 +4808,65 @@
       "uncosted": "{count} article(s) en stock n'ont aucun coût connu (aucune entrée avec prix) : ils ne sont pas valorisés.",
       "valuation_empty": "Aucun article en stock.",
       "no_cost": "—"
+    },
+    "accounting": {
+      "tab": "Comptabilité",
+      "restricted": "L'export comptable est réservé aux personnes autorisées à valider.",
+      "exports": "Exports vers la comptabilité",
+      "pending": "À exporter : {invoices} facture(s) validée(s), {payments} paiement(s).",
+      "not_configured": "Les comptes et journaux n'ont pas encore été confirmés : vérifiez le paramétrage ci-dessous avec votre comptable puis enregistrez-le.",
+      "format": "Format du fichier",
+      "formats": {
+        "generic": "CSV générique (paramétrable)",
+        "sage100": "Sage 100",
+        "odoo": "Odoo"
+      },
+      "export_button": "Générer l'export",
+      "export_done": "Export généré.",
+      "no_export": "Aucun export pour l'instant.",
+      "export_counts": "{invoices} facture(s), {payments} paiement(s), {entries} ligne(s)",
+      "download": "Télécharger",
+      "settings": "Paramétrage",
+      "settings_help": "Comptes et journaux de l'établissement (plan SYSCOHADA). Les valeurs proposées sont usuelles : à valider avec votre comptable avant le premier export.",
+      "conventions_help": "Les conventions du fichier ne s'appliquent qu'au format générique : Sage 100 et Odoo imposent les leurs.",
+      "save": "Enregistrer",
+      "confirm": "Confirmer le paramétrage",
+      "saved": "Paramétrage enregistré.",
+      "fields": {
+        "supplierAccount": "Compte fournisseurs",
+        "vatAccount": "Compte TVA récupérable",
+        "expenseMedication": "Achats : médicaments",
+        "expenseConsumable": "Achats : consommables",
+        "expenseReagent": "Achats : réactifs",
+        "expenseSupply": "Achats : fournitures",
+        "expenseDefault": "Achats : article non classé",
+        "cashAccount": "Compte caisse",
+        "bankAccount": "Compte banque",
+        "mobileAccount": "Compte mobile money",
+        "purchasesJournal": "Journal des achats",
+        "cashJournal": "Journal de caisse",
+        "bankJournal": "Journal de banque",
+        "mobileJournal": "Journal mobile money",
+        "csvSeparator": "Séparateur de colonnes",
+        "csvDecimal": "Séparateur décimal",
+        "csvDateFormat": "Format de date"
+      },
+      "options": {
+        "csvSeparator": {
+          "semicolon": "Point-virgule (;)",
+          "comma": "Virgule (,)",
+          "tab": "Tabulation"
+        },
+        "csvDecimal": {
+          "comma": "Virgule (12,50)",
+          "point": "Point (12.50)"
+        },
+        "csvDateFormat": {
+          "iso": "2026-12-31",
+          "dmy": "31/12/2026",
+          "dmy_compact": "311226"
+        }
+      }
     }
   }
 }

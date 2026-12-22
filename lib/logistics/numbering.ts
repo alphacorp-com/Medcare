@@ -3,8 +3,8 @@ import { Prisma } from "@prisma/client";
 type Tx = Prisma.TransactionClient;
 
 // BC order, BR receipt, DP price request, DV supplier quote, DI internal request, CO consumption
-// declaration, IV inventory, FF supplier invoice, PA supplier payment.
-export type DocumentKind = "BC" | "BR" | "DP" | "DV" | "DI" | "CO" | "IV" | "FF" | "PA";
+// declaration, IV inventory, FF supplier invoice, PA supplier payment, EX accounting export.
+export type DocumentKind = "BC" | "BR" | "DP" | "DV" | "DI" | "CO" | "IV" | "FF" | "PA" | "EX";
 
 export const formatDocumentNumber = (kind: DocumentKind, year: number, sequence: number): string => `${kind}-${year}-${String(sequence).padStart(4, "0")}`;
 
