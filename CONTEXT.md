@@ -63,6 +63,13 @@ _À éviter_ : entrée (qui désigne aussi un transfert reçu)
 **Origine d'une réception** :
 D'où viennent les articles reçus : bon de commande, achat direct, don ou dotation. Sans bon de commande, un motif est exigé.
 
+**Coût moyen pondéré** :
+Coût d'une unité de stock d'un article, recalculé à chaque entrée avec prix en pondérant par le stock déjà détenu. Un don ou une dotation ne le modifie pas : ce qui arrive est valorisé au coût moyen du moment. Les sorties sont enregistrées à ce coût.
+_À éviter_ : prix d'achat, dernier prix
+
+**Rapprochement** :
+Comparaison d'une facture fournisseur avec le bon de commande et ce qui a été reçu. Facturer moins que reçu est normal (le reste viendra) ; facturer plus, à un autre prix ou hors commande est un écart, que la validation exige de justifier.
+
 **Facture fournisseur** :
 Somme réclamée par un fournisseur, rapprochée du bon de commande et de la réception.
 _À éviter_ : facture seule (désigne aussi la facture patient)

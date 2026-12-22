@@ -1,6 +1,7 @@
 import { Prisma, type StockMovementType } from "@prisma/client";
 import { isExpired, planFefo } from "@/lib/stock/fefo";
 import { dispensingLocationId } from "@/lib/stock/locations";
+import { nextAverageCost } from "@/lib/stock/average-cost";
 import { roundQuantity, toQuantity } from "@/lib/stock/quantity";
 
 // The ONLY code that changes stock. Every entry/exit:
@@ -48,6 +49,8 @@ export interface LockedItem {
   id: string;
   name: string;
   stock: number;
+  // Weighted-average cost of one stock unit; null while no receipt carried a cost.
+  averageCost: number | null;
   storageLocationId: string | null;
   dosesPerUnit: number;
   openVialHours: number | null;
@@ -55,7 +58,7 @@ export interface LockedItem {
 
 export async function lockItem(tx: Tx, tenantId: string, itemId: string): Promise<LockedItem> {
   const rows = await tx.$queryRaw<LockedItem[]>(Prisma.sql`
-    SELECT id::text AS id, name, stock::float8 AS stock, storage_location_id::text AS "storageLocationId",
+    SELECT id::text AS id, name, stock::float8 AS stock, average_cost::float8 AS "averageCost", storage_location_id::text AS "storageLocationId",
            doses_per_unit AS "dosesPerUnit", open_vial_hours AS "openVialHours"
     FROM "tenant_template"."medication_inventory"
     WHERE id = ${itemId}::uuid AND tenant_id = ${tenantId}::uuid
@@ -126,7 +129,9 @@ export async function receiveStock(tx: Tx, input: ReceiveStockInput) {
     },
   });
   const balanceAfter = roundQuantity(item.stock + input.quantity);
-  await tx.medicationInventory.update({ where: { id: item.id }, data: { stock: balanceAfter } });
+  // A costed receipt moves the weighted-average cost; one without cost (donation) leaves it.
+  const averageCost = nextAverageCost({ stock: item.stock, averageCost: item.averageCost, quantity: input.quantity, unitCost: input.unitCost ?? null });
+  await tx.medicationInventory.update({ where: { id: item.id }, data: { stock: balanceAfter, averageCost } });
   const movement = await tx.stockMovement.create({
     data: {
       tenantId: input.tenantId,
@@ -209,6 +214,8 @@ export async function consumeStock(tx: Tx, input: ConsumeStockInput, lockedItem?
       quantity: -allocation.quantity,
       balanceAfter: balance,
       reason: input.reason ?? null,
+      // An exit leaves at the average cost of the moment: what the consumption cost.
+      unitCost: item.averageCost,
       sourceType: input.sourceType ?? null,
       sourceId: input.sourceId ?? null,
       occurredAt: input.occurredAt,
@@ -330,6 +337,7 @@ export async function countLot(tx: Tx, input: CountLotInput) {
       quantity: delta,
       balanceAfter,
       reason: input.reason,
+      unitCost: item.averageCost,
       sourceType: input.sourceType ?? null,
       sourceId: input.sourceId ?? null,
       occurredAt: new Date(),

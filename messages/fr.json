@@ -4460,7 +4460,22 @@
       "invalid_notes": "Remarques trop longues.",
       "invalid_reason": "Motif trop long.",
       "lot_not_found": "Lot introuvable.",
-      "same_location": "Le dépôt demandeur et le magasin doivent être différents."
+      "same_location": "Le dépôt demandeur et le magasin doivent être différents.",
+      "invoice_not_found": "Facture introuvable.",
+      "order_not_invoiceable": "Ce bon de commande n'est pas encore approuvé ou a été annulé : il ne peut pas être facturé.",
+      "order_supplier_mismatch": "Le fournisseur de la facture n'est pas celui du bon de commande.",
+      "total_mismatch": "Le total saisi ne correspond pas aux lignes plus la TVA.",
+      "duplicate_invoice": "Cette facture de ce fournisseur est déjà enregistrée.",
+      "discrepancy_reason_required": "Des écarts existent avec la commande ou la réception : un motif est obligatoire pour valider.",
+      "over_payment": "Le règlement dépasse le reste à payer.",
+      "invalid_order": "Bon de commande invalide.",
+      "invalid_order_line": "Ligne de commande invalide.",
+      "reference_required": "Le numéro de la facture du fournisseur est obligatoire.",
+      "invalid_due_date": "L'échéance ne peut pas précéder la date de la facture.",
+      "invalid_tax": "Montant de TVA invalide.",
+      "invalid_total": "Total invalide.",
+      "invalid_amount": "Montant invalide.",
+      "invalid_method": "Mode de règlement invalide."
     },
     "articles": {
       "tab": "Articles",
@@ -4698,6 +4713,81 @@
       "validate": "Valider l'inventaire",
       "cancel": "Abandonner",
       "result": "Inventaire validé : {adjustments} correction(s) de stock enregistrée(s)."
+    },
+    "invoices": {
+      "tab": "Factures",
+      "new": "Saisir une facture",
+      "empty": "Aucune facture fournisseur.",
+      "filter_all": "Toutes",
+      "supplier": "Fournisseur",
+      "order": "Bon de commande",
+      "order_none": "Sans bon de commande",
+      "supplier_ref": "N° de la facture du fournisseur",
+      "invoice_date": "Date de la facture",
+      "due_date": "Échéance",
+      "tax": "TVA (montant imprimé)",
+      "total": "Total TTC imprimé",
+      "notes": "Remarques",
+      "computed": "Calculé : {subtotal} HT + {tax} TVA = {total}",
+      "save": "Enregistrer la facture",
+      "billable": "À facturer : {billable} (reçu {received}, déjà facturé {invoiced})",
+      "quantity": "Quantité facturée",
+      "unit_price": "Prix unitaire",
+      "status": {
+        "recorded": "Saisie",
+        "validated": "Validée",
+        "partially_paid": "Payée en partie",
+        "paid": "Payée",
+        "cancelled": "Annulée"
+      },
+      "discrepancy": {
+        "unmatched": "Ne correspond à aucune ligne de commande",
+        "quantity_over": "Plus que reçu et non encore facturé",
+        "price_differs": "Prix différent de la commande"
+      },
+      "has_discrepancy": "Écart",
+      "validate": "Valider la facture",
+      "reason": "Motif",
+      "reason_help": "Des écarts existent : un motif est obligatoire pour valider.",
+      "cancel": "Annuler la facture",
+      "totals": "HT {subtotal} · TVA {tax} · TTC {total}",
+      "balance": "Payé {paid} · reste {left}",
+      "due": "échéance {date}",
+      "payments": "Règlements",
+      "pay": "Enregistrer le règlement",
+      "amount": "Montant",
+      "method": "Mode de règlement",
+      "paid_at": "Date du règlement",
+      "reference": "Référence (chèque, virement…)",
+      "methods": {
+        "cash": "Espèces",
+        "bank_transfer": "Virement",
+        "cheque": "Chèque",
+        "mobile_money": "Mobile money"
+      },
+      "match_reason": "Motif de validation"
+    },
+    "finance": {
+      "tab": "Dettes et valeur",
+      "payables": "Dettes fournisseurs",
+      "no_debt": "Aucune dette fournisseur.",
+      "total_due": "Total dû : {amount}",
+      "due_on": "échéance {date}",
+      "buckets": {
+        "not_due": "Non échu",
+        "d0_30": "1 à 30 jours de retard",
+        "d31_60": "31 à 60 jours de retard",
+        "d61_plus": "Plus de 60 jours de retard"
+      },
+      "valuation": "Valeur du stock (coût moyen pondéré)",
+      "article": "Article",
+      "stock": "Stock",
+      "average_cost": "Coût moyen",
+      "value": "Valeur",
+      "total_value": "Valeur totale : {amount}",
+      "uncosted": "{count} article(s) en stock n'ont aucun coût connu (aucune entrée avec prix) : ils ne sont pas valorisés.",
+      "valuation_empty": "Aucun article en stock.",
+      "no_cost": "—"
     }
   }
 }

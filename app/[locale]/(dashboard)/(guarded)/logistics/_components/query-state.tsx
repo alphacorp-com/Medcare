@@ -68,6 +68,21 @@ const KNOWN_ERRORS = [
   "invalid_reason",
   "lot_not_found",
   "same_location",
+  "invoice_not_found",
+  "order_not_invoiceable",
+  "order_supplier_mismatch",
+  "total_mismatch",
+  "duplicate_invoice",
+  "discrepancy_reason_required",
+  "over_payment",
+  "invalid_order",
+  "invalid_order_line",
+  "reference_required",
+  "invalid_due_date",
+  "invalid_tax",
+  "invalid_total",
+  "invalid_amount",
+  "invalid_method",
 ] as const;
 
 export function useLogisticsError() {

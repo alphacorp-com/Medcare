@@ -1219,6 +1219,9 @@ model MedicationInventory {
   manufacturer       String?  @db.VarChar(255)
   category           String?  @db.VarChar(100)
   stock              Decimal  @default(0) @db.Decimal(14, 3)
+  // Weighted-average cost of one stock unit, kept by lib/stock/movements at every costed
+  // receipt (lib/stock/average-cost). Null while no receipt carried a cost.
+  averageCost        Decimal? @map("average_cost") @db.Decimal(14, 4)
   threshold          Decimal  @default(0) @db.Decimal(14, 3)
   unit               String?  @db.VarChar(50)
   unitPrice          Decimal? @map("unit_price") @db.Decimal(12, 2)
@@ -1255,6 +1258,7 @@ model MedicationInventory {
   requestLines      InternalRequestLine[]
   consumptionLines  ConsumptionLine[]
   countLines        StockCountLine[]
+  invoiceLines      SupplierInvoiceLine[]
 
   @@index([tenantId])
   @@index([tenantId, vaccineAntigenCode])
@@ -1916,12 +1920,13 @@ model ArticlePackaging {
   isActive        Boolean  @default(true) @map("is_active")
   createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
 
-  item              MedicationInventory @relation(fields: [itemId], references: [id])
+  item              MedicationInventory   @relation(fields: [itemId], references: [id])
   orderLines        PurchaseOrderLine[]
   receiptLines      GoodsReceiptLine[]
   priceRequestLines PriceRequestLine[]
   quoteLines        SupplierQuoteLine[]
   supplierPrices    SupplierPrice[]
+  invoiceLines      SupplierInvoiceLine[]
 
   @@unique([itemId, name])
   @@index([tenantId])
@@ -1946,6 +1951,7 @@ model Supplier {
   goodsReceipts  GoodsReceipt[]
   priceRequests  PriceRequestSupplier[]
   quotes         SupplierQuote[]
+  invoices       SupplierInvoice[]
   prices         SupplierPrice[]
 
   @@unique([tenantId, code])
@@ -3824,6 +3830,7 @@ model PurchaseOrder {
   lines    PurchaseOrderLine[]
   receipts GoodsReceipt[]
   quote    SupplierQuote?      @relation(fields: [quoteId], references: [id])
+  invoices SupplierInvoice[]
 
   @@unique([tenantId, number])
   @@index([tenantId, status])
@@ -3848,10 +3855,11 @@ model PurchaseOrderLine {
   receivedUnits   Decimal  @default(0) @map("received_units") @db.Decimal(14, 3)
   createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
 
-  order        PurchaseOrder       @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  item         MedicationInventory @relation(fields: [itemId], references: [id])
-  packaging    ArticlePackaging?   @relation(fields: [packagingId], references: [id])
+  order        PurchaseOrder         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  item         MedicationInventory   @relation(fields: [itemId], references: [id])
+  packaging    ArticlePackaging?     @relation(fields: [packagingId], references: [id])
   receiptLines GoodsReceiptLine[]
+  invoiceLines SupplierInvoiceLine[]
 
   @@index([orderId])
   @@index([tenantId])
@@ -4194,5 +4202,113 @@ model StockCountLine {
 
   @@unique([countId, lotId])
   @@map("stock_count_lines")
+  @@schema("tenant_template")
+}
+
+// ── Logistics: finances (docs/logistique/TASKS.md, lot 4) ───────────────────
+
+enum InvoiceStatus {
+  recorded
+  validated
+  partially_paid
+  paid
+  cancelled
+
+  @@schema("tenant_template")
+}
+
+enum SupplierPaymentMethod {
+  cash
+  bank_transfer
+  cheque
+  mobile_money
+
+  @@schema("tenant_template")
+}
+
+// A supplier's invoice, matched against the purchase order and what was received. Amounts are
+// as printed by the supplier: lines before tax, the tax amount typed on the invoice, the total.
+// It becomes a debt when validated; payments bring it down to paid.
+model SupplierInvoice {
+  id            String        @id @default(uuid()) @db.Uuid
+  tenantId      String        @map("tenant_id") @db.Uuid
+  number        String        @db.VarChar(30)
+  supplierId    String        @map("supplier_id") @db.Uuid
+  orderId       String?       @map("order_id") @db.Uuid
+  // The supplier's own invoice number.
+  supplierRef   String        @map("supplier_ref") @db.VarChar(60)
+  invoiceDate   DateTime      @map("invoice_date") @db.Date
+  dueDate       DateTime?     @map("due_date") @db.Date
+  status        InvoiceStatus @default(recorded)
+  currency      String        @default("XAF") @db.VarChar(6)
+  subtotal      Decimal       @db.Decimal(14, 2)
+  taxAmount     Decimal       @default(0) @map("tax_amount") @db.Decimal(14, 2)
+  total         Decimal       @db.Decimal(14, 2)
+  paidAmount    Decimal       @default(0) @map("paid_amount") @db.Decimal(14, 2)
+  // Why a validation went ahead despite discrepancies with the order and the receipts.
+  matchReason   String?       @map("match_reason") @db.VarChar(500)
+  cancelReason  String?       @map("cancel_reason") @db.VarChar(500)
+  notes         String?
+  createdById   String        @map("created_by_id") @db.Uuid
+  validatedById String?       @map("validated_by_id") @db.Uuid
+  validatedAt   DateTime?     @map("validated_at") @db.Timestamptz
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+
+  supplier Supplier              @relation(fields: [supplierId], references: [id])
+  order    PurchaseOrder?        @relation(fields: [orderId], references: [id])
+  lines    SupplierInvoiceLine[]
+  payments SupplierPayment[]
+
+  @@unique([tenantId, number])
+  @@index([tenantId, status])
+  @@index([supplierId])
+  @@map("supplier_invoices")
+  @@schema("tenant_template")
+}
+
+// Billed in the order line's own unit (packages, or stock units without packaging).
+// `discrepancies` (comma-separated: unmatched, quantity_over, price_differs) is set when the
+// invoice is recorded and again when it is validated.
+model SupplierInvoiceLine {
+  id            String  @id @default(uuid()) @db.Uuid
+  tenantId      String  @map("tenant_id") @db.Uuid
+  invoiceId     String  @map("invoice_id") @db.Uuid
+  orderLineId   String? @map("order_line_id") @db.Uuid
+  itemId        String  @map("item_id") @db.Uuid
+  packagingId   String? @map("packaging_id") @db.Uuid
+  quantity      Decimal @db.Decimal(14, 3)
+  unitPrice     Decimal @map("unit_price") @db.Decimal(14, 2)
+  discrepancies String? @db.VarChar(60)
+
+  invoice   SupplierInvoice     @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  orderLine PurchaseOrderLine?  @relation(fields: [orderLineId], references: [id])
+  item      MedicationInventory @relation(fields: [itemId], references: [id])
+  packaging ArticlePackaging?   @relation(fields: [packagingId], references: [id])
+
+  @@index([invoiceId])
+  @@index([orderLineId])
+  @@map("supplier_invoice_lines")
+  @@schema("tenant_template")
+}
+
+model SupplierPayment {
+  id           String                @id @default(uuid()) @db.Uuid
+  tenantId     String                @map("tenant_id") @db.Uuid
+  number       String                @db.VarChar(30)
+  invoiceId    String                @map("invoice_id") @db.Uuid
+  amount       Decimal               @db.Decimal(14, 2)
+  paidAt       DateTime              @map("paid_at") @db.Date
+  method       SupplierPaymentMethod
+  // Cheque number, transfer or mobile-money reference.
+  reference    String?               @db.VarChar(80)
+  recordedById String                @map("recorded_by_id") @db.Uuid
+  createdAt    DateTime              @default(now()) @map("created_at") @db.Timestamptz
+
+  invoice SupplierInvoice @relation(fields: [invoiceId], references: [id])
+
+  @@unique([tenantId, number])
+  @@index([invoiceId])
+  @@map("supplier_payments")
   @@schema("tenant_template")
 }

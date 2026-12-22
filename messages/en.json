@@ -4459,7 +4459,22 @@
       "invalid_notes": "Notes too long.",
       "invalid_reason": "Reason too long.",
       "lot_not_found": "Lot not found.",
-      "same_location": "The requesting depot and the store must differ."
+      "same_location": "The requesting depot and the store must differ.",
+      "invoice_not_found": "Invoice not found.",
+      "order_not_invoiceable": "This purchase order is not approved yet or was cancelled: it cannot be invoiced.",
+      "order_supplier_mismatch": "The invoice's supplier is not the purchase order's.",
+      "total_mismatch": "The total entered does not match the lines plus tax.",
+      "duplicate_invoice": "This supplier invoice is already recorded.",
+      "discrepancy_reason_required": "There are discrepancies with the order or the receipts: a reason is required to validate.",
+      "over_payment": "The payment exceeds the amount left to pay.",
+      "invalid_order": "Invalid purchase order.",
+      "invalid_order_line": "Invalid order line.",
+      "reference_required": "The supplier's invoice number is required.",
+      "invalid_due_date": "The due date cannot be before the invoice date.",
+      "invalid_tax": "Invalid tax amount.",
+      "invalid_total": "Invalid total.",
+      "invalid_amount": "Invalid amount.",
+      "invalid_method": "Invalid payment method."
     },
     "articles": {
       "tab": "Articles",
@@ -4697,6 +4712,81 @@
       "validate": "Validate the inventory",
       "cancel": "Abandon",
       "result": "Inventory validated: {adjustments} stock correction(s) recorded."
+    },
+    "invoices": {
+      "tab": "Invoices",
+      "new": "Record an invoice",
+      "empty": "No supplier invoices.",
+      "filter_all": "All",
+      "supplier": "Supplier",
+      "order": "Purchase order",
+      "order_none": "Without purchase order",
+      "supplier_ref": "Supplier's invoice number",
+      "invoice_date": "Invoice date",
+      "due_date": "Due date",
+      "tax": "Tax (amount as printed)",
+      "total": "Total as printed (incl. tax)",
+      "notes": "Notes",
+      "computed": "Computed: {subtotal} before tax + {tax} tax = {total}",
+      "save": "Save the invoice",
+      "billable": "Billable: {billable} (received {received}, already billed {invoiced})",
+      "quantity": "Quantity billed",
+      "unit_price": "Unit price",
+      "status": {
+        "recorded": "Recorded",
+        "validated": "Validated",
+        "partially_paid": "Partly paid",
+        "paid": "Paid",
+        "cancelled": "Cancelled"
+      },
+      "discrepancy": {
+        "unmatched": "Matches no order line",
+        "quantity_over": "More than received and not yet billed",
+        "price_differs": "Price differs from the order"
+      },
+      "has_discrepancy": "Discrepancy",
+      "validate": "Validate the invoice",
+      "reason": "Reason",
+      "reason_help": "There are discrepancies: a reason is required to validate.",
+      "cancel": "Cancel the invoice",
+      "totals": "Before tax {subtotal} · Tax {tax} · Total {total}",
+      "balance": "Paid {paid} · left {left}",
+      "due": "due {date}",
+      "payments": "Payments",
+      "pay": "Record the payment",
+      "amount": "Amount",
+      "method": "Payment method",
+      "paid_at": "Payment date",
+      "reference": "Reference (cheque, transfer…)",
+      "methods": {
+        "cash": "Cash",
+        "bank_transfer": "Bank transfer",
+        "cheque": "Cheque",
+        "mobile_money": "Mobile money"
+      },
+      "match_reason": "Validation reason"
+    },
+    "finance": {
+      "tab": "Debts and value",
+      "payables": "Supplier debts",
+      "no_debt": "No supplier debts.",
+      "total_due": "Total due: {amount}",
+      "due_on": "due {date}",
+      "buckets": {
+        "not_due": "Not due",
+        "d0_30": "1 to 30 days late",
+        "d31_60": "31 to 60 days late",
+        "d61_plus": "Over 60 days late"
+      },
+      "valuation": "Stock value (weighted-average cost)",
+      "article": "Article",
+      "stock": "Stock",
+      "average_cost": "Average cost",
+      "value": "Value",
+      "total_value": "Total value: {amount}",
+      "uncosted": "{count} article(s) in stock have no known cost (no receipt with a price): they are not valued.",
+      "valuation_empty": "No article in stock.",
+      "no_cost": "—"
     }
   }
 }

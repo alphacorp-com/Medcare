@@ -6,8 +6,8 @@ import { ServicesError } from "@/lib/logistics/services-core";
 // when there is one); stock refusals (insufficient stock…) go through purchasingFailure; anything
 // else is rethrown to the route's 500. 404: not here. 403: not allowed for this user. 409: the
 // current state does not allow it. 422: the body points at something this facility does not have.
-const NOT_FOUND = ["request_not_found", "declaration_not_found", "count_not_found"];
-const CONFLICT = ["invalid_status", "count_in_progress"];
+const NOT_FOUND = ["request_not_found", "declaration_not_found", "count_not_found", "invoice_not_found", "order_not_found"];
+const CONFLICT = ["invalid_status", "count_in_progress", "duplicate_invoice", "over_payment"];
 
 export function servicesFailure(error: unknown): NextResponse | null {
   if (error instanceof ServicesError) {

@@ -25,7 +25,16 @@ export type ServicesErrorCode =
   | "depot_not_tracked"
   | "central_depot_forbidden"
   | "count_in_progress"
-  | "empty_depot";
+  | "empty_depot"
+  | "invoice_not_found"
+  | "order_not_found"
+  | "order_not_invoiceable"
+  | "order_supplier_mismatch"
+  | "order_line_not_found"
+  | "total_mismatch"
+  | "duplicate_invoice"
+  | "discrepancy_reason_required"
+  | "over_payment";
 
 export class ServicesError extends Error {
   constructor(
@@ -69,7 +78,7 @@ export async function assertArticles(tx: Tx, tenantId: string, itemIds: string[]
 
 // Locks the row of a document so two decisions on it (approve and cancel, two serves…) cannot
 // interleave; the table name comes from this closed list, never from a request.
-const LOCKABLE = { internal_requests: "request_not_found", stock_counts: "count_not_found" } as const;
+const LOCKABLE = { internal_requests: "request_not_found", stock_counts: "count_not_found", supplier_invoices: "invoice_not_found", purchase_orders: "order_not_found" } as const;
 
 export async function lockStatus(tx: Tx, table: keyof typeof LOCKABLE, tenantId: string, id: string) {
   const rows = await tx.$queryRaw<{ status: string }[]>(Prisma.sql`

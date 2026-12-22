@@ -56,9 +56,12 @@ Routes ajoutées : `/api/v1/logistics/depots`, `/api/v1/logistics/articles` (lis
 
 ## Lot 4 : finances
 
-- [ ] Factures fournisseurs rapprochées du bon et de la réception
-- [ ] Paiements, dettes, échéances
-- [ ] Valorisation au coût moyen pondéré
+- [x] ~~Factures fournisseurs : saisie (TVA saisie par facture, total imprimé contrôlé), rapprochement avec le bon et les réceptions, écarts signalés ligne par ligne (hors commande, quantité au-delà du reçu non facturé, prix différent), validation par le droit `validate` avec motif obligatoire en cas d'écart, annulation tant qu'aucun règlement, numérotation FF-AAAA-NNNN, doublon de numéro fournisseur refusé~~
+- [x] ~~Règlements (espèces, virement, chèque, mobile money), refus de sur-paiement, dettes par fournisseur avec échéances et retard (non échu, 1-30, 31-60, plus de 60 jours), numérotation PA-AAAA-NNNN~~
+- [x] ~~Valorisation au coût moyen pondéré : coût moyen par article mis à jour à chaque entrée avec prix, don valorisé au coût moyen courant, sorties enregistrées au coût moyen du moment, valeur du stock à l'écran~~
+- [x] ~~Écrans Factures / Dettes et valeur exercés dans un navigateur~~
+- [ ] Migration `20261224090000_logistics_finances` à appliquer sur Neon (sauvegarde d'abord, accord de l'utilisateur requis)
+- [ ] Reste à faire plus tard : avoirs fournisseurs, frais annexes (transport) en ligne de facture, écart de prix de la facture non répercuté sur le coût moyen, valeur du stock à une date passée, valeur par dépôt, coût moyen des articles déjà en stock avant le premier achat avec prix (inconnu : ils ne sont pas valorisés tant qu'aucune entrée avec prix n'a eu lieu)
 
 ## Lot 5 : comptabilité
 
