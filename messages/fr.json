@@ -4475,7 +4475,8 @@
       "invalid_tax": "Montant de TVA invalide.",
       "invalid_total": "Total invalide.",
       "invalid_amount": "Montant invalide.",
-      "invalid_method": "Mode de règlement invalide."
+      "invalid_method": "Mode de règlement invalide.",
+      "invalid_article_type": "Type d'article invalide."
     },
     "articles": {
       "tab": "Articles",
@@ -4502,7 +4503,17 @@
       "packagings": "Conditionnements",
       "edit": "Modifier",
       "default_depot_option": "Magasin central (par défaut)",
-      "default_depot_badge": "par défaut"
+      "default_depot_badge": "par défaut",
+      "type": "Type d'article",
+      "type_none": "Non classé",
+      "type_all": "Tous les types",
+      "type_filter": "Filtrer par type",
+      "types": {
+        "medication": "Médicament",
+        "consumable": "Consommable",
+        "reagent": "Réactif",
+        "supply": "Fourniture"
+      }
     },
     "lines": {
       "article": "Article",

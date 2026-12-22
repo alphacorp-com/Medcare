@@ -11,11 +11,15 @@ import { Label } from "@/components/ui/label";
 import { apiFetch } from "@/lib/api-client";
 import { useLogisticsError } from "./query-state";
 
+export const ARTICLE_TYPES = ["medication", "consumable", "reagent", "supply"] as const;
+export type ArticleType = (typeof ARTICLE_TYPES)[number];
+
 export type Article = {
   id: string;
   name: string;
   manufacturer: string | null;
   category: string | null;
+  articleType: ArticleType | null;
   unit: string | null;
   stock: number;
   threshold: number;
@@ -38,6 +42,7 @@ export function ArticleForm({ article, depots, suppliers, onDone }: { article: A
     name: article?.name ?? "",
     manufacturer: article?.manufacturer ?? "",
     category: article?.category ?? "",
+    articleType: article?.articleType ?? "",
     unit: article?.unit ?? "",
     threshold: String(article?.threshold ?? 0),
     storageLocationId: article?.storageLocationId ?? "",
@@ -70,6 +75,13 @@ export function ArticleForm({ article, depots, suppliers, onDone }: { article: A
     <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
       <DialogHeader><DialogTitle>{article ? t("edit_title") : t("new")}</DialogTitle></DialogHeader>
       {field("name", 255)}
+      <div className="space-y-1">
+        <Label htmlFor="article-type">{t("type")}</Label>
+        <select id="article-type" value={form.articleType} onChange={set("articleType")} className={selectClass}>
+          <option value="">{t("type_none")}</option>
+          {ARTICLE_TYPES.map((type) => <option key={type} value={type}>{t(`types.${type}`)}</option>)}
+        </select>
+      </div>
       {field("category", 100)}
       {field("manufacturer", 255)}
       <div className="grid grid-cols-2 gap-2">

@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { parseDepotRole, parsePackaging, pickArticleFields, toStockUnits } from "./input";
+import { parseArticleType, parseDepotRole, parsePackaging, pickArticleFields, toStockUnits } from "./input";
 
 describe("packaging", () => {
   it("accepts a named group of several stock units", () => {
@@ -40,5 +40,18 @@ describe("article fields", () => {
   it("drops the stock, the sale price and the health fields", () => {
     const sent = { name: "Gant", threshold: 5, stock: 99, unitPrice: 10, vaccineAntigenCode: "BCG", rma3Category: "tracer", tenantId: "x" };
     assert.deepEqual(pickArticleFields(sent), { name: "Gant", threshold: 5 });
+  });
+});
+
+describe("parseArticleType", () => {
+  it("accepts the four kinds, null or empty to unclassify, and nothing for an absent field", () => {
+    for (const type of ["medication", "consumable", "reagent", "supply"]) assert.equal(parseArticleType(type), type);
+    assert.equal(parseArticleType(null), null);
+    assert.equal(parseArticleType(""), null);
+    assert.equal(parseArticleType(undefined), undefined);
+  });
+
+  it("refuses anything else, equipment included", () => {
+    for (const value of ["equipment", "Medication", 3, true, {}]) assert.equal(parseArticleType(value), "invalid", String(value));
   });
 });

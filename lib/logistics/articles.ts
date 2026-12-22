@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { pickArticleFields } from "@/lib/logistics/input";
+import { parseArticleType, pickArticleFields, type ArticleTypeInput } from "@/lib/logistics/input";
 import { parseItemFields } from "@/lib/stock/input";
 import { checkItemReferences } from "@/lib/stock/item-references";
 
@@ -9,6 +9,7 @@ export const ARTICLE_SELECT = {
   name: true,
   manufacturer: true,
   category: true,
+  articleType: true,
   unit: true,
   stock: true,
   threshold: true,
@@ -23,8 +24,11 @@ export async function parseArticle(tenantId: string, body: unknown, { partial }:
   if (!body || typeof body !== "object") return refuse("invalid_field");
   const parsed = parseItemFields(pickArticleFields(body as Record<string, unknown>), { partial });
   if (!parsed.ok) return refuse(parsed.error);
+  const articleType = parseArticleType((body as Record<string, unknown>).articleType);
+  if (articleType === "invalid") return refuse("invalid_article_type");
   // A creation fills every field: keep the health ones at their database defaults.
-  const value = partial ? parsed.value : (pickArticleFields(parsed.value as Record<string, unknown>) as typeof parsed.value);
+  const picked = partial ? parsed.value : (pickArticleFields(parsed.value as Record<string, unknown>) as typeof parsed.value);
+  const value: typeof picked & { articleType?: ArticleTypeInput | null } = articleType === undefined ? picked : { ...picked, articleType };
   const referenceError = await checkItemReferences(tenantId, value);
   if (referenceError) return refuse(referenceError);
   return { ok: true as const, value };

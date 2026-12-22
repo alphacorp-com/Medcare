@@ -68,6 +68,7 @@ const KNOWN_ERRORS = [
   "invalid_reason",
   "lot_not_found",
   "same_location",
+  "invalid_article_type",
   "invoice_not_found",
   "order_not_invoiceable",
   "order_supplier_mismatch",

@@ -20,7 +20,7 @@ Vérifié le 21/12/2026 : types, lint, 406 tests ; scénario du moteur de stock 
 
 - [ ] Catalogue d'articles généralisé (au-delà du médicament)
   - [x] ~~Créer et modifier un article depuis la Logistique (sans prix de vente ni champs de santé)~~
-  - [ ] Type d'article (médicament, consommable, réactif, fourniture) : demande une colonne, donc une migration
+  - [x] ~~Type d'article (médicament, consommable, réactif, fourniture) : colonne nullable, filtre et saisie ; migration `20261225090000_logistics_article_type` prête, pas encore appliquée sur Neon~~
 - [ ] Sortir les champs de santé (antigène, RMA3) du cœur de la Logistique
 - [x] ~~Unité de stock et conditionnements (table, API, écran)~~
 - [x] ~~Magasin central et dépôts suivis (schéma, API, écran)~~
@@ -60,7 +60,7 @@ Routes ajoutées : `/api/v1/logistics/depots`, `/api/v1/logistics/articles` (lis
 - [x] ~~Règlements (espèces, virement, chèque, mobile money), refus de sur-paiement, dettes par fournisseur avec échéances et retard (non échu, 1-30, 31-60, plus de 60 jours), numérotation PA-AAAA-NNNN~~
 - [x] ~~Valorisation au coût moyen pondéré : coût moyen par article mis à jour à chaque entrée avec prix, don valorisé au coût moyen courant, sorties enregistrées au coût moyen du moment, valeur du stock à l'écran~~
 - [x] ~~Écrans Factures / Dettes et valeur exercés dans un navigateur~~
-- [ ] Migration `20261224090000_logistics_finances` à appliquer sur Neon (sauvegarde d'abord, accord de l'utilisateur requis)
+- [x] ~~Migration `20261224090000_logistics_finances` appliquée sur Neon (sauvegarde `medcare_stock_avant_finances_20261224.json`, totaux identiques)~~
 - [ ] Reste à faire plus tard : avoirs fournisseurs, frais annexes (transport) en ligne de facture, écart de prix de la facture non répercuté sur le coût moyen, valeur du stock à une date passée, valeur par dépôt, coût moyen des articles déjà en stock avant le premier achat avec prix (inconnu : ils ne sont pas valorisés tant qu'aucune entrée avec prix n'a eu lieu)
 
 ## Lot 5 : comptabilité

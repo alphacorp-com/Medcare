@@ -4474,7 +4474,8 @@
       "invalid_tax": "Invalid tax amount.",
       "invalid_total": "Invalid total.",
       "invalid_amount": "Invalid amount.",
-      "invalid_method": "Invalid payment method."
+      "invalid_method": "Invalid payment method.",
+      "invalid_article_type": "Invalid article type."
     },
     "articles": {
       "tab": "Articles",
@@ -4501,7 +4502,17 @@
       "packagings": "Packagings",
       "edit": "Edit",
       "default_depot_option": "Central store (default)",
-      "default_depot_badge": "default"
+      "default_depot_badge": "default",
+      "type": "Article type",
+      "type_none": "Not classified",
+      "type_all": "All types",
+      "type_filter": "Filter by type",
+      "types": {
+        "medication": "Medication",
+        "consumable": "Consumable",
+        "reagent": "Reagent",
+        "supply": "Supply"
+      }
     },
     "lines": {
       "article": "Article",

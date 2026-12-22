@@ -44,6 +44,20 @@ export function parseDepotRole(body: Record<string, unknown>, current: DepotRole
   return { ok: true, value: { isCentral, isTracked } };
 }
 
+// Kinds of article (CONTEXT.md). Durable equipment is not one: it has its own registry.
+export const ARTICLE_TYPES = ["medication", "consumable", "reagent", "supply"] as const;
+export type ArticleTypeInput = (typeof ARTICLE_TYPES)[number];
+
+export const isArticleType = (value: unknown): value is ArticleTypeInput => (ARTICLE_TYPES as readonly unknown[]).includes(value);
+
+// The type sent with an article form: undefined when absent (an update leaves it alone), null to
+// unclassify, a type, or "invalid".
+export function parseArticleType(value: unknown): ArticleTypeInput | null | undefined | "invalid" {
+  if (value === undefined) return undefined;
+  if (value === null || value === "") return null;
+  return isArticleType(value) ? value : "invalid";
+}
+
 // What Logistics may set on an article. Sale price and health fields (vaccine, RMA3) stay with
 // the pharmacy (docs/adr/0004): anything else sent by the browser is dropped.
 export const LOGISTICS_ARTICLE_FIELDS = ["name", "manufacturer", "category", "unit", "threshold", "storageLocationId", "supplierId"] as const;

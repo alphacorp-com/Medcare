@@ -14,7 +14,7 @@ import { apiFetch } from "@/lib/api-client";
 import { DEFAULT_PAGE_SIZE } from "@/lib/pagination";
 import type { InventoryRow } from "../../pharmacy/types";
 import { LossSheet, ReceiptSheet, StockDetailSheet, StockSheetsContext, TransferSheet } from "../../pharmacy/_components/StockSheets";
-import { ARTICLES_KEY, ArticleForm, useStockReferences, type Article } from "./ArticleForm";
+import { ARTICLES_KEY, ARTICLE_TYPES, ArticleForm, useStockReferences, type Article } from "./ArticleForm";
 import { QueryState, useLogisticsError } from "./query-state";
 
 type Packaging = { id: string; name: string; unitsPerPackage: number; isActive: boolean };
@@ -26,6 +26,7 @@ type Movement = "receipt" | "transfer" | "loss" | "history";
 export function ArticlesTab({ canCreate, canUpdate }: { canCreate: boolean; canUpdate: boolean }) {
   const t = useTranslations("logistics.articles");
   const [search, setSearch] = useState("");
+  const [type, setType] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const [packagingsOf, setPackagingsOf] = useState<Article | null>(null);
@@ -36,9 +37,9 @@ export function ArticlesTab({ canCreate, canUpdate }: { canCreate: boolean; canU
   const debounced = useDebouncedValue(search.trim(), 300);
 
   const query = useQuery({
-    queryKey: [...ARTICLES_KEY, { debounced, page, pageSize }],
+    queryKey: [...ARTICLES_KEY, { debounced, type, page, pageSize }],
     queryFn: () => {
-      const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize), search: debounced });
+      const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize), search: debounced, ...(type ? { type } : {}) });
       return apiFetch<{ data: Article[]; total: number; centralDepotId: string | null }>(`/api/v1/logistics/articles?${params}`);
     },
     placeholderData: keepPreviousData,
@@ -49,7 +50,7 @@ export function ArticlesTab({ canCreate, canUpdate }: { canCreate: boolean; canU
   // The shared stock sheets treat this depot as the default one: here, the central store.
   const sheetItem = (kind: Movement): InventoryRow | null =>
     movement?.kind === kind
-      ? ({ ...movement.article, storageLocationId: centralDepotId ?? movement.article.storageLocationId } as InventoryRow)
+      ? ({ ...movement.article, storageLocationId: centralDepotId ?? movement.article.storageLocationId } as unknown as InventoryRow)
       : null;
   const close = () => setMovement(null);
   const action = (label: string, onClick: () => void) => (
@@ -63,6 +64,11 @@ export function ArticlesTab({ canCreate, canUpdate }: { canCreate: boolean; canU
       <div className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Input aria-label={t("search")} placeholder={t("search")} value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} className="h-9 max-w-sm text-xs" />
+          <select aria-label={t("type_filter")} value={type} onChange={(e) => { setType(e.target.value); setPage(1); }} className="flex h-9 rounded-md border border-slate-200 bg-white px-2 text-xs">
+            <option value="">{t("type_all")}</option>
+            {ARTICLE_TYPES.map((value) => <option key={value} value={value}>{t(`types.${value}`)}</option>)}
+            <option value="none">{t("type_none")}</option>
+          </select>
           {canCreate && <Button size="sm" className="h-8 bg-blue-600 text-xs hover:bg-blue-700" onClick={() => setEdited(null)}>{t("new")}</Button>}
         </div>
         <QueryState isLoading={query.isLoading} error={query.error} isEmpty={articles.length === 0} emptyLabel={t("empty")} />
@@ -72,6 +78,7 @@ export function ArticlesTab({ canCreate, canUpdate }: { canCreate: boolean; canU
               <p className="text-sm font-semibold text-slate-900">{article.name}</p>
               <p className="text-xs text-slate-500">
                 {t("in_stock", { stock: article.stock, unit: article.unit || t("unit_fallback") })}
+                {article.articleType ? ` · ${t(`types.${article.articleType}`)}` : ""}
                 {article.category ? ` · ${article.category}` : ""}
                 {article.stock <= article.threshold && <span className="ml-2 font-semibold text-amber-700">{t("low")}</span>}
               </p>
