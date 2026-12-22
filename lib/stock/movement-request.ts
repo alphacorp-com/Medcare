@@ -37,7 +37,7 @@ export async function listArticleMovements(tenantId: string, id: string, searchP
     }),
     prisma.stockMovement.findMany({
       where: { itemId: id, tenantId },
-      orderBy: [{ occurredAt: "desc" }, { createdAt: "desc" }],
+      orderBy: [{ occurredAt: "desc" }, { createdAt: "desc" }, { id: "desc" }],
       skip,
       take: pageSize,
       include: { lot: { select: { lotNumber: true } }, location: { select: { name: true } } },

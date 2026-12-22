@@ -3,6 +3,7 @@ import { isExpired, planFefo } from "@/lib/stock/fefo";
 import { dispensingLocationId } from "@/lib/stock/locations";
 import { nextAverageCost } from "@/lib/stock/average-cost";
 import { roundQuantity, toQuantity } from "@/lib/stock/quantity";
+import { orderedId } from "@/lib/stock/ordered-id";
 
 // The ONLY code that changes stock. Every entry/exit:
 //  1. locks the article row (SELECT … FOR UPDATE), so concurrent movements on the same
@@ -134,6 +135,7 @@ export async function receiveStock(tx: Tx, input: ReceiveStockInput) {
   await tx.medicationInventory.update({ where: { id: item.id }, data: { stock: balanceAfter, averageCost } });
   const movement = await tx.stockMovement.create({
     data: {
+      id: orderedId(),
       tenantId: input.tenantId,
       itemId: item.id,
       lotId: lot.id,
@@ -206,6 +208,7 @@ export async function consumeStock(tx: Tx, input: ConsumeStockInput, lockedItem?
     await tx.stockLot.update({ where: { id: allocation.lotId }, data: { quantity: { decrement: allocation.quantity } } });
     balance = roundQuantity(balance - allocation.quantity);
     movements.push({
+      id: orderedId(),
       tenantId: input.tenantId,
       itemId: item.id,
       lotId: allocation.lotId,
@@ -274,8 +277,8 @@ export async function transferStock(tx: Tx, input: TransferStockInput) {
   const common = { tenantId: input.tenantId, itemId: item.id, reason: input.reason ?? null, occurredAt: input.occurredAt, recordedById: input.userId };
   await tx.stockMovement.createMany({
     data: [
-      { ...common, lotId: lot.id, locationId: lot.locationId, type: "transfer_out", quantity: -input.quantity, balanceAfter: roundQuantity(item.stock - input.quantity), sourceType: input.sourceType ?? "stock_transfer", sourceId: input.sourceId ?? destination.id },
-      { ...common, lotId: destination.id, locationId: input.toLocationId, type: "transfer_in", quantity: input.quantity, balanceAfter: item.stock, sourceType: input.sourceType ?? "stock_transfer", sourceId: input.sourceId ?? lot.id },
+      { ...common, id: orderedId(), lotId: lot.id, locationId: lot.locationId, type: "transfer_out", quantity: -input.quantity, balanceAfter: roundQuantity(item.stock - input.quantity), sourceType: input.sourceType ?? "stock_transfer", sourceId: input.sourceId ?? destination.id },
+      { ...common, id: orderedId(), lotId: destination.id, locationId: input.toLocationId, type: "transfer_in", quantity: input.quantity, balanceAfter: item.stock, sourceType: input.sourceType ?? "stock_transfer", sourceId: input.sourceId ?? lot.id },
     ],
   });
   await rebalanceIfBackdated(tx, item.id, input.occurredAt);
@@ -329,6 +332,7 @@ export async function countLot(tx: Tx, input: CountLotInput) {
   await tx.medicationInventory.update({ where: { id: item.id }, data: { stock: balanceAfter } });
   return tx.stockMovement.create({
     data: {
+      id: orderedId(),
       tenantId: input.tenantId,
       itemId: item.id,
       lotId: lot.id,
