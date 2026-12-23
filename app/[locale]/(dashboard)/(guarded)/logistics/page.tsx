@@ -20,16 +20,17 @@ import { OrdersTab } from "./_components/OrdersTab";
 import { QuotesTab } from "./_components/QuotesTab";
 import { ReceiptsTab } from "./_components/ReceiptsTab";
 import { RequestsTab } from "./_components/RequestsTab";
-
-const TABS = ["depots", "articles", "quotes", "orders", "receipts", "requests", "consumption", "counts", "invoices", "finance", "accounting", "equipment", "recipes", "api"] as const;
+import { OverviewTab } from "./_components/OverviewTab";
+import { GROUPS, TABS, groupOf, visibleTabs, type LogisticsTab } from "@/lib/logistics/navigation";
 
 function LogisticsContent() {
   const t = useTranslations("logistics");
   const tc = useTranslations("common");
-  const [tab, setTab] = useUrlTab(TABS, "depots");
+  const [tab, setTab] = useUrlTab(TABS, "overview");
   const hasModule = useAppStore((state) => state.hasModule);
   // UI only: the routes check the licence and the permission server-side.
   const hasPermission = useAppStore((state) => state.hasPermission);
+  const canValidate = hasPermission("MODULE_LOGISTICS", "validate");
 
   if (!hasModule("MODULE_LOGISTICS")) {
     return (
@@ -49,23 +50,33 @@ function LogisticsContent() {
         <h1 className="text-xl font-bold text-slate-900">{t("module_title")}</h1>
         <p className="text-xs text-slate-500">{t("description")}</p>
       </div>
-      <Tabs value={tab} onValueChange={(value) => setTab(value as (typeof TABS)[number])}>
-        <TabsList>
-          <TabsTrigger value="depots">{t("depots.tab")}</TabsTrigger>
-          <TabsTrigger value="articles">{t("articles.tab")}</TabsTrigger>
-          <TabsTrigger value="quotes">{t("quotes.tab")}</TabsTrigger>
-          <TabsTrigger value="orders">{t("orders.tab")}</TabsTrigger>
-          <TabsTrigger value="receipts">{t("receipts.tab")}</TabsTrigger>
-          <TabsTrigger value="requests">{t("requests.tab")}</TabsTrigger>
-          <TabsTrigger value="consumption">{t("consumption.tab")}</TabsTrigger>
-          <TabsTrigger value="counts">{t("counts.tab")}</TabsTrigger>
-          <TabsTrigger value="invoices">{t("invoices.tab")}</TabsTrigger>
-          <TabsTrigger value="finance">{t("finance.tab")}</TabsTrigger>
-          <TabsTrigger value="accounting">{t("accounting.tab")}</TabsTrigger>
-          <TabsTrigger value="equipment">{t("equipment.tab")}</TabsTrigger>
-          <TabsTrigger value="recipes">{t("recipes.tab")}</TabsTrigger>
-          <TabsTrigger value="api">{t("api.tab")}</TabsTrigger>
-        </TabsList>
+      <Tabs value={tab} onValueChange={(value) => setTab(value as LogisticsTab)}>
+        <nav aria-label={t("groups_label")} className="flex gap-1 overflow-x-auto border-b border-slate-200">
+          {GROUPS.map((group) => {
+            const current = group.id === groupOf(tab).id;
+            return (
+              <button
+                key={group.id}
+                type="button"
+                aria-current={current ? "page" : undefined}
+                onClick={() => setTab(visibleTabs(group, canValidate)[0])}
+                className={`whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium ${current ? "border-blue-600 text-blue-700" : "border-transparent text-slate-500 hover:text-slate-800"}`}
+              >
+                {t(`groups.${group.id}`)}
+              </button>
+            );
+          })}
+        </nav>
+        {visibleTabs(groupOf(tab), canValidate).length > 1 && (
+          <div className="overflow-x-auto">
+            <TabsList>
+              {visibleTabs(groupOf(tab), canValidate).map((id) => (
+                <TabsTrigger key={id} value={id}>{t(`${id}.tab`)}</TabsTrigger>
+              ))}
+            </TabsList>
+          </div>
+        )}
+        <TabsContent value="overview"><OverviewTab onOpen={setTab} /></TabsContent>
         <TabsContent value="depots"><DepotsTab canUpdate={hasPermission("MODULE_LOGISTICS", "update")} /></TabsContent>
         <TabsContent value="articles">
           <ArticlesTab canCreate={hasPermission("MODULE_LOGISTICS", "create")} canUpdate={hasPermission("MODULE_LOGISTICS", "update")} />

@@ -84,3 +84,10 @@ Routes ajoutées : `/api/v1/logistics/depots`, `/api/v1/logistics/articles` (lis
 
 - [x] ~~En-tête de l'application : sans nom ni adresse d'établissement, il affiche désormais des libellés neutres (« Établissement de santé », « Adresse non renseignée ») au lieu de ceux d'un hôpital précis~~
 - [x] ~~Journal de stock : les mouvements ont des identifiants ordonnés dans le temps (UUID v7) qui départagent les lignes d'une même transaction ; l'affichage et le recalcul des soldes suivent le même ordre. Les mouvements antérieurs à ce correctif gardent leurs identifiants aléatoires : leur ordre à l'intérieur d'une même sortie peut encore s'afficher différemment, leurs soldes finaux sont justes~~
+
+## Interface : navigation et aperçu
+
+- [x] ~~Navigation par sections (Aperçu, Stock, Achats, Finances, Équipements et réglages) ; onglets Comptabilité et Accès API masqués sans le droit `validate` (affichage seulement, les routes vérifient)~~
+- [x] ~~Onglet Aperçu : lots périmés ou proches de l'être, articles sous le seuil, factures échues, consommations non réalisées, commandes à réceptionner, demandes à servir ; boîte « À valider » réservée au droit `validate` ; chaque carte ouvre la liste concernée~~
+- [x] ~~Vérifié dans un navigateur (administrateur, magasinier sans `validate`, mobile 390 px) et par l'API~~
+- [ ] Reste à faire plus tard : saisie au lecteur de codes-barres, bon de commande proposé depuis les articles sous le seuil, pastilles de statut homogènes entre onglets, passage au clavier/contrastes (accessibilité) non audité, listes très longues non testées

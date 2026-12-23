@@ -4378,6 +4378,35 @@
   "logistics": {
     "module_title": "Logistics",
     "description": "Central store, depots and articles of the facility.",
+    "groups_label": "Logistics sections",
+    "groups": {
+      "overview": "Overview",
+      "stock": "Stock",
+      "purchasing": "Purchasing",
+      "finance": "Finance",
+      "setup": "Equipment and settings"
+    },
+    "overview": {
+      "tab": "Overview",
+      "attention": "Watch list",
+      "to_do": "To handle",
+      "approvals": "To approve",
+      "all_clear": "Nothing to report: no article on alert, no operation waiting.",
+      "and_more": "… and {count} more",
+      "cards": {
+        "expired": "Expired lots in stock",
+        "below_threshold": "Articles at or below their threshold",
+        "expiring_soon": "Lots expiring within 90 days",
+        "overdue_invoices": "Overdue unpaid invoices",
+        "missed_consumptions": "Exam consumptions not carried out",
+        "orders_to_receive": "Orders to receive",
+        "requests_to_serve": "Approved requests to serve",
+        "approve_orders": "Purchase orders to approve",
+        "approve_requests": "Internal requests to approve",
+        "approve_counts": "Open inventories to validate",
+        "approve_invoices": "Invoices to validate"
+      }
+    },
     "depots": {
       "tab": "Depots",
       "help": "The central store receives deliveries. A tracked depot keeps its stock counted; for the others, what leaves the store is consumed.",

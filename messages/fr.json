@@ -4379,6 +4379,35 @@
   "logistics": {
     "module_title": "Logistique",
     "description": "Magasin central, dépôts et articles de l'établissement.",
+    "groups_label": "Sections de la logistique",
+    "groups": {
+      "overview": "Aperçu",
+      "stock": "Stock",
+      "purchasing": "Achats",
+      "finance": "Finances",
+      "setup": "Équipements et réglages"
+    },
+    "overview": {
+      "tab": "Aperçu",
+      "attention": "À surveiller",
+      "to_do": "À traiter",
+      "approvals": "À valider",
+      "all_clear": "Rien à signaler : aucun article en alerte, aucune opération en attente.",
+      "and_more": "… et {count} de plus",
+      "cards": {
+        "expired": "Lots périmés en stock",
+        "below_threshold": "Articles au seuil ou sous le seuil",
+        "expiring_soon": "Lots expirant sous 90 jours",
+        "overdue_invoices": "Factures échues impayées",
+        "missed_consumptions": "Consommations d'examens non réalisées",
+        "orders_to_receive": "Commandes à réceptionner",
+        "requests_to_serve": "Demandes approuvées à servir",
+        "approve_orders": "Bons de commande à approuver",
+        "approve_requests": "Demandes internes à approuver",
+        "approve_counts": "Inventaires en cours à valider",
+        "approve_invoices": "Factures à valider"
+      }
+    },
     "depots": {
       "tab": "Dépôts",
       "help": "Le magasin central reçoit les livraisons. Un dépôt suivi garde son stock compté ; pour les autres, ce qui sort du magasin est consommé.",
