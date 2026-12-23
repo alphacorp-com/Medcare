@@ -18,6 +18,7 @@ import { QueryState, useLogisticsError } from "./query-state";
 type Status = "draft" | "approved" | "partially_received" | "received" | "closed" | "cancelled";
 type OrderRow = { id: string; number: string; status: Status; createdAt: string; total: number; lineCount: number; supplier: { id: string; name: string } };
 type OrderLine = { id: string; itemId: string; packagingId: string | null; quantity: number; unitPrice: number; unitsPerPackage: number; receivedUnits: number; orderedUnits: number; item: { name: string }; packaging: { name: string } | null };
+type Proposal = { itemId: string; name: string; quantity: number };
 type OrderDetail = OrderRow & { notes: string | null; expectedAt: string | null; closeReason: string | null; lines: OrderLine[] };
 
 export const ORDERS_KEY = ["logistics", "orders"];
@@ -74,6 +75,17 @@ function OrderForm({ order, onDone }: { order?: OrderDetail; onDone: () => void 
   const [lines, setLines] = useState<LineDraft[]>(
     order ? order.lines.map((l) => ({ ...emptyLine(), itemId: l.itemId, packagingId: l.packagingId ?? "", quantity: String(l.quantity), price: String(l.unitPrice) })) : [emptyLine()]
   );
+  // Fills the form with the supplier's articles that ran low: only a suggestion, edited before saving.
+  const propose = useMutation({
+    mutationFn: () => apiFetch<{ data: Proposal[] }>(`/api/v1/logistics/reorder?supplierId=${supplierId}`),
+    onSuccess: ({ data }) => {
+      const kept = lines.filter((l) => l.itemId !== "" && !data.some((p) => p.itemId === l.itemId));
+      if (data.length === 0) return toast.info(t("reorder_none"));
+      setLines([...kept, ...data.map((p) => ({ ...emptyLine(), itemId: p.itemId, quantity: String(p.quantity), price: String(prices(p.itemId, "") ?? "") }))]);
+      toast.success(t("reorder_added", { count: data.length }));
+    },
+    onError: (error) => toast.error(message(error)),
+  });
   const save = useMutation({
     mutationFn: () =>
       apiFetch(order ? `/api/v1/logistics/purchase-orders/${order.id}` : "/api/v1/logistics/purchase-orders", {
@@ -101,6 +113,9 @@ function OrderForm({ order, onDone }: { order?: OrderDetail; onDone: () => void 
       </select>
       <Input aria-label={t("expected")} type="date" value={expectedAt} onChange={(e) => setExpectedAt(e.target.value)} />
       <Input aria-label={t("notes")} placeholder={t("notes")} value={notes} onChange={(e) => setNotes(e.target.value)} />
+      {!order && supplierId && (
+        <Button type="button" variant="outline" size="sm" className="h-8 w-full text-xs" disabled={propose.isPending} onClick={() => propose.mutate()}>{t("reorder_button")}</Button>
+      )}
       <ArticleLines mode="order" lines={lines} onChange={setLines} suggest={prices} />
       <Button type="submit" className="w-full" disabled={save.isPending}>{t("create_draft")}</Button>
     </form>

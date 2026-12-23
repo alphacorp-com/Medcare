@@ -4625,7 +4625,10 @@
         "prepared_by": "Établi par",
         "approved_by": "Approuvé par",
         "blocked": "Le navigateur a bloqué la fenêtre d'impression."
-      }
+      },
+      "reorder_button": "Ajouter les articles à réapprovisionner",
+      "reorder_none": "Aucun article de ce fournisseur n'est sous son seuil (ou tout est déjà commandé).",
+      "reorder_added": "{count} article(s) ajouté(s) : quantités proposées pour revenir à deux fois le seuil ; ajustez-les et complétez les prix manquants avant d'enregistrer."
     },
     "receipts": {
       "tab": "Réceptions",

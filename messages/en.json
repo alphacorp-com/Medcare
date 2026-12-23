@@ -4624,7 +4624,10 @@
         "prepared_by": "Prepared by",
         "approved_by": "Approved by",
         "blocked": "The browser blocked the print window."
-      }
+      },
+      "reorder_button": "Add the articles to reorder",
+      "reorder_none": "No article of this supplier is under its threshold (or everything is already on order).",
+      "reorder_added": "{count} article(s) added: quantities suggested to get back to twice the threshold; adjust them and fill in any missing price before saving."
     },
     "receipts": {
       "tab": "Receipts",
