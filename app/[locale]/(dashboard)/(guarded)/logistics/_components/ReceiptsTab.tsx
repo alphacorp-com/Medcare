@@ -123,7 +123,7 @@ function DirectReceiptForm({ onDone }: { onDone: () => void }) {
         {suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
       </select>
       <Input aria-label={t("reference")} placeholder={t("reference")} value={reference} onChange={(e) => setReference(e.target.value)} />
-      <ArticleLines mode="entry" lines={lines} onChange={setLines} />
+      <ArticleLines mode="entry" lines={lines} onChange={setLines} scan />
       <Button type="submit" className="w-full" disabled={save.isPending}>{t("save")}</Button>
     </form>
   );

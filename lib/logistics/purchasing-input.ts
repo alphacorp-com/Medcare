@@ -15,6 +15,7 @@ export type DirectReceiptOrigin = (typeof RECEIPT_ORIGINS_WITHOUT_ORDER)[number]
 
 export type PurchasingInputError =
   | "invalid_supplier"
+  | "invalid_barcode"
   | "invalid_expected_date"
   | "invalid_notes"
   | "invalid_lines"

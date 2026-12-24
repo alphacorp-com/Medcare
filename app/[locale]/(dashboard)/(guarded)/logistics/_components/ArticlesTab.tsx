@@ -16,6 +16,8 @@ import type { InventoryRow } from "../../pharmacy/types";
 import { LossSheet, ReceiptSheet, StockDetailSheet, StockSheetsContext, TransferSheet } from "../../pharmacy/_components/StockSheets";
 import { ARTICLES_KEY, ARTICLE_TYPES, ArticleForm, useStockReferences, type Article } from "./ArticleForm";
 import { QueryState, useLogisticsError } from "./query-state";
+import { ArticleBarcodes } from "./ArticleBarcodes";
+import { ReaderTest, ScanField, useScanHandler } from "./scanner";
 
 type Packaging = { id: string; name: string; unitsPerPackage: number; isActive: boolean };
 
@@ -30,6 +32,10 @@ export function ArticlesTab({ canCreate, canUpdate }: { canCreate: boolean; canU
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const [packagingsOf, setPackagingsOf] = useState<Article | null>(null);
+  const [barcodesOf, setBarcodesOf] = useState<Article | null>(null);
+  const [readerTest, setReaderTest] = useState(false);
+  // A scan finds the article: the list is narrowed to its name.
+  const finder = useScanHandler({ onMatch: (match) => { setSearch(match.item.name); setPage(1); } });
   // undefined: form closed; null: new article.
   const [edited, setEdited] = useState<Article | null | undefined>(undefined);
   const [movement, setMovement] = useState<{ kind: Movement; article: Article } | null>(null);
@@ -71,6 +77,11 @@ export function ArticlesTab({ canCreate, canUpdate }: { canCreate: boolean; canU
           </select>
           {canCreate && <Button size="sm" className="h-8 bg-blue-600 text-xs hover:bg-blue-700" onClick={() => setEdited(null)}>{t("new")}</Button>}
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="w-full max-w-sm"><ScanField onScan={finder.handle} /></div>
+          <Button type="button" variant="ghost" size="sm" className="h-8 text-xs" onClick={() => setReaderTest(true)}>{t("reader_test")}</Button>
+          {finder.dialog}
+        </div>
         <QueryState isLoading={query.isLoading} error={query.error} isEmpty={articles.length === 0} emptyLabel={t("empty")} />
         {articles.map((article) => (
           <div key={article.id} className="flex flex-col gap-2 rounded-lg border border-slate-200 bg-white p-3 lg:flex-row lg:items-center lg:justify-between">
@@ -89,6 +100,7 @@ export function ArticlesTab({ canCreate, canUpdate }: { canCreate: boolean; canU
               {canUpdate && action(t("loss"), () => setMovement({ kind: "loss", article }))}
               {canUpdate && action(t("history"), () => setMovement({ kind: "history", article }))}
               {action(t("packagings"), () => setPackagingsOf(article))}
+              {action(t("barcodes"), () => setBarcodesOf(article))}
               {canUpdate && action(t("edit"), () => setEdited(article))}
             </div>
           </div>
@@ -104,6 +116,15 @@ export function ArticlesTab({ canCreate, canUpdate }: { canCreate: boolean; canU
           <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-sm">
             {packagingsOf && <ArticlePackagings article={packagingsOf} canCreate={canCreate} canUpdate={canUpdate} />}
           </DialogContent>
+        </Dialog>
+
+        <Dialog open={Boolean(barcodesOf)} onOpenChange={(open) => { if (!open) setBarcodesOf(null); }}>
+          <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-sm">
+            {barcodesOf && <ArticleBarcodes article={barcodesOf} canUpdate={canUpdate} />}
+          </DialogContent>
+        </Dialog>
+        <Dialog open={readerTest} onOpenChange={setReaderTest}>
+          <DialogContent className="sm:max-w-md">{readerTest && <ReaderTest />}</DialogContent>
         </Dialog>
 
         <ReceiptSheet item={sheetItem("receipt")} suppliers={suppliers} locations={depots} onOpenChange={close} />

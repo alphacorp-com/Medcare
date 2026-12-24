@@ -1274,6 +1274,7 @@ model MedicationInventory {
   invoiceLines      SupplierInvoiceLine[]
   recipeLines       ExamRecipeLine[]
   examConsumptions  ExamConsumption[]
+  barcodes          ArticleBarcode[]
 
   @@index([tenantId])
   @@index([tenantId, vaccineAntigenCode])
@@ -1946,6 +1947,7 @@ model ArticlePackaging {
   quoteLines        SupplierQuoteLine[]
   supplierPrices    SupplierPrice[]
   invoiceLines      SupplierInvoiceLine[]
+  barcodes          ArticleBarcode[]
 
   @@unique([itemId, name])
   @@index([tenantId])
@@ -4497,5 +4499,27 @@ model ApiKey {
 
   @@index([tenantId])
   @@map("api_keys")
+  @@schema("tenant_template")
+}
+
+// A code printed on an article (Logistics): a manufacturer's GTIN (EAN/UPC, or the GTIN of a GS1
+// DataMatrix) stored as 14 digits, or a code of the facility (internal label). An article has as
+// many codes as it needs; one tied to a packaging means "one of this packaging" when scanned.
+// A code points at one article only within a facility.
+model ArticleBarcode {
+  id          String   @id @default(uuid()) @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid
+  itemId      String   @map("item_id") @db.Uuid
+  packagingId String?  @map("packaging_id") @db.Uuid
+  code        String   @db.VarChar(64)
+  createdById String   @map("created_by_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  item      MedicationInventory @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  packaging ArticlePackaging?   @relation(fields: [packagingId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, code])
+  @@index([itemId])
+  @@map("article_barcodes")
   @@schema("tenant_template")
 }

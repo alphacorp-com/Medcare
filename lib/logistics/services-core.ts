@@ -47,7 +47,10 @@ export type ServicesErrorCode =
   | "recipe_line_not_found"
   | "duplicate_article"
   | "key_not_found"
-  | "too_many_keys";
+  | "too_many_keys"
+  | "barcode_taken"
+  | "barcode_not_found"
+  | "packaging_not_found";
 
 export class ServicesError extends Error {
   constructor(

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -13,6 +13,8 @@ import { ArticleLines, emptyLine, type LineDraft } from "./ArticleLines";
 import { useStockReferences } from "./ArticleForm";
 import { printDocument, useFacility } from "./print";
 import { useSupplierPrices } from "./supplier-prices";
+import { receiptTarget } from "@/lib/logistics/scan-lines";
+import { ScanField, useScanHandler } from "./scanner";
 import { QueryState, useLogisticsError } from "./query-state";
 
 type Status = "draft" | "approved" | "partially_received" | "received" | "closed" | "cancelled";
@@ -116,7 +118,7 @@ function OrderForm({ order, onDone }: { order?: OrderDetail; onDone: () => void 
       {!order && supplierId && (
         <Button type="button" variant="outline" size="sm" className="h-8 w-full text-xs" disabled={propose.isPending} onClick={() => propose.mutate()}>{t("reorder_button")}</Button>
       )}
-      <ArticleLines mode="order" lines={lines} onChange={setLines} suggest={prices} />
+      <ArticleLines mode="order" lines={lines} onChange={setLines} suggest={prices} scan />
       <Button type="submit" className="w-full" disabled={save.isPending}>{t("create_draft")}</Button>
     </form>
   );
@@ -133,6 +135,25 @@ function OrderView({ id, canUpdate, canApprove, canReceive }: { id: string; canU
   const key = [...ORDERS_KEY, id];
   const query = useQuery({ queryKey: key, queryFn: () => apiFetch<{ data: OrderDetail }>(`/api/v1/logistics/purchase-orders/${id}`) });
   const order = query.data?.data;
+  const ts = useTranslations("logistics.scan");
+  // A scan counts one more on the matching order line, lot and expiry taken from a GS1 code.
+  // Scans arrive faster than renders: each one starts from what the previous one entered.
+  const latest = useRef({ order, receiving });
+  useEffect(() => { latest.current = { order, receiving }; }, [order, receiving]);
+  const scanner = useScanHandler({
+    onMatch: (match, data) => {
+      const { order: current, receiving: entries } = latest.current;
+      if (!current) return;
+      const entered = Object.fromEntries(Object.entries(entries).map(([lineId, e]) => [lineId, Number(e.quantity) || 0]));
+      const target = receiptTarget(current.lines, { itemId: match.item.id, packagingId: match.packaging?.id ?? null, unitsPerPackage: match.packaging?.unitsPerPackage ?? null }, entered);
+      if (!target) return void toast.warning(ts("no_order_line", { name: match.item.name }));
+      const entry = entries[target.lineId] ?? { quantity: "", lotNumber: "", expiryDate: "" };
+      if (data.lot && entry.lotNumber && entry.lotNumber !== data.lot) return void toast.warning(ts("other_lot", { lot: entry.lotNumber }));
+      const next = { ...entries, [target.lineId]: { quantity: String((Number(entry.quantity) || 0) + target.increment), lotNumber: entry.lotNumber || data.lot || "", expiryDate: entry.expiryDate || data.expiry || "" } };
+      latest.current = { order: current, receiving: next };
+      setReceiving(next);
+    },
+  });
 
   const act = useMutation({
     mutationFn: ({ path, body }: { path: string; body?: unknown }) =>
@@ -176,6 +197,8 @@ function OrderView({ id, canUpdate, canApprove, canReceive }: { id: string; canU
     <div className="space-y-3">
       <DialogHeader><DialogTitle>{order.number} · {order.supplier.name}</DialogTitle></DialogHeader>
       <p className="text-xs text-slate-500">{t(`status.${order.status}`)}{order.closeReason ? ` · ${order.closeReason}` : ""}</p>
+      {canReceiveNow && <ScanField onScan={scanner.handle} />}
+      {scanner.dialog}
       {order.lines.map((line) => {
         const remaining = Math.max(0, line.orderedUnits - line.receivedUnits);
         const entry = receiving[line.id] ?? { quantity: "", lotNumber: "", expiryDate: "" };

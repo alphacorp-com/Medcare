@@ -4533,7 +4533,10 @@
       "duplicate_article": "Article en double.",
       "key_not_found": "Clé introuvable.",
       "too_many_keys": "Trop de clés actives : révoquez-en une avant d'en créer.",
-      "rate_limited": "Trop de requêtes, réessayez dans un instant."
+      "rate_limited": "Trop de requêtes, réessayez dans un instant.",
+      "invalid_barcode": "Code illisible ou trop long.",
+      "barcode_taken": "Ce code est déjà associé à un article.",
+      "barcode_not_found": "Code introuvable."
     },
     "articles": {
       "tab": "Articles",
@@ -4570,7 +4573,9 @@
         "consumable": "Consommable",
         "reagent": "Réactif",
         "supply": "Fourniture"
-      }
+      },
+      "barcodes": "Codes-barres",
+      "reader_test": "Tester mon lecteur"
     },
     "lines": {
       "article": "Article",
@@ -4995,6 +5000,52 @@
       "revoked": "Révoquée",
       "revoke": "Révoquer",
       "confirm_revoke": "Révoquer cette clé ? Les programmes qui l'utilisent seront refusés immédiatement."
+    },
+    "scan": {
+      "field": "Scanner un code (lecteur ou saisie + Entrée)",
+      "camera": "Lire avec la caméra",
+      "camera_hint": "Placez le code dans le cadre, bien éclairé. La lecture se fait toute seule.",
+      "camera_unsupported": "Ce navigateur ne sait pas lire les codes-barres avec la caméra. Utilisez Chrome sur Android, ou un lecteur USB/Bluetooth (il fonctionne partout).",
+      "camera_denied": "Accès à la caméra refusé ou impossible. Autorisez la caméra pour ce site, ou utilisez un lecteur.",
+      "check_lot": "Code lu sans séparateurs GS1 : vérifiez le numéro de lot (le lecteur les a peut-être supprimés, voir « Tester mon lecteur »).",
+      "unknown_code": "Code inconnu : {code}. Demandez à une personne habilitée de l'associer à un article.",
+      "inactive_article": "« {name} » est désactivé.",
+      "no_order_line": "« {name} » : aucune ligne de cette commande ne l'attend dans ce conditionnement.",
+      "other_lot": "Un autre lot ({lot}) est déjà saisi sur cette ligne : enregistrez d'abord cette réception.",
+      "learn_title": "Code inconnu",
+      "learn_help": "Le code {code} n'est associé à aucun article. Choisissez l'article (et le conditionnement si le code est celui d'une boîte ou d'un carton) : les prochains scans le reconnaîtront.",
+      "learn_article": "Article",
+      "learn_save": "Associer et continuer",
+      "learnt": "Code associé.",
+      "test_title": "Tester mon lecteur",
+      "test_help": "Cliquez dans le champ puis scannez un code. Vous voyez exactement ce que le lecteur envoie.",
+      "test_raw": "Reçu",
+      "test_kind": "Type",
+      "test_code": "Code retenu",
+      "test_lot": "Lot",
+      "test_expiry": "Péremption",
+      "test_unreadable": "illisible (caractères non reconnus)",
+      "test_digits_hint": "Une suite de chiffres dont la clé de contrôle est fausse : code mal lu, ou code interne d'un fournisseur.",
+      "test_layout_hint": "Des caractères comme é, &, ç apparaissent : le lecteur est réglé pour un clavier QWERTY. Configurez-le en AZERTY (France) avec la fiche de réglage du fabricant.",
+      "kinds": {
+        "gs1": "GS1 (DataMatrix / GS1-128)",
+        "gtin": "EAN / UPC (GTIN)",
+        "internal": "Code interne ou fournisseur"
+      }
+    },
+    "barcodes": {
+      "title": "Codes-barres · {article}",
+      "help": "Un article peut avoir plusieurs codes : unité, boîte, carton, ou changement de fabricant. Un code lié à un conditionnement compte un conditionnement entier.",
+      "empty": "Aucun code pour cet article.",
+      "kind_gtin": "GTIN fabricant",
+      "kind_internal": "Code interne",
+      "stock_unit": "Unité de stock",
+      "print": "Imprimer des étiquettes pour {code}",
+      "remove": "Retirer le code {code}",
+      "copies": "Étiquettes à imprimer",
+      "add_title": "Ajouter un code",
+      "make_internal": "Créer un code interne (article sans code-barres)",
+      "print_blocked": "Fenêtre d'impression bloquée par le navigateur."
     }
   }
 }

@@ -108,6 +108,9 @@ const KNOWN_ERRORS = [
   "key_not_found",
   "too_many_keys",
   "rate_limited",
+  "invalid_barcode",
+  "barcode_taken",
+  "barcode_not_found",
 ] as const;
 
 export function useLogisticsError() {

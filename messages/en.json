@@ -4532,7 +4532,10 @@
       "duplicate_article": "Duplicate article.",
       "key_not_found": "Key not found.",
       "too_many_keys": "Too many active keys: revoke one before creating another.",
-      "rate_limited": "Too many requests, try again shortly."
+      "rate_limited": "Too many requests, try again shortly.",
+      "invalid_barcode": "Unreadable or too long code.",
+      "barcode_taken": "This code is already tied to an article.",
+      "barcode_not_found": "Code not found."
     },
     "articles": {
       "tab": "Articles",
@@ -4569,7 +4572,9 @@
         "consumable": "Consumable",
         "reagent": "Reagent",
         "supply": "Supply"
-      }
+      },
+      "barcodes": "Barcodes",
+      "reader_test": "Test my reader"
     },
     "lines": {
       "article": "Article",
@@ -4994,6 +4999,52 @@
       "revoked": "Revoked",
       "revoke": "Revoke",
       "confirm_revoke": "Revoke this key? Programs using it will be refused immediately."
+    },
+    "scan": {
+      "field": "Scan a code (reader, or type + Enter)",
+      "camera": "Read with the camera",
+      "camera_hint": "Hold the code in the frame, well lit. It is read automatically.",
+      "camera_unsupported": "This browser cannot read barcodes with the camera. Use Chrome on Android, or a USB/Bluetooth reader (it works everywhere).",
+      "camera_denied": "Camera access refused or impossible. Allow the camera for this site, or use a reader.",
+      "check_lot": "Code read without GS1 separators: check the lot number (the reader may have dropped them, see \"Test my reader\").",
+      "unknown_code": "Unknown code: {code}. Ask an authorised person to tie it to an article.",
+      "inactive_article": "\"{name}\" is deactivated.",
+      "no_order_line": "\"{name}\": no line of this order expects it in this packaging.",
+      "other_lot": "Another lot ({lot}) is already entered on this line: save this receipt first.",
+      "learn_title": "Unknown code",
+      "learn_help": "Code {code} is tied to no article. Choose the article (and the packaging if the code is that of a box or carton): the next scans will recognise it.",
+      "learn_article": "Article",
+      "learn_save": "Tie and continue",
+      "learnt": "Code tied.",
+      "test_title": "Test my reader",
+      "test_help": "Click in the field then scan a code. You see exactly what the reader sends.",
+      "test_raw": "Received",
+      "test_kind": "Type",
+      "test_code": "Code kept",
+      "test_lot": "Lot",
+      "test_expiry": "Expiry",
+      "test_unreadable": "unreadable (unrecognised characters)",
+      "test_digits_hint": "Digits whose check digit is wrong: misread code, or a supplier's internal code.",
+      "test_layout_hint": "Characters such as é, &, ç appear: the reader is set for a different keyboard layout. Set it to the computer's layout with the maker's configuration sheet.",
+      "kinds": {
+        "gs1": "GS1 (DataMatrix / GS1-128)",
+        "gtin": "EAN / UPC (GTIN)",
+        "internal": "Internal or supplier code"
+      }
+    },
+    "barcodes": {
+      "title": "Barcodes · {article}",
+      "help": "An article may have several codes: unit, box, carton, or a change of maker. A code tied to a packaging counts a whole packaging.",
+      "empty": "No code for this article.",
+      "kind_gtin": "Maker's GTIN",
+      "kind_internal": "Internal code",
+      "stock_unit": "Stock unit",
+      "print": "Print labels for {code}",
+      "remove": "Remove code {code}",
+      "copies": "Labels to print",
+      "add_title": "Add a code",
+      "make_internal": "Make an internal code (article without barcode)",
+      "print_blocked": "Print window blocked by the browser."
     }
   }
 }
