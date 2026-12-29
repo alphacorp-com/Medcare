@@ -58,7 +58,7 @@ export function Sidebar() {
         </button>
       </div>
       <TooltipProvider>
-      <nav className="flex-1 py-4 overflow-y-auto">
+      <nav className="flex-1 py-4 overflow-y-auto [scrollbar-width:thin] [scrollbar-color:var(--color-slate-600)_transparent]">
         {navigationWithHeaders.map(({ item, showHeader }) => {
           const isEnabled = !item.module || hasModule(item.module);
           const isActive = isNavItemActive(item, pathname);
@@ -218,15 +218,11 @@ function SubItems({ items, pathname, currentTab }: { items: NavChild[]; pathname
               href={child.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex items-center gap-2 py-1.5 pl-10 pr-1 text-[13px]",
+                "flex items-center gap-1.5 py-1.5 pl-10 pr-1 text-[13px]",
                 active ? "bg-blue-600/30 text-white font-semibold" : "text-slate-400 hover:text-white hover:bg-slate-800"
               )}
             >
-              {child.icon ? (
-                <child.icon className={cn("h-3.5 w-3.5 shrink-0", active && "text-blue-300")} aria-hidden />
-              ) : (
-                <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", active ? "bg-blue-400" : "bg-slate-600")} />
-              )}
+              <child.icon className={cn("h-3.5 w-3.5 shrink-0", active && "text-blue-300")} aria-hidden />
               <span className="truncate">{t(child.name)}</span>
             </Link>
             </Tooltip>
@@ -284,7 +280,7 @@ function FlyoutItems({ items, pathname, currentTab }: { items: NavChild[]; pathn
             onClick={() => router.push(child.href)}
             className={cn("cursor-pointer text-sm", active && "bg-blue-50 font-semibold text-blue-700")}
           >
-            {child.icon && <child.icon className="h-4 w-4 shrink-0" aria-hidden />}
+            <child.icon className="h-4 w-4 shrink-0" aria-hidden />
             {t(child.name)}
           </DropdownMenuItem>
         );

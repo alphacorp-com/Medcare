@@ -39,6 +39,7 @@ describe("sidebar: other modules", () => {
     assert.deepEqual(activeNames("pharmacy", "/pharmacy", "inventory"), ["nav_inventory"]);
     assert.deepEqual(activeNames("pharmacy", "/pharmacy", null), ["nav_prescriptions"]);
     assert.deepEqual(activeNames("stays", "/consultations", null), ["consultations"]);
+    assert.deepEqual(activeNames("rma3_entry", "/rma3-entry", "civil"), ["nav_rma3_civil"]);
   });
 
   it("have a label in both languages for every entry", () => {
