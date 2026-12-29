@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { useTranslations } from "next-intl";
 import { PageLoader } from "@/components/shared/page-loader";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { useUrlTab } from "@/hooks/use-url-tab";
 import { useAppStore } from "@/lib/store/useAppStore";
 import { ApiKeysTab } from "./_components/ApiKeysTab";
@@ -30,6 +31,10 @@ function LogisticsContent() {
   const hasModule = useAppStore((state) => state.hasModule);
   // UI only: the routes check the licence and the permission server-side.
   const hasPermission = useAppStore((state) => state.hasPermission);
+  // The expanded desktop sidebar already lists the sections.
+  const isMobile = useIsMobile();
+  const sidebarCollapsed = useAppStore((state) => state.sidebarCollapsed);
+  const showSections = isMobile || sidebarCollapsed;
   const canValidate = hasPermission("MODULE_LOGISTICS", "validate");
 
   if (!hasModule("MODULE_LOGISTICS")) {
@@ -51,22 +56,24 @@ function LogisticsContent() {
         <p className="text-xs text-slate-500">{t("description")}</p>
       </div>
       <Tabs value={tab} onValueChange={(value) => setTab(value as LogisticsTab)}>
-        <nav aria-label={t("groups_label")} className="flex gap-1 overflow-x-auto border-b border-slate-200">
-          {GROUPS.map((group) => {
-            const current = group.id === groupOf(tab).id;
-            return (
-              <button
-                key={group.id}
-                type="button"
-                aria-current={current ? "page" : undefined}
-                onClick={() => setTab(visibleTabs(group, canValidate)[0])}
-                className={`whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium ${current ? "border-blue-600 text-blue-700" : "border-transparent text-slate-500 hover:text-slate-800"}`}
-              >
-                {t(`groups.${group.id}`)}
-              </button>
-            );
-          })}
-        </nav>
+        {showSections && (
+          <nav aria-label={t("groups_label")} className="flex gap-1 overflow-x-auto border-b border-slate-200">
+            {GROUPS.map((group) => {
+              const current = group.id === groupOf(tab).id;
+              return (
+                <button
+                  key={group.id}
+                  type="button"
+                  aria-current={current ? "page" : undefined}
+                  onClick={() => setTab(visibleTabs(group, canValidate)[0])}
+                  className={`whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium ${current ? "border-blue-600 text-blue-700" : "border-transparent text-slate-500 hover:text-slate-800"}`}
+                >
+                  {tc(`nav_logistics_${group.id}`)}
+                </button>
+              );
+            })}
+          </nav>
+        )}
         {visibleTabs(groupOf(tab), canValidate).length > 1 && (
           <div className="overflow-x-auto">
             <TabsList>

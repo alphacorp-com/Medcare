@@ -579,8 +579,11 @@
     "invoice_generated": "Facture générée",
     "confirm": "Confirmer",
     "logistics": "Logistique",
-    "nav_depots": "Dépôts",
-    "nav_articles": "Articles"
+    "nav_logistics_overview": "Aperçu",
+    "nav_logistics_stock": "Stock",
+    "nav_logistics_purchasing": "Achats",
+    "nav_logistics_finance": "Finances",
+    "nav_logistics_setup": "Équipements et réglages"
   },
   "licensing": {
     "tenant_inactive_title": "Tenant Inactif",
@@ -4380,13 +4383,6 @@
     "module_title": "Logistique",
     "description": "Magasin central, dépôts et articles de l'établissement.",
     "groups_label": "Sections de la logistique",
-    "groups": {
-      "overview": "Aperçu",
-      "stock": "Stock",
-      "purchasing": "Achats",
-      "finance": "Finances",
-      "setup": "Équipements et réglages"
-    },
     "overview": {
       "tab": "Aperçu",
       "attention": "À surveiller",

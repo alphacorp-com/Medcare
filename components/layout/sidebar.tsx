@@ -25,7 +25,8 @@ export function Sidebar() {
   const pathname = usePathname();
   const hasModule = useAppStore((state) => state.hasModule);
   const hasPermission = useAppStore((state) => state.hasPermission);
-  const [collapsed, setCollapsed] = useState(false);
+  const collapsed = useAppStore((state) => state.sidebarCollapsed);
+  const setCollapsed = useAppStore((state) => state.setSidebarCollapsed);
   // Parents opened / closed by hand; otherwise a parent is open while one of its pages is.
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
   const messagesUnreadCount = useUnreadMessagesCount();
@@ -46,7 +47,7 @@ export function Sidebar() {
       <div className="p-4 border-b border-slate-700">
         <button
           type="button"
-          onClick={() => setCollapsed((prev) => !prev)}
+          onClick={() => setCollapsed(!collapsed)}
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           className={cn(
             "flex h-10 items-center min-w-0 w-full hover:bg-slate-800 rounded px-1",
@@ -105,12 +106,7 @@ export function Sidebar() {
                       <item.icon className="h-4 w-4 shrink-0" />
                       <span className="text-sm truncate">{t(item.name)}</span>
                     </span>
-                    <span className="flex shrink-0 items-center gap-1.5">
-                      {!item.hideBadge && (
-                        <span className="px-1.5 py-0.5 bg-green-500/20 text-green-400 text-[9px] rounded uppercase">{t('active')}</span>
-                      )}
-                      <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", isOpen ? "rotate-180" : "")} />
-                    </span>
+                    <ChevronDown className={cn("h-3.5 w-3.5 shrink-0 transition-transform", isOpen ? "rotate-180" : "")} />
                   </button>
                   </Tooltip>
                   {isOpen && (
@@ -139,9 +135,6 @@ export function Sidebar() {
                     <item.icon className="h-4 w-4 shrink-0" />
                     {!collapsed && <span className="text-sm truncate">{t(item.name)}</span>}
                   </div>
-                  {!collapsed && !item.hideBadge && (
-                    <span className="shrink-0 ml-2 px-1.5 py-0.5 bg-green-500/20 text-green-400 text-[9px] rounded uppercase">{t('active')}</span>
-                  )}
                 </Link>
                 </Tooltip>
               )}
@@ -225,12 +218,16 @@ function SubItems({ items, pathname, currentTab }: { items: NavChild[]; pathname
               href={child.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "block py-1.5 pl-11 pr-4 text-[13px] truncate",
-                active ? "text-white font-semibold" : "text-slate-400 hover:text-white hover:bg-slate-800"
+                "flex items-center gap-2 py-1.5 pl-10 pr-1 text-[13px]",
+                active ? "bg-blue-600/30 text-white font-semibold" : "text-slate-400 hover:text-white hover:bg-slate-800"
               )}
             >
-              <span className={cn("mr-2 inline-block h-1.5 w-1.5 rounded-full align-middle", active ? "bg-blue-400" : "bg-slate-600")} />
-              {t(child.name)}
+              {child.icon ? (
+                <child.icon className={cn("h-3.5 w-3.5 shrink-0", active && "text-blue-300")} aria-hidden />
+              ) : (
+                <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", active ? "bg-blue-400" : "bg-slate-600")} />
+              )}
+              <span className="truncate">{t(child.name)}</span>
             </Link>
             </Tooltip>
           </li>
@@ -287,6 +284,7 @@ function FlyoutItems({ items, pathname, currentTab }: { items: NavChild[]; pathn
             onClick={() => router.push(child.href)}
             className={cn("cursor-pointer text-sm", active && "bg-blue-50 font-semibold text-blue-700")}
           >
+            {child.icon && <child.icon className="h-4 w-4 shrink-0" aria-hidden />}
             {t(child.name)}
           </DropdownMenuItem>
         );

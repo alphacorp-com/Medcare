@@ -21,6 +21,9 @@ interface AppState {
   tenantAccessReason: string | null;
   currentUser: CurrentUser;
   activeModules: ModulePermission[];
+  // Desktop sidebar reduced to its icons: pages whose sections live in the sidebar show their own bar then.
+  sidebarCollapsed: boolean;
+  setSidebarCollapsed: (collapsed: boolean) => void;
   setTenantId: (id: string) => void;
   setTenantAccess: (isActive: boolean, reason?: string | null) => void;
   setUser: (user: CurrentUser) => void;
@@ -35,6 +38,8 @@ export const useAppStore = create<AppState>((set, get) => ({
   tenantAccessReason: null,
   currentUser: null,
   activeModules: [],
+  sidebarCollapsed: false,
+  setSidebarCollapsed: (collapsed) => set({ sidebarCollapsed: collapsed }),
   setTenantId: (id) => set({ currentTenantId: id }),
   setTenantAccess: (isActive, reason = null) => set({ tenantIsActive: isActive, tenantAccessReason: reason }),
   setUser: (user) => set({ currentUser: user }),

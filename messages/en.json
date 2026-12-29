@@ -579,8 +579,11 @@
     "invoice_generated": "Invoice generated",
     "confirm": "Confirm",
     "logistics": "Logistics",
-    "nav_depots": "Depots",
-    "nav_articles": "Articles"
+    "nav_logistics_overview": "Overview",
+    "nav_logistics_stock": "Stock",
+    "nav_logistics_purchasing": "Purchasing",
+    "nav_logistics_finance": "Finance",
+    "nav_logistics_setup": "Equipment and settings"
   },
   "licensing": {
     "tenant_inactive_title": "Tenant Inactive",
@@ -4379,13 +4382,6 @@
     "module_title": "Logistics",
     "description": "Central store, depots and articles of the facility.",
     "groups_label": "Logistics sections",
-    "groups": {
-      "overview": "Overview",
-      "stock": "Stock",
-      "purchasing": "Purchasing",
-      "finance": "Finance",
-      "setup": "Equipment and settings"
-    },
     "overview": {
       "tab": "Overview",
       "attention": "Watch list",

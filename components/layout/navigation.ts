@@ -14,7 +14,13 @@ import {
   ShieldPlus,
   ClipboardList,
   Warehouse,
+  LayoutGrid,
+  Package,
+  ShoppingCart,
+  Coins,
+  Wrench,
 } from "lucide-react";
+import { GROUPS, type GroupId } from "@/lib/logistics/navigation";
 
 export type NavGroup = "clinical" | "administrative";
 
@@ -24,6 +30,10 @@ export type NavChild = {
   // Key in the `common` translation namespace.
   name: string;
   href: string;
+  icon?: LucideIcon;
+  // A section grouping several tabs of the page: it stays active on each of them. Without it,
+  // only the tab of `href` makes the sub-item active.
+  tabs?: readonly string[];
   permission?: { module: string; action: "read" };
 };
 
@@ -34,9 +44,25 @@ export type NavItem = {
   icon: LucideIcon;
   module: string | null;
   group?: NavGroup;
-  hideBadge?: boolean;
   children?: NavChild[];
 };
+
+const LOGISTICS_ICONS: Record<GroupId, LucideIcon> = {
+  overview: LayoutGrid,
+  stock: Package,
+  purchasing: ShoppingCart,
+  finance: Coins,
+  setup: Wrench,
+};
+
+// The Logistics sections, taken from the page's own structure so that the two menus cannot
+// drift apart. A section opens on its first tab, which never needs the approval right.
+const LOGISTICS_SECTIONS: NavChild[] = GROUPS.map((group) => ({
+  name: `nav_logistics_${group.id}`,
+  href: `/logistics?tab=${group.tabs[0]}`,
+  icon: LOGISTICS_ICONS[group.id],
+  tabs: group.tabs,
+}));
 
 // Dashboard sits ungrouped at the top; everything clinical (patient-facing
 // care) is grouped together, everything administrative (scheduling, money)
@@ -44,7 +70,7 @@ export type NavItem = {
 // neither is gated by a module. Shared by the desktop sidebar and the mobile
 // header/bottom navigation so every menu lists the same modules.
 export const NAV_ITEMS: NavItem[] = [
-  { name: "dashboard", href: "/", icon: LayoutDashboard, module: null, hideBadge: true },
+  { name: "dashboard", href: "/", icon: LayoutDashboard, module: null },
   { name: "patients", href: "/patients", icon: Users, module: "MODULE_CORE_PATIENT", group: "clinical" },
   { name: "appointments", href: "/appointments", icon: CalendarClock, module: "MODULE_APPOINTMENTS", group: "clinical" },
   {
@@ -121,10 +147,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: Warehouse,
     module: "MODULE_LOGISTICS",
     group: "administrative",
-    children: [
-      { name: "nav_depots", href: "/logistics?tab=depots" },
-      { name: "nav_articles", href: "/logistics?tab=articles" },
-    ],
+    children: LOGISTICS_SECTIONS,
   },
   {
     name: "billing",
@@ -189,6 +212,6 @@ export function isNavChildActive(child: NavChild, siblings: readonly NavChild[],
   if (path.length < longest) return false;
   const tab = new URLSearchParams(query ?? "").get("tab");
   if (!tab) return true;
-  if (currentTab) return tab === currentTab;
+  if (currentTab) return child.tabs ? child.tabs.includes(currentTab) : tab === currentTab;
   return samePage.find((s) => s.href.includes("tab="))?.href === child.href;
 }

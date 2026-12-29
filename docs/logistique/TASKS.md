@@ -88,6 +88,7 @@ Routes ajoutées : `/api/v1/logistics/depots`, `/api/v1/logistics/articles` (lis
 ## Interface : navigation et aperçu
 
 - [x] ~~Navigation par sections (Aperçu, Stock, Achats, Finances, Équipements et réglages) ; onglets Comptabilité et Accès API masqués sans le droit `validate` (affichage seulement, les routes vérifient)~~
+- [x] ~~Menu latéral : les cinq sections remplacent « Dépôts » et « Articles », la section reste active sur tous ses onglets ; la barre de sections de la page ne s’affiche plus que sur mobile ou menu réduit. Sections et libellés ont une source unique (`lib/logistics/navigation.ts`, `common.nav_logistics_*`)~~
 - [x] ~~Onglet Aperçu : lots périmés ou proches de l'être, articles sous le seuil, factures échues, consommations non réalisées, commandes à réceptionner, demandes à servir ; boîte « À valider » réservée au droit `validate` ; chaque carte ouvre la liste concernée~~
 - [x] ~~Vérifié dans un navigateur (administrateur, magasinier sans `validate`, mobile 390 px) et par l'API~~
 - [x] ~~Bon de commande proposé : dans le formulaire de commande, un bouton ajoute les articles du fournisseur sous leur seuil (quantité pour revenir à deux fois le seuil, moins ce qui est déjà commandé) ; simple suggestion, modifiable avant l’enregistrement. Vérifié par l’API et dans un navigateur~~
