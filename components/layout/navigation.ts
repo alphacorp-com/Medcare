@@ -19,6 +19,33 @@ import {
   ShoppingCart,
   Coins,
   Wrench,
+  BedDouble,
+  Stethoscope,
+  DoorOpen,
+  Baby,
+  UsersRound,
+  CalendarCheck,
+  Snowflake,
+  TriangleAlert,
+  Bug,
+  Microscope,
+  Apple,
+  Wind,
+  Ribbon,
+  ScrollText,
+  Boxes,
+  ChartColumn,
+  ShieldAlert,
+  FlaskConical,
+  Droplet,
+  ReceiptText,
+  HandCoins,
+  Tags,
+  CalendarRange,
+  Building2,
+  FilePenLine,
+  IdCard,
+  FileBadge,
 } from "lucide-react";
 import { GROUPS, type GroupId } from "@/lib/logistics/navigation";
 
@@ -30,7 +57,7 @@ export type NavChild = {
   // Key in the `common` translation namespace.
   name: string;
   href: string;
-  icon?: LucideIcon;
+  icon: LucideIcon;
   // A section grouping several tabs of the page: it stays active on each of them. Without it,
   // only the tab of `href` makes the sub-item active.
   tabs?: readonly string[];
@@ -80,9 +107,9 @@ export const NAV_ITEMS: NavItem[] = [
     module: "MODULE_ADMISSION",
     group: "clinical",
     children: [
-      { name: "nav_stays", href: "/stays" },
-      { name: "consultations", href: "/consultations" },
-      { name: "discharges", href: "/discharges" },
+      { name: "nav_stays", href: "/stays", icon: BedDouble },
+      { name: "consultations", href: "/consultations", icon: Stethoscope },
+      { name: "discharges", href: "/discharges", icon: DoorOpen },
     ],
   },
   {
@@ -92,8 +119,8 @@ export const NAV_ITEMS: NavItem[] = [
     module: "MODULE_MATERNITY",
     group: "clinical",
     children: [
-      { name: "nav_pregnancies", href: "/maternity?tab=pregnancies" },
-      { name: "nav_family_planning", href: "/maternity?tab=family-planning" },
+      { name: "nav_pregnancies", href: "/maternity?tab=pregnancies", icon: Baby },
+      { name: "nav_family_planning", href: "/maternity?tab=family-planning", icon: UsersRound },
     ],
   },
   {
@@ -103,16 +130,16 @@ export const NAV_ITEMS: NavItem[] = [
     module: "MODULE_DISEASE_PROGRAMS",
     group: "clinical",
     children: [
-      { name: "nav_vaccination", href: "/disease-programs?tab=vaccination" },
-      { name: "nav_vaccination_sessions", href: "/disease-programs?tab=sessions" },
-      { name: "nav_cold_chain", href: "/disease-programs?tab=cold-chain" },
-      { name: "nav_aefi", href: "/disease-programs?tab=aefi" },
-      { name: "nav_malaria", href: "/disease-programs?tab=malaria" },
-      { name: "nav_tuberculosis", href: "/disease-programs?tab=tuberculosis" },
-      { name: "nav_nutrition", href: "/disease-programs?tab=nutrition" },
-      { name: "nav_oxygen", href: "/disease-programs?tab=oxygen" },
-      { name: "nav_chronic_care", href: "/disease-programs?tab=chronic" },
-      { name: "nav_hiv", href: "/disease-programs?tab=hiv", permission: { module: "MODULE_HIV", action: "read" } },
+      { name: "nav_vaccination", href: "/disease-programs?tab=vaccination", icon: Syringe },
+      { name: "nav_vaccination_sessions", href: "/disease-programs?tab=sessions", icon: CalendarCheck },
+      { name: "nav_cold_chain", href: "/disease-programs?tab=cold-chain", icon: Snowflake },
+      { name: "nav_aefi", href: "/disease-programs?tab=aefi", icon: TriangleAlert },
+      { name: "nav_malaria", href: "/disease-programs?tab=malaria", icon: Bug },
+      { name: "nav_tuberculosis", href: "/disease-programs?tab=tuberculosis", icon: Microscope },
+      { name: "nav_nutrition", href: "/disease-programs?tab=nutrition", icon: Apple },
+      { name: "nav_oxygen", href: "/disease-programs?tab=oxygen", icon: Wind },
+      { name: "nav_chronic_care", href: "/disease-programs?tab=chronic", icon: HeartPulse },
+      { name: "nav_hiv", href: "/disease-programs?tab=hiv", icon: Ribbon, permission: { module: "MODULE_HIV", action: "read" } },
     ],
   },
   {
@@ -122,10 +149,10 @@ export const NAV_ITEMS: NavItem[] = [
     module: "MODULE_PHARMACY",
     group: "clinical",
     children: [
-      { name: "nav_prescriptions", href: "/pharmacy?tab=prescriptions" },
-      { name: "nav_inventory", href: "/pharmacy?tab=inventory" },
-      { name: "nav_stock_report", href: "/pharmacy?tab=report" },
-      { name: "nav_pharmacovigilance", href: "/pharmacy?tab=pharmacovigilance" },
+      { name: "nav_prescriptions", href: "/pharmacy?tab=prescriptions", icon: ScrollText },
+      { name: "nav_inventory", href: "/pharmacy?tab=inventory", icon: Boxes },
+      { name: "nav_stock_report", href: "/pharmacy?tab=report", icon: ChartColumn },
+      { name: "nav_pharmacovigilance", href: "/pharmacy?tab=pharmacovigilance", icon: ShieldAlert },
     ],
   },
   {
@@ -135,8 +162,8 @@ export const NAV_ITEMS: NavItem[] = [
     module: "MODULE_LAB",
     group: "clinical",
     children: [
-      { name: "nav_lab_exams", href: "/laboratory" },
-      { name: "nav_blood_bank", href: "/blood-bank" },
+      { name: "nav_lab_exams", href: "/laboratory", icon: FlaskConical },
+      { name: "nav_blood_bank", href: "/blood-bank", icon: Droplet },
     ],
   },
   { name: "surgery", href: "/surgery", icon: Syringe, module: "MODULE_SURGERY", group: "clinical" },
@@ -156,9 +183,9 @@ export const NAV_ITEMS: NavItem[] = [
     module: "MODULE_BILLING",
     group: "administrative",
     children: [
-      { name: "nav_invoices", href: "/billing?tab=invoices" },
-      { name: "nav_claims", href: "/billing?tab=claims" },
-      { name: "nav_fee_schedule", href: "/billing?tab=fee_schedule" },
+      { name: "nav_invoices", href: "/billing?tab=invoices", icon: ReceiptText },
+      { name: "nav_claims", href: "/billing?tab=claims", icon: HandCoins },
+      { name: "nav_fee_schedule", href: "/billing?tab=fee_schedule", icon: Tags },
     ],
   },
   {
@@ -168,8 +195,8 @@ export const NAV_ITEMS: NavItem[] = [
     module: "MODULE_PLANNING",
     group: "administrative",
     children: [
-      { name: "nav_rosters", href: "/planning?tab=roster" },
-      { name: "nav_departments", href: "/planning?tab=departments" },
+      { name: "nav_rosters", href: "/planning?tab=roster", icon: CalendarRange },
+      { name: "nav_departments", href: "/planning?tab=departments", icon: Building2 },
     ],
   },
   {
@@ -180,8 +207,9 @@ export const NAV_ITEMS: NavItem[] = [
     module: "MODULE_RMA3",
     group: "administrative",
     children: [
-      { name: "nav_rma3_form", href: "/rma3-entry?tab=form" },
-      { name: "nav_rma3_identification", href: "/rma3-entry?tab=identification" },
+      { name: "nav_rma3_form", href: "/rma3-entry?tab=form", icon: FilePenLine },
+      { name: "nav_rma3_civil", href: "/rma3-entry?tab=civil", icon: FileBadge },
+      { name: "nav_rma3_identification", href: "/rma3-entry?tab=identification", icon: IdCard },
     ],
   },
 ];
