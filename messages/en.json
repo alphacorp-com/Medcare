@@ -3594,13 +3594,13 @@
       "category": "Category",
       "rmaType": "RMA",
       "effectiveFrom": "From month",
-      "previousCategory": "Previous category",
-      "previousRmaType": "Previous RMA",
+      "period": "Month",
       "order": "Order",
       "label": "Label"
     },
     "details": {
       "changed": "{field}: {from} → {to}",
+      "value": "{field}: {value}",
       "updated": "{field} updated",
       "fields": "Changed fields: {fields}",
       "reason": "Reason: {value}",

@@ -46,7 +46,7 @@ export function ActivityExportActions({ user, activities, printTarget }: Activit
           time,
           auditActionLabel(a.action, ta),
           auditActorLabel(a.actorName, a.actorType, ta),
-          auditDetailLines(a.payload, ta).join(" · "),
+          auditDetailLines(a.payload, ta, t).join(" · "),
           a.ipAddress ?? "",
         ];
       }),

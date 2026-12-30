@@ -52,7 +52,7 @@ export function ActivityTimeline({ activities, t }: ActivityTimelineProps) {
   }
 
   const details = (act: ActivityEntry) => {
-    const lines = auditDetailLines(act.payload, ta);
+    const lines = auditDetailLines(act.payload, ta, ts);
     if (act.ipAddress) lines.push(ts("activity_ip", { ip: act.ipAddress }));
     return lines;
   };

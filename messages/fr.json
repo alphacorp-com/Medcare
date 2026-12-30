@@ -3595,13 +3595,13 @@
       "category": "Catégorie",
       "rmaType": "RMA",
       "effectiveFrom": "À partir du mois",
-      "previousCategory": "Catégorie précédente",
-      "previousRmaType": "RMA précédent",
+      "period": "Mois",
       "order": "Ordre",
       "label": "Libellé"
     },
     "details": {
       "changed": "{field} : {from} → {to}",
+      "value": "{field} : {value}",
       "updated": "{field} modifié(s)",
       "fields": "Champs modifiés : {fields}",
       "reason": "Motif : {value}",

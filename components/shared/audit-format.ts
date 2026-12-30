@@ -3,6 +3,8 @@
 // (components/shared/audit-format.test.ts) and shared by the dashboard card and the
 // per-user activity page.
 
+import { FACILITY_CATEGORIES, RMA_TYPES } from "@/lib/rma/facility";
+
 export interface AuditTranslator {
   (key: string, values?: Record<string, string | number>): string;
   has: (key: string) => boolean;
@@ -43,9 +45,32 @@ function displayValue(value: unknown, t: AuditTranslator): string | null {
   return null;
 }
 
+// "202611" → "11/2026"; null for anything that is not a month.
+function displayMonth(value: unknown): string | null {
+  const match = typeof value === "string" ? /^(\d{4})(0[1-9]|1[0-2])$/.exec(value) : null;
+  return match ? `${match[2]}/${match[1]}` : null;
+}
+
+// The facility's RMA choice (rma.assignment_create): category and form, with the previous ones when
+// they changed, and the first month concerned. Their names are those of the settings screen.
+function rmaChoiceLines(payload: Record<string, unknown>, t: AuditTranslator, tSettings: AuditTranslator): string[] {
+  const name = (group: string, known: readonly string[], value: unknown) =>
+    typeof value === "string" && known.includes(value) ? tSettings(`rma.${group}.${value}`) : null;
+  const line = (field: string, to: string | null, from: string | null) => {
+    if (to === null) return [];
+    return [from !== null && from !== to ? t("details.changed", { field: fieldLabel(field, t), from, to }) : t("details.value", { field: fieldLabel(field, t), value: to })];
+  };
+  return [
+    ...line("category", name("categories", FACILITY_CATEGORIES, payload.category), name("categories", FACILITY_CATEGORIES, payload.previousCategory)),
+    ...line("rmaType", name("types", RMA_TYPES, payload.rmaType), name("types", RMA_TYPES, payload.previousRmaType)),
+    ...line("effectiveFrom", displayMonth(payload.effectiveFrom), null),
+  ];
+}
+
 // One readable line per meaningful payload entry. Technical ids (stayId, subscriptionId…)
 // and unknown nested structures are deliberately skipped: they mean nothing to the reader.
-export function auditDetailLines(payload: unknown, t: AuditTranslator): string[] {
+// `tSettings` is the `settings` namespace, which names the RMA categories and forms.
+export function auditDetailLines(payload: unknown, t: AuditTranslator, tSettings: AuditTranslator): string[] {
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) return [];
   const lines: string[] = [];
 
@@ -65,6 +90,15 @@ export function auditDetailLines(payload: unknown, t: AuditTranslator): string[]
     }
 
     switch (key) {
+      case "period": {
+        const month = displayMonth(value);
+        if (month !== null) lines.push(t("details.value", { field: fieldLabel("period", t), value: month }));
+        break;
+      }
+      // Marks an RMA choice; the other keys of that payload are read with it.
+      case "rmaType":
+        lines.push(...rmaChoiceLines(payload as Record<string, unknown>, t, tSettings));
+        break;
       case "fields": {
         if (Array.isArray(value) && value.length > 0) {
           const names = value.filter((f): f is string => typeof f === "string").map((f) => fieldLabel(f, t));
