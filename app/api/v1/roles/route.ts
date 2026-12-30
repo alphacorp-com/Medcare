@@ -32,6 +32,7 @@ export async function GET() {
         name: r.name,
         isSystemAdmin: r.isSystemAdmin,
         isClinicalProvider: r.isClinicalProvider,
+        canReadConfidentialNotes: r.canReadConfidentialNotes,
         defaultModules: r.defaultModules,
         userCount: r._count.users,
       }))
@@ -60,6 +61,7 @@ export async function POST(req: Request) {
     const name = typeof body.name === "string" ? body.name.trim() : "";
     const isSystemAdmin = Boolean(body.isSystemAdmin);
     const isClinicalProvider = Boolean(body.isClinicalProvider);
+    const canReadConfidentialNotes = body.canReadConfidentialNotes === true;
     const defaultModules = body.defaultModules === undefined ? [] : parseModulePermissions(body.defaultModules);
     if (!defaultModules) {
       return NextResponse.json({ error: "Invalid module permissions" }, { status: 400 });
@@ -85,6 +87,7 @@ export async function POST(req: Request) {
         name,
         isSystemAdmin,
         isClinicalProvider,
+        canReadConfidentialNotes,
         defaultModules,
       },
     });
@@ -97,7 +100,7 @@ export async function POST(req: Request) {
       action: "role.create",
       resourceType: "role",
       resourceId: role.id,
-      payload: { name: role.name, isSystemAdmin: role.isSystemAdmin, isClinicalProvider: role.isClinicalProvider },
+      payload: { name: role.name, isSystemAdmin: role.isSystemAdmin, isClinicalProvider: role.isClinicalProvider, canReadConfidentialNotes: role.canReadConfidentialNotes },
       ipAddress,
       userAgent,
     });
@@ -108,6 +111,7 @@ export async function POST(req: Request) {
         name: role.name,
         isSystemAdmin: role.isSystemAdmin,
         isClinicalProvider: role.isClinicalProvider,
+        canReadConfidentialNotes: role.canReadConfidentialNotes,
         defaultModules: role.defaultModules,
         userCount: 0,
       },

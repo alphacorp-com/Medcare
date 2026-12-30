@@ -31,7 +31,7 @@ interface StayTabsProps {
 
 const LAB_RADIO_TYPES = ["biology", "radiology"];
 
-type TimelineEvent = { date: string; label: string; title?: string | null; description: string; author?: string; tone?: "danger" | "info" };
+type TimelineEvent = { date: string; label: string; title?: string | null; description: string; author?: string; confidential?: boolean; hidden?: boolean; tone?: "danger" | "info" };
 
 // Admission, every note written on the stay (consultation, complementary…), the
 // hospitalisation and the discharge, oldest first.
@@ -42,7 +42,9 @@ function buildTimeline(stay: StayDetail, t: (key: string, values?: Record<string
       date: record.createdAt,
       label: t(`timeline_record_${record.type === "consultation" || record.type === "complementary_note" ? record.type : "other"}`),
       title: record.title,
-      description: record.content,
+      description: record.contentHidden ? t('confidential_note_hidden') : record.content,
+      confidential: record.isConfidential === true,
+      hidden: record.contentHidden === true,
       author: stay.userNames?.[record.authorId],
       tone: "info" as const,
     })),
@@ -121,11 +123,12 @@ export function StayTabs({ stay, onPrescriptionOpen, onOrderOpen, onCompleteOrde
                       <td className="px-6 py-4 font-mono text-[10px] text-slate-400 whitespace-nowrap">{format(new Date(event.date), "MMM d, yyyy HH:mm")}</td>
                       <td className="px-6 py-4">
                         <span className={cn("font-bold", event.tone === "danger" ? "text-red-600" : event.tone === "info" ? "text-blue-700" : "text-slate-800")}>{event.label}</span>
+                        {event.confidential && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">{t('confidential_note_badge')}</span>}
                         {event.author && <div className="text-[10px] text-slate-400 mt-0.5">{event.author}</div>}
                       </td>
                       <td className="px-6 py-4 text-slate-600 font-medium">
                         {event.title && <div className="font-semibold text-slate-800">{event.title}</div>}
-                        <div className="whitespace-pre-wrap line-clamp-4">{event.description}</div>
+                        <div className={cn("whitespace-pre-wrap line-clamp-4", event.hidden && "italic text-slate-400")}>{event.description}</div>
                       </td>
                     </tr>
                   ))}

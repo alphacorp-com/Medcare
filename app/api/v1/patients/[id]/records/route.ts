@@ -8,6 +8,7 @@ import { suggestInvoiceLine } from "@/lib/billing/suggestCharge";
 import { completeAppointmentForStay } from "@/lib/scheduling/appointments";
 import { parseDiagnosisInput } from "@/lib/diagnoses/diagnosis-input";
 import { diagnosisRows, resolveDiagnoses } from "@/lib/diagnoses/diagnoses";
+import { notesForViewer } from "@/lib/records/confidential-note-access";
 
 // Only accept valid UUIDs for FK fields; treat anything else as null
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -29,6 +30,8 @@ const RECORD_TYPES: MedicalRecordType[] = [
 // Query params:
 //   type   – optional MedicalRecordType filter
 //   stayId – optional Stay UUID filter
+// A confidential note comes back without its text unless the caller wrote it or holds the
+// right to read confidential notes (lib/records/confidential-notes.ts).
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -79,9 +82,12 @@ export async function GET(
       },
     });
 
+    const tenantId = session.user.tenantId;
+    const visible = tenantId ? await notesForViewer(request, session, tenantId, id, records) : [];
+
     return NextResponse.json({
-      data: records,
-      total: records.length,
+      data: visible,
+      total: visible.length,
       success: true,
     });
   } catch (error) {
@@ -106,6 +112,7 @@ export async function GET(
 //   isSigned       – boolean (default false)
 //   signatureHash  – optional hash string
 //   attachments    – array of attachment objects (default [])
+//   isConfidential – boolean (default false); set once, there is no route to change it
 //   diagnoses      – [{ code, kind: principal|secondary, isNewCase? }] — a principal ICD-10
 //                    diagnosis is required to sign a consultation (RMA3 causes of consultation)
 export async function POST(
@@ -135,6 +142,7 @@ export async function POST(
       signatureHash,
       attachments,
       diagnoses,
+      isConfidential,
     } = body;
 
     // ── Validate required fields ───────────────────────────────────────────
@@ -217,6 +225,7 @@ export async function POST(
           signedBy: isSigned === true ? session.user.id : null,
           signatureHash: isSigned && signatureHash ? signatureHash : null,
           attachments: Array.isArray(attachments) ? attachments : [],
+          isConfidential: isConfidential === true,
         },
         include: {
           stay: {
@@ -281,7 +290,8 @@ export async function POST(
       }
     }
 
-    return NextResponse.json({ data: record, billing, success: true }, { status: 201 });
+    // The caller is the author: nothing to hide.
+    return NextResponse.json({ data: { ...record, contentHidden: false }, billing, success: true }, { status: 201 });
   } catch (error) {
     console.error("[POST /api/v1/patients/:id/records]", error);
     return NextResponse.json(

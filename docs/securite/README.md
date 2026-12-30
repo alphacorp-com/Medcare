@@ -119,6 +119,15 @@ Garde-fous :
 - Les autres utilisateurs voient que l'examen existe et son statut, jamais son résultat.
 - L'ouverture du dossier VIH d'un patient est tracée dans le journal d'audit.
 
+### Notes confidentielles
+
+- L'auteur d'une note peut la marquer **confidentielle** à l'écriture ; ce choix est définitif.
+- Son texte n'est lu que par l'auteur et par les rôles ayant le droit « Lecture des notes
+  confidentielles » (Paramètres → Rôles). **Le rôle administrateur ne donne pas ce droit.**
+- Les autres utilisateurs voient que la note existe (date, auteur, type), jamais son contenu.
+- Chaque lecture par un autre que l'auteur est tracée dans le journal d'audit.
+- Le diagnostic codé d'une consultation confidentielle reste visible (voir l'[ADR 0008](../adr/0008-notes-confidentielles-lues-par-l-auteur-et-les-roles-autorises.md)).
+
 ## 7. Journal d'audit
 
 Les actions sensibles sont enregistrées : connexions, modifications de comptes et de rôles,

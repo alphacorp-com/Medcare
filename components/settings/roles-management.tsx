@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetHeader, SheetFooter, SheetTitle } from "@/components/ui/sheet";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { PlusCircle, Edit2, Trash2, ShieldCheck, Stethoscope, Users } from "lucide-react";
+import { PlusCircle, Edit2, Trash2, ShieldCheck, Stethoscope, Lock, Users } from "lucide-react";
 import { SettingsList, SettingsListItem, SettingsPageHeader, SettingsPill, settingsActionButtonClass } from "@/components/settings/settings-ui";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
@@ -26,6 +26,7 @@ export type SystemRole = {
   name: string;
   isSystemAdmin: boolean;
   isClinicalProvider: boolean;
+  canReadConfidentialNotes: boolean;
   defaultModules: ModulePermission[];
   userCount: number;
 };
@@ -39,6 +40,7 @@ export function RolesManagement() {
   const [isSaving, setIsSaving] = useState(false);
   const [isAdminRole, setIsAdminRole] = useState(false);
   const [isClinicalProviderRole, setIsClinicalProviderRole] = useState(false);
+  const [canReadConfidentialRole, setCanReadConfidentialRole] = useState(false);
   const [selectedModules, setSelectedModules] = useState<Record<string, ModuleAction[]>>({});
   // Name filled in by a role template; empty for a role started from scratch.
   const [presetName, setPresetName] = useState("");
@@ -68,6 +70,7 @@ export function RolesManagement() {
     setFormError(null);
     setIsAdminRole(false);
     setIsClinicalProviderRole(false);
+    setCanReadConfidentialRole(false);
     setPresetName("");
     setSelectedModules({ MODULE_CORE_PATIENT: ['read'] });
   };
@@ -78,6 +81,7 @@ export function RolesManagement() {
     setPresetName(t('storekeeper_role_name'));
     setIsAdminRole(false);
     setIsClinicalProviderRole(false);
+    setCanReadConfidentialRole(false);
     setSelectedModules({ MODULE_LOGISTICS: ['read', 'create', 'update'] });
   };
 
@@ -91,6 +95,7 @@ export function RolesManagement() {
     setFormError(null);
     setIsAdminRole(role.isSystemAdmin);
     setIsClinicalProviderRole(role.isClinicalProvider);
+    setCanReadConfidentialRole(role.canReadConfidentialNotes);
     setSelectedModules(
       role.defaultModules.reduce((acc, m) => {
         acc[m.moduleId] = m.actions;
@@ -131,7 +136,7 @@ export function RolesManagement() {
           .filter(([, actions]) => actions.length > 0)
           .map(([moduleId, actions]) => ({ moduleId, actions }));
 
-    const payload = { name, isSystemAdmin: isAdminRole, isClinicalProvider: isClinicalProviderRole, defaultModules };
+    const payload = { name, isSystemAdmin: isAdminRole, isClinicalProvider: isClinicalProviderRole, canReadConfidentialNotes: canReadConfidentialRole, defaultModules };
 
     setFormError(null);
     setIsSaving(true);
@@ -222,6 +227,21 @@ export function RolesManagement() {
               </span>
             </label>
 
+            <label className="flex items-start gap-3 rounded-xl border border-slate-200 p-4 cursor-pointer hover:border-blue-200">
+              <input
+                type="checkbox"
+                checked={canReadConfidentialRole}
+                onChange={(e) => setCanReadConfidentialRole(e.target.checked)}
+                className="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+              />
+              <span>
+                <span className="flex items-center gap-1.5 text-sm font-semibold text-slate-700">
+                  <Lock className="h-4 w-4 text-blue-600" /> {t('can_read_confidential_notes_label')}
+                </span>
+                <span className="block text-xs text-slate-500 mt-0.5">{t('can_read_confidential_notes_hint')}</span>
+              </span>
+            </label>
+
             <div className="pt-2 border-t border-slate-100">
               <ModulePermissionMatrix
                 title={t('default_module_permissions')}
@@ -264,6 +284,9 @@ export function RolesManagement() {
                   )}
                   {role.isClinicalProvider && (
                     <SettingsPill tone="emerald"><Stethoscope className="h-3 w-3" /> {t('is_clinical_provider_label')}</SettingsPill>
+                  )}
+                  {role.canReadConfidentialNotes && (
+                    <SettingsPill><Lock className="h-3 w-3" /> {t('can_read_confidential_notes_label')}</SettingsPill>
                   )}
                   <span className="inline-flex items-center gap-1"><Users className="h-3 w-3" /> {role.userCount}</span>
                 </>
@@ -313,6 +336,11 @@ export function RolesManagement() {
                       {role.isClinicalProvider && (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-100 text-emerald-800">
                           <Stethoscope className="h-3 w-3" /> {t('is_clinical_provider_label')}
+                        </span>
+                      )}
+                      {role.canReadConfidentialNotes && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium bg-amber-100 text-amber-800">
+                          <Lock className="h-3 w-3" /> {t('can_read_confidential_notes_label')}
                         </span>
                       )}
                     </div>

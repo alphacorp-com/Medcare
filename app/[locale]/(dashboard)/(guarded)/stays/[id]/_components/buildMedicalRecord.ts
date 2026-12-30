@@ -65,7 +65,8 @@ export function buildMedicalRecord(stay: StayDetail, ta: Translate, tm: Translat
       label: dx.label,
       date: fmt(dx.recordedAt) ?? "",
     })),
-    notes: byDateAsc(stay.medicalRecords, (record) => record.createdAt).map((record) => ({
+    // A confidential note the reader may not read is left out of the printed record.
+    notes: byDateAsc(stay.medicalRecords.filter((record) => !record.contentHidden), (record) => record.createdAt).map((record) => ({
       date: fmt(record.createdAt) ?? "",
       type: tm(`note_${record.type}`) || record.type,
       title: record.title,

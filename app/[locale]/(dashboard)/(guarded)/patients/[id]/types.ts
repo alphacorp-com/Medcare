@@ -76,6 +76,8 @@ export type NewMedRecordForm = {
   content: string;
   stayId: string;
   isSigned: boolean;
+  // Read only by the author and the roles allowed to read confidential notes.
+  isConfidential: boolean;
   // Coded diagnoses — required (principal) to sign a consultation.
   diagnoses: DiagnosisDraft[];
 };
@@ -130,6 +132,7 @@ export type MedicalRecordRow = {
   type: string;
   title: string | null;
   content: string;
+  isConfidential?: boolean;
   isSigned: boolean;
   signedAt: string | null;
   createdAt: string;

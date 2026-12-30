@@ -150,7 +150,7 @@ export default function PatientDetailPage() {
   const [stayError, setStayError] = useState<string | null>(null);
 
   const [recordForm, setRecordForm] = useState<NewMedRecordForm>({
-    type: "consultation", title: "", content: "", stayId: "", isSigned: false, diagnoses: []
+    type: "consultation", title: "", content: "", stayId: "", isSigned: false, isConfidential: false, diagnoses: []
   });
   const [savingRecord, setSavingRecord] = useState(false);
   const [recordError, setRecordError] = useState<string | null>(null);

@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { requireModulePermission } from "@/lib/permissions";
 import { loadHivResultAccess, redactConfidentialExams } from "@/lib/hiv/confidential-results";
 import prisma from "@/lib/prisma";
+import { notesForViewer } from "@/lib/records/confidential-note-access";
 import { StayStatus, type TriageAcuity } from "@prisma/client";
 import { isVitalEmergency, regularizeHospitalizationCharge, removeUnpaidCharge } from "@/lib/billing/paymentGate";
 import { completeAppointmentForStay } from "@/lib/scheduling/appointments";
@@ -155,9 +156,12 @@ export async function GET(
 
     // HIV results only for lab staff, prescribers and MODULE_HIV (lib/hiv/confidential-results).
     const resultAccess = tenantId ? await loadHivResultAccess(session, tenantId) : { canSee: true, confidentialCodes: new Set<string>() };
+    // Confidential notes without their text for those who may not read them.
+    const medicalRecords = tenantId ? await notesForViewer(request, session, tenantId, stay.patientId, stay.medicalRecords) : [];
     return NextResponse.json({
       data: {
         ...stay,
+        medicalRecords,
         examRequests: redactConfidentialExams(stay.examRequests, resultAccess),
         medicalAct: medicalAct ? { code: medicalAct.code, label: medicalAct.nameFr, price: Number(medicalAct.basePrice) } : null,
         hospitalization: stay.hospitalizationStatus
