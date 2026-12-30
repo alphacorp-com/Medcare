@@ -62,7 +62,8 @@ bloqués par un paiement : les soins passent d'abord, la facture est réglée en
   - *Chronologie* : notes, constantes, événements ;
   - *Examens et actes* : demandes de laboratoire, de radiologie et actes médicaux, avec accès au
     résultat validé ;
-  - *Médicaments* : ordonnances.
+  - *Médicaments* : ordonnances, et sous chaque ligne le **relevé des doses** (données, refusées,
+    non données).
 
 ### File de consultation (`/consultations`)
 - Tous les séjours en cours dont la consultation n'est pas terminée, **du plus urgent au moins
@@ -175,6 +176,17 @@ Un séjour non hospitalisé ne peut pas recevoir de lit par ce formulaire : util
 **Hospitaliser**. La caution garde le prix journalier de la salle de départ, même après un
 changement de salle.
 
+### Relever une dose de médicament
+Fiche de séjour → onglet **Médicaments** → sous la ligne prescrite, **Enregistrer une dose** :
+1. Choisissez le résultat : **dose donnée**, **refusée par le patient** ou **non donnée**.
+2. Vérifiez l'heure (l'heure actuelle par défaut) et la dose réellement donnée.
+3. Si la dose n'est pas donnée, le **motif** est obligatoire.
+
+Si une dose du même médicament a été donnée il y a moins de 30 minutes, MedCare demande une
+confirmation. Une saisie erronée ne se modifie pas : **Annuler la saisie**, avec un motif. Elle
+reste affichée, barrée, avec le nom de celui qui l'a annulée. Voir
+l'[ADR 0010](../../adr/0010-releve-des-doses-administrees.md).
+
 ### Faire sortir un patient
 Depuis **Sorties → Hospitalisés → Faire sortir**, ou depuis la fiche de séjour → **Sortie du
 Patient** :
@@ -193,7 +205,8 @@ Patient** :
    simplement annulée.
 
 ### Imprimer le dossier du séjour
-Fiche de séjour → **Imprimer le dossier** : identification, admission, notes, médicaments et
+Fiche de séjour → **Imprimer le dossier** : identification, admission, notes, médicaments (avec les
+doses relevées, hors saisies annulées) et
 examens avec leurs **résultats validés** (les résultats validés depuis l'ouverture de la page sont
 inclus).
 
@@ -211,12 +224,16 @@ inclus).
 - Service, lit et médecin envoyés par le navigateur sont vérifiés comme appartenant à
   l'établissement.
 - Une sortie déjà enregistrée ne régularise pas une seconde fois la facture si on la ré-enregistre.
+- Une dose ne se relève que sur une prescription de ce séjour, ni annulée ni expirée, et tant que
+  le séjour n'est pas terminé. Un relevé ne se modifie ni ne se supprime ; il s'annule avec un motif.
 
 ## Limites connues
 
 - L'écran d'arrivée d'un **rendez-vous** ne propose pas encore le choix de l'acte d'admission : un
   patient sur rendez-vous entre directement dans la file, sans paiement préalable.
 - Un changement de salle en cours d'hospitalisation ne change pas le prix journalier de la caution.
+- Le relevé des doses ne propose pas d'heures prévues ni d'alerte de retard : la fréquence d'une
+  prescription est un texte libre.
 - Des séjours créés avant le 2026-10-25 ont pu recevoir un lit directement à l'admission : ils
   n'apparaissent pas dans Sorties. Pour les données de démonstration, voir
   `npm run db:backfill-demo-hospitalizations` ([SEEDING](../../installation/SEEDING.md)).
@@ -228,6 +245,7 @@ inclus).
 | Liste des séjours | `GET /api/v1/stays` |
 | Créer un séjour | `POST /api/v1/patients/[id]/stays` |
 | Fiche, transfert, sortie, re-triage | `GET/PATCH /api/v1/stays/[id]` |
+| Relever une dose, annuler une saisie | `POST /api/v1/stays/[id]/administrations`, `PATCH .../administrations/[administrationId]` ; règles dans `lib/nursing/administration.ts` |
 | File de consultation | `GET /api/v1/consultations/queue` |
 | Prendre en charge / libérer | `POST /api/v1/stays/[id]/claim`, `/release` |
 | Examens et actes, ordonnances | `POST /api/v1/stays/[id]/orders`, `/prescriptions` |

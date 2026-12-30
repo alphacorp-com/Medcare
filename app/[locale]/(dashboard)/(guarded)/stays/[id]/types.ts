@@ -17,6 +17,24 @@ export type StayPrescription = {
   items?: StayPrescriptionItem[];
 };
 
+// One dose given, refused or not given for a prescribed line (docs/adr/0010).
+export type StayAdministration = {
+  id: string;
+  prescriptionId: string;
+  lineIndex: number;
+  drugName: string;
+  prescribedDosage: string | null;
+  status: "given" | "refused" | "not_given";
+  dose: string | null;
+  reason: string | null;
+  notes: string | null;
+  administeredAt: string;
+  recordedById: string;
+  voidedAt: string | null;
+  voidedById: string | null;
+  voidReason: string | null;
+};
+
 export type StayExamRequest = {
   id: string;
   requestedAt: string;
@@ -106,6 +124,8 @@ export type StayDetail = {
   medicalRecords: StayMedicalRecord[];
   diagnoses: RecordedDiagnosis[];
   prescriptions: StayPrescription[];
+  // Latest first, voided entries included.
+  medicationAdministrations: StayAdministration[];
   examRequests: StayExamRequest[];
 };
 

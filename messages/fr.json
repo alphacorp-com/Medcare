@@ -3291,7 +3291,43 @@
     "save_vitals": "Enregistrer les Constantes",
     "bed_via_hospitalization": "Le lit s'attribue avec « Hospitaliser » (caution et suivi dans Sorties). Ici, seuls le service et le médecin responsable changent.",
     "prescriber": "Prescripteur",
-    "prescriber_locked": "Vous êtes le prescripteur : le nom est celui du compte connecté et ne peut pas être modifié."
+    "prescriber_locked": "Vous êtes le prescripteur : le nom est celui du compte connecté et ne peut pas être modifié.",
+    "mar_record": "Enregistrer une dose",
+    "mar_no_dose": "Aucune dose enregistrée",
+    "mar_summary": "{count, plural, one {# dose donnée} other {# doses données}} · dernière le {at} par {by}",
+    "mar_dialog_title": "Enregistrer une dose",
+    "mar_not_dispensed": "Cette prescription n'a pas encore été délivrée par la pharmacie.",
+    "mar_status": "Résultat",
+    "mar_status_given": "Dose donnée",
+    "mar_status_refused": "Refusée par le patient",
+    "mar_status_not_given": "Non donnée",
+    "mar_time": "Date et heure",
+    "mar_dose": "Dose donnée",
+    "mar_reason": "Motif",
+    "mar_notes": "Note (facultatif)",
+    "mar_saved": "Dose enregistrée",
+    "mar_repeat_confirm": "Une dose de ce médicament a déjà été donnée à {at}. Enregistrer quand même une autre dose ?",
+    "mar_history": "Relevé des doses",
+    "mar_void": "Annuler la saisie",
+    "mar_void_title": "Annuler cette saisie",
+    "mar_void_hint": "La saisie reste visible, barrée, avec votre nom et le motif.",
+    "mar_void_reason": "Motif de l'annulation",
+    "mar_voided": "Annulée par {by} : {reason}",
+    "mar_voided_toast": "Saisie annulée",
+    "mar_error_stay_closed": "Ce séjour est terminé : aucune dose ne peut plus y être enregistrée.",
+    "mar_error_invalid_prescription": "Cette prescription n'appartient pas à ce séjour.",
+    "mar_error_prescription_not_active": "Cette prescription est annulée ou expirée.",
+    "mar_error_invalid_line": "Cette ligne de prescription est introuvable.",
+    "mar_error_invalid_status": "Résultat invalide.",
+    "mar_error_invalid_date": "Date ou heure invalide.",
+    "mar_error_future_date": "L'heure ne peut pas être dans le futur.",
+    "mar_error_before_prescription": "L'heure ne peut pas précéder la prescription.",
+    "mar_error_invalid_dose": "Dose trop longue.",
+    "mar_error_invalid_reason": "Motif trop long.",
+    "mar_error_invalid_notes": "Note trop longue.",
+    "mar_error_reason_required": "Le motif est obligatoire (3 caractères au moins).",
+    "mar_error_already_voided": "Cette saisie est déjà annulée.",
+    "mar_error_administration_not_found": "Saisie introuvable."
   },
   "roles": {
     "admin": "Administrateur Système",
@@ -3432,7 +3468,8 @@
       "dx_kind_principal": "principal",
       "dx_kind_secondary": "secondaire",
       "dx_cause": "cause du décès",
-      "signature": "Signature / Cachet"
+      "signature": "Signature / Cachet",
+      "administrations": "Doses administrées"
     },
     "invoice": "FACTURE",
     "billed_to": "Facturé à",
@@ -3784,6 +3821,10 @@
       },
       "rma3_rubric": {
         "update": "A modifié la correspondance CIM-10 du RMA3"
+      },
+      "nursing": {
+        "administration_create": "A enregistré une dose de médicament",
+        "administration_void": "A annulé une saisie de dose"
       }
     }
   },
