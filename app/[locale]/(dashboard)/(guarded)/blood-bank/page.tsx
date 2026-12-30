@@ -15,7 +15,8 @@ import { useProgramError } from "@/components/programs/use-program-error";
 import { useUrlTab } from "@/hooks/use-url-tab";
 import { apiFetch } from "@/lib/api-client";
 import { useAppStore } from "@/lib/store/useAppStore";
-import { BLOOD_GROUPS, DONOR_TYPES, TEST_RESULTS } from "@/lib/blood-bank/input";
+import { BLOOD_GROUPS, CROSSMATCH_RESULTS, DONOR_TYPES, TEST_RESULTS } from "@/lib/blood-bank/input";
+import { BLOOD_PRODUCTS, DEFAULT_SHELF_LIFE_DAYS, DEROGATIONS, needsCrossmatch, type BloodProduct } from "@/lib/blood-bank/compatibility";
 
 // Blood bank (RMA3 V.6), laboratory module: donors, mobile collections, bags with their
 // screening tests and what became of them. Every check is made again by the server.
@@ -27,6 +28,9 @@ type Bag = {
   bagNumber: string;
   collectedAt: string;
   status: string;
+  product: BloodProduct;
+  bloodGroup: string | null;
+  expiresAt: string | null;
   hivResult: string;
   hbvResult: string;
   hcvResult: string;
@@ -37,6 +41,16 @@ type Bag = {
 
 const TESTS = ["hivResult", "hbvResult", "hcvResult", "syphilisResult"] as const;
 const STATUSES = ["quarantine", "available", "served", "transfused", "destroyed"] as const;
+
+// Bags that expire within this many days are flagged on the list.
+const EXPIRY_WARNING_DAYS = 7;
+const addDays = (day: string, days: number) => new Date(Date.parse(`${day}T00:00:00.000Z`) + days * 86_400_000).toISOString().slice(0, 10);
+// "expired" | "soon" | null for a bag still in the bank.
+function expiryAlert(bag: Bag): "expired" | "soon" | null {
+  if (!bag.expiresAt || bag.status === "transfused" || bag.status === "destroyed") return null;
+  const day = bag.expiresAt.slice(0, 10);
+  return day < today() ? "expired" : day <= addDays(today(), EXPIRY_WARNING_DAYS) ? "soon" : null;
+}
 
 function useSave<T>(url: string, method: string, onDone: () => void) {
   const queryClient = useQueryClient();
@@ -105,19 +119,30 @@ function BagsTab({ canCreate, canUpdate }: { canCreate: boolean; canUpdate: bool
             <tr>
               <th className="px-3 py-2">{t("bag_number")}</th>
               <th className="px-3 py-2">{t("donor")}</th>
+              <th className="px-3 py-2">{t("product")}</th>
               <th className="px-3 py-2">{t("collected_at")}</th>
+              <th className="px-3 py-2">{t("expires_at")}</th>
               <th className="px-3 py-2">{t("tests")}</th>
               <th className="px-3 py-2" />
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            {bags.isLoading && <tr><td colSpan={5} className="px-3 py-4 text-center"><Loader2 className="inline h-4 w-4 animate-spin text-slate-400" /></td></tr>}
-            {bags.data?.data.length === 0 && <tr><td colSpan={5} className="px-3 py-4 text-center italic text-slate-400">{t("no_bags")}</td></tr>}
+            {bags.isLoading && <tr><td colSpan={7} className="px-3 py-4 text-center"><Loader2 className="inline h-4 w-4 animate-spin text-slate-400" /></td></tr>}
+            {bags.data?.data.length === 0 && <tr><td colSpan={7} className="px-3 py-4 text-center italic text-slate-400">{t("no_bags")}</td></tr>}
             {bags.data?.data.map((b) => (
               <tr key={b.id}>
                 <td className="px-3 py-2 font-mono">{b.bagNumber}</td>
-                <td className="px-3 py-2">{b.donor.fullName} <span className="text-slate-400">{b.donor.bloodGroup ?? ""}</span></td>
+                <td className="px-3 py-2">{b.donor.fullName}</td>
+                <td className="px-3 py-2">
+                  {t(`product_${b.product}`)}{" "}
+                  {b.bloodGroup ? <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono font-semibold text-slate-800">{b.bloodGroup}</span> : <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[10px] text-amber-700">{t("group_missing")}</span>}
+                </td>
                 <td className="px-3 py-2">{format.dateTime(new Date(b.collectedAt), { dateStyle: "medium" })}{b.session ? ` · ${b.session.location}` : ""}</td>
+                <td className="px-3 py-2">
+                  {b.expiresAt ? format.dateTime(new Date(b.expiresAt), { dateStyle: "medium", timeZone: "UTC" }) : <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[10px] text-amber-700">{t("expiry_missing")}</span>}
+                  {expiryAlert(b) === "expired" && <span className="ml-1 rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-bold text-red-700">{t("expired")}</span>}
+                  {expiryAlert(b) === "soon" && <span className="ml-1 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">{t("expires_soon")}</span>}
+                </td>
                 <td className="px-3 py-2">
                   {TESTS.map((k) => (
                     <span key={k} className={`mr-1 rounded px-1.5 py-0.5 text-[10px] ${b[k] === "negative" ? "bg-emerald-50 text-emerald-700" : b[k] === "not_done" ? "bg-slate-100 text-slate-500" : "bg-red-50 text-red-700"}`}>
@@ -147,7 +172,7 @@ function DonationDialog({ onClose }: { onClose: () => void }) {
   const [q, setQ] = useState("");
   const donors = useQuery({ queryKey: ["blood-bank", "donors", q], queryFn: () => apiFetch<{ data: Donor[] }>(`/api/v1/blood-bank/donors?q=${encodeURIComponent(q)}`) });
   const sessions = useQuery({ queryKey: ["blood-bank", "sessions"], queryFn: () => apiFetch<{ data: Session[] }>("/api/v1/blood-bank/sessions") });
-  const [form, setForm] = useState({ donorId: "", sessionId: "", bagNumber: "", collectedAt: today(), hivResult: "not_done", hbvResult: "not_done", hcvResult: "not_done", syphilisResult: "not_done" });
+  const [form, setForm] = useState({ donorId: "", sessionId: "", bagNumber: "", collectedAt: today(), product: "whole_blood" as BloodProduct, bloodGroup: "", expiresAt: addDays(today(), DEFAULT_SHELF_LIFE_DAYS.whole_blood), hivResult: "not_done", hbvResult: "not_done", hcvResult: "not_done", syphilisResult: "not_done" });
   const save = useSave<typeof form>("/api/v1/blood-bank/donations", "POST", onClose);
   const set = (patch: Partial<typeof form>) => setForm((f) => ({ ...f, ...patch }));
   return (
@@ -157,13 +182,26 @@ function DonationDialog({ onClose }: { onClose: () => void }) {
         <div className="grid grid-cols-2 gap-3">
           <Field label={t("search_donor")} className="col-span-2"><Input value={q} onChange={(e) => setQ(e.target.value)} className="h-8 text-xs" /></Field>
           <Field label={t("donor")} className="col-span-2">
-            <select value={form.donorId} onChange={(e) => set({ donorId: e.target.value })} className={selectClass}>
+            <select value={form.donorId} onChange={(e) => set({ donorId: e.target.value, bloodGroup: form.bloodGroup || donors.data?.data.find((d) => d.id === e.target.value)?.bloodGroup || "" })} className={selectClass}>
               <option value="">—</option>
               {donors.data?.data.map((d) => <option key={d.id} value={d.id}>{d.code} — {d.fullName}</option>)}
             </select>
           </Field>
           <Field label={t("bag_number")}><Input value={form.bagNumber} maxLength={40} onChange={(e) => set({ bagNumber: e.target.value })} className="h-8 text-xs" /></Field>
-          <Field label={t("collected_at")}><Input type="date" value={form.collectedAt} max={today()} onChange={(e) => set({ collectedAt: e.target.value })} className="h-8 text-xs" /></Field>
+          <Field label={t("collected_at")}><Input type="date" value={form.collectedAt} max={today()} onChange={(e) => set({ collectedAt: e.target.value, expiresAt: e.target.value ? addDays(e.target.value, DEFAULT_SHELF_LIFE_DAYS[form.product]) : form.expiresAt })} className="h-8 text-xs" /></Field>
+          <Field label={t("product")} className="col-span-2">
+            <select value={form.product} onChange={(e) => set({ product: e.target.value as BloodProduct, expiresAt: form.collectedAt ? addDays(form.collectedAt, DEFAULT_SHELF_LIFE_DAYS[e.target.value as BloodProduct]) : form.expiresAt })} className={selectClass}>
+              {BLOOD_PRODUCTS.map((p) => <option key={p} value={p}>{t(`product_${p}`)}</option>)}
+            </select>
+          </Field>
+          <Field label={t("bag_group")}>
+            <select value={form.bloodGroup} onChange={(e) => set({ bloodGroup: e.target.value })} className={selectClass}>
+              <option value="">—</option>
+              {BLOOD_GROUPS.map((g) => <option key={g} value={g}>{g}</option>)}
+            </select>
+          </Field>
+          <Field label={t("expires_at")}><Input type="date" value={form.expiresAt} min={form.collectedAt} onChange={(e) => set({ expiresAt: e.target.value })} className="h-8 text-xs" /></Field>
+          <p className="col-span-2 -mt-1 text-[10px] text-slate-400">{t("expires_at_hint")}</p>
           <Field label={t("collection_site")} className="col-span-2">
             <select value={form.sessionId} onChange={(e) => set({ sessionId: e.target.value })} className={selectClass}>
               <option value="">{t("fixed_post")}</option>
@@ -180,7 +218,7 @@ function DonationDialog({ onClose }: { onClose: () => void }) {
         </div>
         <DialogFooter>
           <Button variant="outline" size="sm" onClick={onClose}>{tp("cancel")}</Button>
-          <Button size="sm" disabled={!form.donorId || !form.bagNumber || save.isPending} onClick={() => save.mutate(form)}>{tp("save")}</Button>
+          <Button size="sm" disabled={!form.donorId || !form.bagNumber || !form.expiresAt || save.isPending} onClick={() => save.mutate(form)}>{tp("save")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -190,31 +228,65 @@ function DonationDialog({ onClose }: { onClose: () => void }) {
 function BagActionDialog({ bag, onClose }: { bag: Bag; onClose: () => void }) {
   const t = useTranslations("programs.blood");
   const tp = useTranslations("programs");
-  const actions = bag.status === "quarantine" ? ["tests", "release", "destroy"] : bag.status === "available" ? ["serve", "transfuse", "destroy"] : ["transfuse", "destroy"];
+  const labelIncomplete = !bag.bloodGroup || !bag.expiresAt;
+  const crossmatch = needsCrossmatch(bag.product) ? ["crossmatch"] : [];
+  const actions =
+    bag.status === "quarantine"
+      ? ["label", "tests", "release", "destroy"]
+      : [...(labelIncomplete ? ["label"] : []), ...crossmatch, ...(bag.status === "available" ? ["serve"] : []), "transfuse", "destroy"];
   const [action, setAction] = useState(actions[0]);
-  const [form, setForm] = useState({ at: today(), reason: "", recipientPatientId: "", hivResult: bag.hivResult, hbvResult: bag.hbvResult, hcvResult: bag.hcvResult, syphilisResult: bag.syphilisResult });
+  const [form, setForm] = useState({
+    at: today(), reason: "", recipientPatientId: "", hivResult: bag.hivResult, hbvResult: bag.hbvResult, hcvResult: bag.hcvResult, syphilisResult: bag.syphilisResult,
+    product: bag.product, bloodGroup: bag.bloodGroup ?? "", expiresAt: bag.expiresAt?.slice(0, 10) ?? "", result: "compatible", derogation: "", derogationReason: "",
+  });
   const save = useSave<Record<string, unknown>>(`/api/v1/blood-bank/donations/${bag.id}`, "PATCH", onClose);
   const set = (patch: Partial<typeof form>) => setForm((f) => ({ ...f, ...patch }));
   const body = () =>
     action === "tests"
       ? { action, hivResult: form.hivResult, hbvResult: form.hbvResult, hcvResult: form.hcvResult, syphilisResult: form.syphilisResult }
-      : action === "release"
-        ? { action }
-        : action === "destroy"
-          ? { action, at: form.at, reason: form.reason }
-          : action === "transfuse"
-            ? { action, at: form.at, recipientPatientId: form.recipientPatientId || null }
-            : { action, at: form.at };
+      : action === "label"
+        ? { action, product: form.product, bloodGroup: form.bloodGroup, expiresAt: form.expiresAt }
+        : action === "crossmatch"
+          ? { action, recipientPatientId: form.recipientPatientId, result: form.result }
+          : action === "release"
+            ? { action }
+            : action === "destroy"
+              ? { action, at: form.at, reason: form.reason }
+              : action === "transfuse"
+                ? { action, at: form.at, recipientPatientId: form.recipientPatientId, derogation: form.derogation || null, derogationReason: form.derogationReason }
+                : { action, at: form.at };
+  const needsRecipient = action === "transfuse" || action === "crossmatch";
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader><DialogTitle>{t("bag")} {bag.bagNumber}</DialogTitle></DialogHeader>
         <div className="space-y-3">
+          <p className="text-xs text-slate-500">
+            {t(`product_${bag.product}`)} · {bag.bloodGroup ?? t("group_missing")} · {bag.expiresAt ? t("expires_on", { date: bag.expiresAt.slice(0, 10) }) : t("expiry_missing")}
+          </p>
           <Field label={t("action")}>
             <select value={action} onChange={(e) => setAction(e.target.value)} className={selectClass}>
               {actions.map((a) => <option key={a} value={a}>{t(`action_${a}`)}</option>)}
             </select>
           </Field>
+          {action === "label" && (
+            <div className="grid grid-cols-2 gap-3">
+              <Field label={t("product")} className="col-span-2">
+                <select value={form.product} disabled={bag.status !== "quarantine"} onChange={(e) => set({ product: e.target.value as Bag["product"] })} className={selectClass}>
+                  {BLOOD_PRODUCTS.map((p) => <option key={p} value={p}>{t(`product_${p}`)}</option>)}
+                </select>
+              </Field>
+              <Field label={t("bag_group")}>
+                <select value={form.bloodGroup} disabled={bag.status !== "quarantine" && Boolean(bag.bloodGroup)} onChange={(e) => set({ bloodGroup: e.target.value })} className={selectClass}>
+                  <option value="">—</option>
+                  {BLOOD_GROUPS.map((g) => <option key={g} value={g}>{g}</option>)}
+                </select>
+              </Field>
+              <Field label={t("expires_at")}>
+                <Input type="date" value={form.expiresAt} disabled={bag.status !== "quarantine" && Boolean(bag.expiresAt)} min={bag.collectedAt.slice(0, 10)} onChange={(e) => set({ expiresAt: e.target.value })} className="h-8 text-xs" />
+              </Field>
+            </div>
+          )}
           {action === "tests" && (
             <div className="grid grid-cols-2 gap-3">
               {TESTS.map((k) => (
@@ -230,12 +302,31 @@ function BagActionDialog({ bag, onClose }: { bag: Bag; onClose: () => void }) {
           {["serve", "transfuse", "destroy"].includes(action) && (
             <Field label={t("date")}><Input type="date" value={form.at} max={today()} onChange={(e) => set({ at: e.target.value })} className="h-8 text-xs" /></Field>
           )}
-          {action === "transfuse" && <Field label={t("recipient")}><PatientSearchAutocomplete className="h-8 text-xs" onSelect={(p) => set({ recipientPatientId: p?.id ?? "" })} /></Field>}
+          {needsRecipient && <Field label={t("recipient")}><PatientSearchAutocomplete className="h-8 text-xs" onSelect={(p) => set({ recipientPatientId: p?.id ?? "" })} /></Field>}
+          {action === "crossmatch" && (
+            <Field label={t("crossmatch_result")}>
+              <select value={form.result} onChange={(e) => set({ result: e.target.value })} className={selectClass}>
+                {CROSSMATCH_RESULTS.map((r) => <option key={r} value={r}>{t(`crossmatch_${r}`)}</option>)}
+              </select>
+            </Field>
+          )}
+          {action === "transfuse" && (
+            <>
+              <p className="text-xs text-slate-500">{t(needsCrossmatch(bag.product) ? "transfuse_hint_crossmatch" : "transfuse_hint")}</p>
+              <Field label={t("derogation")}>
+                <select value={form.derogation} onChange={(e) => set({ derogation: e.target.value })} className={selectClass}>
+                  <option value="">{t("derogation_none")}</option>
+                  {DEROGATIONS.map((d) => <option key={d} value={d}>{t(`derogation_${d}`)}</option>)}
+                </select>
+              </Field>
+              {form.derogation && <Field label={t("derogation_reason")}><Input value={form.derogationReason} maxLength={200} onChange={(e) => set({ derogationReason: e.target.value })} className="h-8 text-xs" /></Field>}
+            </>
+          )}
           {action === "destroy" && <Field label={t("reason")}><Input value={form.reason} maxLength={200} onChange={(e) => set({ reason: e.target.value })} className="h-8 text-xs" /></Field>}
         </div>
         <DialogFooter>
           <Button variant="outline" size="sm" onClick={onClose}>{tp("cancel")}</Button>
-          <Button size="sm" disabled={save.isPending} onClick={() => save.mutate(body())}>{tp("save")}</Button>
+          <Button size="sm" disabled={save.isPending || (needsRecipient && !form.recipientPatientId)} onClick={() => save.mutate(body())}>{tp("save")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

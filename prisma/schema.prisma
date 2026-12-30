@@ -3098,6 +3098,30 @@ enum BloodTestResult {
   @@schema("tenant_template")
 }
 
+enum BloodProduct {
+  whole_blood
+  red_cells
+  plasma
+  platelets
+
+  @@schema("tenant_template")
+}
+
+enum BloodCrossmatchResult {
+  compatible
+  incompatible
+
+  @@schema("tenant_template")
+}
+
+// Why a transfusion went ahead outside the ordinary rule (lib/blood-bank/compatibility.ts).
+enum BloodDerogation {
+  rh_mismatch
+  emergency_unknown_group
+
+  @@schema("tenant_template")
+}
+
 enum BloodBagStatus {
   quarantine
   available
@@ -3165,6 +3189,20 @@ model BloodDonation {
   recipientPatientId String?         @map("recipient_patient_id") @db.Uuid
   destroyedAt        DateTime?       @map("destroyed_at") @db.Timestamptz
   destructionReason  String?         @map("destruction_reason") @db.VarChar(200)
+  product            BloodProduct    @default(whole_blood)
+  // Group of the bag itself (ABO and Rh), required to release it. Null on bags recorded before.
+  bloodGroup         String?         @map("blood_group") @db.VarChar(5)
+  // Last day the bag may be used. Null on bags recorded before: required to release them.
+  expiresAt          DateTime?       @map("expires_at") @db.Date
+  // Laboratory crossmatch of this bag against one recipient, before the transfusion.
+  crossmatchPatientId String?        @map("crossmatch_patient_id") @db.Uuid
+  crossmatchResult   BloodCrossmatchResult? @map("crossmatch_result")
+  crossmatchAt       DateTime?       @map("crossmatch_at") @db.Timestamptz
+  crossmatchById     String?         @map("crossmatch_by_id") @db.Uuid
+  // Recipient's group as known when transfused, and the derogation used, if any.
+  recipientBloodGroup String?        @map("recipient_blood_group") @db.VarChar(5)
+  derogation         BloodDerogation?
+  derogationReason   String?         @map("derogation_reason") @db.VarChar(200)
   recordedById       String          @map("recorded_by_id") @db.Uuid
   createdAt          DateTime        @default(now()) @map("created_at") @db.Timestamptz
   updatedAt          DateTime        @updatedAt @map("updated_at") @db.Timestamptz
