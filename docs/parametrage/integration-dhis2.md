@@ -25,6 +25,13 @@ Le fichier contient exactement ce que l'API enverrait : le même calcul sert aux
 
 ---
 
+## Prérequis : le RMA de l'établissement
+
+Rien ne part vers DHIS2 (envoi, simulation ou fichier) tant que **Paramètres → Catégorie et RMA**
+n'indique pas le **RMA 3** pour le mois concerné ([ADR 0006](../adr/0006-type-de-rma-choisi-par-etablissement.md)).
+**Après la mise à jour qui introduit ce réglage, un établissement déjà configuré doit faire ce choix
+pour que ses envois reprennent.**
+
 ## 👤 Configurer la connexion
 
 1. **Paramètres → Intégrations Externes → DHIS2**.
@@ -87,6 +94,9 @@ Si la case est cochée et qu'un compte API est configuré, la tâche planifiée 
 - les mois validés il y a plus de 62 jours sont laissés à l'envoi manuel ;
 - un échec (y compris un **envoi partiel**) est retenté au passage suivant au moins 12 h plus tard
   (le lendemain avec une tâche quotidienne) ; chaque tentative est inscrite dans l'historique.
+
+Un mois sans RMA choisi est inscrit en échec dans l'historique. Un mois relevant du RMA 1 ou 2 est
+ignoré : MedCare ne le doit pas à DHIS2.
 
 ## Historique et relance
 

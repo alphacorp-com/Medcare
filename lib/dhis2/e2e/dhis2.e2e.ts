@@ -108,6 +108,8 @@ const USER_ID = randomUUID();
 
 async function newTenant() {
   const tenant = await prisma.tenant.create({ data: { slug: `e2e-${randomUUID().slice(0, 8)}`, name: "Formation fictive e2e", type: "clinic", dbSchema: `e2e_${randomUUID().slice(0, 8)}` } });
+  // Sending is refused until the facility's RMA is chosen (lib/rma/facility.ts).
+  await prisma.rmaAssignment.create({ data: { tenantId: tenant.id, category: "csi", rmaType: "rma3", effectiveFrom: "200001", createdById: randomUUID() } });
   return tenant.id;
 }
 async function seedPeriod(tenantId: string, period: string, cells: readonly Pick<Cell, "code" | "key" | "value">[], status: "draft" | "validated" = "validated") {

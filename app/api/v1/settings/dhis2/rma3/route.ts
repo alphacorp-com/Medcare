@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { dictionaryCoverage } from "@/lib/dhis2/rma3-dictionary";
 import { buildRma3Export } from "@/lib/dhis2/rma3-sync";
+import { rmaStatusOf } from "@/lib/rma/assignments";
 import { failure, periodFrom, rma3Guard } from "@/lib/dhis2/rma3-route";
 
 const UNMAPPED_PREVIEW = 100;
@@ -15,10 +16,12 @@ export async function GET(request: Request) {
   if ("response" in parsed) return parsed.response;
 
   try {
-    const built = await buildRma3Export(guard.tenantId, parsed.period);
+    const [built, rma] = await Promise.all([buildRma3Export(guard.tenantId, parsed.period), rmaStatusOf(guard.tenantId, parsed.period)]);
     return NextResponse.json({
       period: built.period,
       manualStatus: built.manualStatus,
+      // Why this month cannot be sent nor exported (null = it can): see lib/rma/facility.ts.
+      rmaBlock: rma.block,
       target: built.target,
       coverage: built.coverage,
       dictionary: dictionaryCoverage(built.values.map((v) => v.indicatorCode)),

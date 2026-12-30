@@ -209,6 +209,7 @@ ensuite. Si la grille a dérivé (après un import, par exemple) : `npm run db:s
 
 | Référentiel | Usage |
 |---|---|
+| Catégorie et RMA | Catégorie MINSANTE et RMA transmis, avec mois d'effet et historique ; conditionne l'envoi DHIS2 |
 | Rapport RMA3 | Génération du rapport mensuel (.docx) |
 | RMA3 : correspondance CIM-10 | Rubriques RMA3 ↔ codes CIM-10 |
 | Personnel (RMA3) | Registre du personnel |

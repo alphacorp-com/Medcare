@@ -1,5 +1,6 @@
 import prisma from "@/lib/prisma";
 import { computeRma3Report } from "@/lib/reports/rma3";
+import { rmaStatusOf } from "@/lib/rma/assignments";
 import { submitDataValueSet, fetchDataSetStructure } from "./client";
 import { decryptSecret } from "./crypto";
 import { getDhis2Config } from "./config";
@@ -25,6 +26,14 @@ export class Rma3ExportError extends Error {
 export function assertPeriod(period: unknown): string {
   if (typeof period !== "string" || !isMonthlyPeriod(period)) throw new Rma3ExportError("invalid_period");
   return period;
+}
+
+// The RMA3 leaves MedCare (API or file) only for a facility that files the RMA3 that month: for
+// another form, or as long as the form is not chosen, its figures would be reported as something
+// they are not. The simulation is refused too: it would check them against the wrong data set.
+export async function assertRma3Reportable(tenantId: string, period: string): Promise<void> {
+  const { block } = await rmaStatusOf(tenantId, period);
+  if (block) throw new Rma3ExportError(block, 409);
 }
 
 export async function loadRma3Mappings(tenantId: string): Promise<Rma3Mapping[]> {
@@ -84,6 +93,7 @@ export async function pushRma3(tenantId: string, period: string, { dryRun }: { d
   const config = await getDhis2Config(tenantId);
   if (!config || !config.baseUrl || !config.username || !config.encryptedPassword) throw new Rma3ExportError("dhis2_not_configured");
   if (!config.dataSetId || !config.orgUnitId) throw new Rma3ExportError("dhis2_target_missing");
+  await assertRma3Reportable(tenantId, period);
 
   const built = await buildRma3Export(tenantId, period);
   // A month still being filled in is not final: only the simulation may run on it.

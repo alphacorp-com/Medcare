@@ -1,5 +1,7 @@
 import prisma from "@/lib/prisma";
 import { recordAuditEvent } from "@/lib/audit";
+import { loadRmaAssignments } from "@/lib/rma/assignments";
+import { assignmentFor, rmaBlock } from "@/lib/rma/facility";
 import { DHIS2_SETTING_KEY, getDhis2Config, hasApiAccess } from "./config";
 import { pushAuditDetail, pushRma3, Rma3ExportError } from "./rma3-sync";
 import { periodsToSend, AUTO_SEND_WINDOW_DAYS, type SendAttempt } from "./rma3-schedule";
@@ -78,7 +80,15 @@ export async function runRma3AutoSend(tenantId: string, now: Date = new Date()):
     select: { period: true, validatedAt: true },
   });
   const candidates = validated.flatMap((v) => (v.validatedAt ? [{ period: v.period, validatedAt: v.validatedAt }] : []));
-  const due = periodsToSend(candidates, await lastAttempts(tenantId, candidates.map((c) => c.period)), now);
+  const [attempts, assignments] = await Promise.all([lastAttempts(tenantId, candidates.map((c) => c.period)), loadRmaAssignments(tenantId)]);
+  const blockOf = (period: string) => rmaBlock(assignmentFor(assignments, period));
+  // Months of a facility that files another RMA are not owed: skipped without a line in the history.
+  // Months without a chosen RMA are attempted, so that their refusal shows in the history, but apart:
+  // they must not use up the runs of the months that can be sent.
+  const due = [
+    ...periodsToSend(candidates.filter((c) => blockOf(c.period) === null), attempts, now),
+    ...periodsToSend(candidates.filter((c) => blockOf(c.period) === "rma_type_not_configured"), attempts, now),
+  ];
 
   const results: Rma3AutoSendResult[] = [];
   for (const period of due) results.push(await sendPeriod(tenantId, period));

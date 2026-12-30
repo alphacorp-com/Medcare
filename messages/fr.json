@@ -1149,6 +1149,8 @@
           "dhis2_target_missing": "L'unité d'organisation ou le jeu de données DHIS2 est manquant.",
           "nothing_mapped": "Aucune cellule n'est associée à DHIS2 : importez d'abord les correspondances.",
           "rma3_period_not_validated": "Le formulaire mensuel doit être validé avant un envoi réel.",
+          "rma_type_not_configured": "Choisissez d'abord le RMA de l'établissement (Paramètres → Catégorie et RMA).",
+          "rma_type_not_available": "L'établissement ne relève pas du RMA 3 pour ce mois : envoi bloqué.",
           "invalid_csv": "Fichier invalide.",
           "csv_too_large": "Fichier trop volumineux.",
           "invalid_mapping_file": "Le fichier de correspondances contient des erreurs.",
@@ -1211,6 +1213,7 @@
       "groupImaging": "Imagerie",
       "groupDiseasePrograms": "Programmes de Santé",
       "groupReports": "Rapports",
+      "rma": "Catégorie et RMA",
       "rma3Report": "Rapport RMA3",
       "admissionTypes": "Types d'Admission",
       "appointmentTypes": "Types de Rendez-vous",
@@ -1682,6 +1685,57 @@
     "not_found": "Compte Non Trouvé",
     "not_found_desc": "L'utilisateur recherché n'existe pas ou a été supprimé.",
     "authorized": "Modules Autorisés",
+    "rma": {
+      "title": "Catégorie de l'établissement et RMA",
+      "description": "Le rapport mensuel d'activités (RMA) du MINSANTE dépend de la catégorie de l'établissement. Ce choix décide si MedCare peut transmettre le rapport à DHIS2.",
+      "current": "En vigueur ce mois-ci",
+      "none": "Aucun RMA choisi",
+      "category": "Catégorie",
+      "rma_type": "Formulaire à transmettre",
+      "effective_from": "À partir du mois",
+      "proposed": "Proposé d'après la catégorie (guide MINSANTE de mars 2017). Si votre district de santé en exige un autre, modifiez-le.",
+      "ask_district": "Demandez à votre district de santé quel RMA l'établissement doit transmettre.",
+      "not_available_hint": "MedCare ne produit pas encore ce formulaire : l'envoi à DHIS2 sera bloqué pour les mois concernés.",
+      "effective_hint": "Les mois précédents gardent leur formulaire.",
+      "choose": "Choisir…",
+      "save": "Enregistrer",
+      "saved": "Choix enregistré",
+      "load_error": "Impossible de lire le RMA de l'établissement.",
+      "confirm": "Appliquer le {type} à partir de {month} ?",
+      "confirm_desc": "Ce choix est conservé dans l'historique. Pour le corriger, enregistrez-en un nouveau.",
+      "history": "Historique",
+      "recorded_on": "Enregistré le",
+      "status": "Dans MedCare",
+      "available": "Disponible",
+      "not_available": "Pas encore disponible",
+      "configure": "Choisir le RMA",
+      "categories": {
+        "general_hospital": "Hôpital général",
+        "central_hospital": "Hôpital central",
+        "regional_hospital": "Hôpital régional",
+        "district_hospital": "Hôpital de district",
+        "cma": "Centre médical d'arrondissement (CMA)",
+        "csi": "Centre de santé intégré (CSI)",
+        "other": "Autre"
+      },
+      "types": {
+        "rma1": "RMA 1",
+        "rma2": "RMA 2",
+        "rma3": "RMA 3"
+      },
+      "block": {
+        "rma_type_not_configured": "Aucun RMA n'est choisi pour ce mois : MedCare affiche le RMA 3, mais ne le transmet pas à DHIS2.",
+        "rma_type_not_available": "L'établissement ne relève pas du RMA 3 pour ce mois, et MedCare ne produit pas encore son formulaire. Ces chiffres sont ceux du RMA 3 : ne les transmettez pas comme rapport officiel."
+      },
+      "errors": {
+        "invalid_category": "Catégorie invalide.",
+        "invalid_rma_type": "Choisissez un RMA.",
+        "invalid_effective_from": "Mois invalide (12 mois à l'avance au plus).",
+        "invalid_body": "Demande invalide.",
+        "periods_validated": "Ce choix changerait le formulaire de mois déjà validés ({periods}). Rouvrez-les d'abord, ou choisissez un mois plus tardif.",
+        "save_failed": "Enregistrement impossible, réessayez."
+      }
+    },
     "rma3Mapping": {
       "title": "RMA3 : correspondance CIM-10",
       "description": "Codes CIM-10 qui alimentent chaque rubrique du RMA3 : causes de consultation, d'hospitalisation et de décès (V.3-V.5) et sections de morbidité (cancers, PCIMNE, maladies non transmissibles, santé mentale, ophtalmologie, bucco-dentaire/ORL, MTN).",
@@ -3538,6 +3592,11 @@
       "isSystemAdmin": "Administrateur",
       "isClinicalProvider": "Soignant",
       "icd10Ranges": "Codes CIM-10",
+      "category": "Catégorie",
+      "rmaType": "RMA",
+      "effectiveFrom": "À partir du mois",
+      "previousCategory": "Catégorie précédente",
+      "previousRmaType": "RMA précédent",
       "order": "Ordre",
       "label": "Libellé"
     },
@@ -3688,6 +3747,9 @@
         "period_reopen": "A rouvert le formulaire mensuel RMA3",
         "identification_update": "A modifié l'identification MINSANTE",
         "civil_declaration_create": "A transmis une déclaration d'état civil"
+      },
+      "rma": {
+        "assignment_create": "A choisi le RMA de l'établissement"
       },
       "report": {
         "rma3_generate": "A généré le rapport RMA3"

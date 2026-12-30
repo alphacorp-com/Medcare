@@ -1,13 +1,14 @@
 import { NextResponse } from "next/server";
 import { extractRequestMeta, recordAuditEvent } from "@/lib/audit";
 import { buildDataValueSet, dataValuesToCsv } from "@/lib/dhis2/rma3-export";
-import { buildRma3Export } from "@/lib/dhis2/rma3-sync";
+import { assertRma3Reportable, buildRma3Export } from "@/lib/dhis2/rma3-sync";
 import { failure, periodFrom, rma3Guard } from "@/lib/dhis2/rma3-route";
 
 // GET /api/v1/settings/dhis2/rma3/export?period=YYYYMM&format=json|csv — the file a district (or
 // the DHIS2 import screen) can load when the API is not available to the facility. It holds
 // exactly what the API push would send: the mapped values, in DHIS2's own import formats.
-// Works on a month still open (a draft): the push, not the file, requires the validated form.
+// Works on a month still open (a draft): the push, not the file, requires the validated form. Both
+// are refused (409) when the facility does not file the RMA3 that month.
 export async function GET(request: Request) {
   const guard = await rma3Guard("heavy");
   if (!guard.ok) return guard.response;
@@ -17,6 +18,7 @@ export async function GET(request: Request) {
   const format = url.searchParams.get("format") === "csv" ? "csv" : "json";
 
   try {
+    await assertRma3Reportable(guard.tenantId, parsed.period);
     const built = await buildRma3Export(guard.tenantId, parsed.period);
     if (!built.target?.orgUnitId) return NextResponse.json({ error: "dhis2_target_missing" }, { status: 400 });
     if (built.dataValues.length === 0) return NextResponse.json({ error: "nothing_mapped" }, { status: 400 });

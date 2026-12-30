@@ -16,6 +16,7 @@ import bcrypt from "bcryptjs";
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { TenantType, TenantStatus } from "@prisma/client";
+import { monthOf, parseRmaInput } from "@/lib/rma/facility";
 
 function secretsMatch(provided: string, expected: string): boolean {
   const providedBuf = Buffer.from(provided);
@@ -80,6 +81,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid site secret." }, { status: 403 });
   }
 
+  // The MINSANTE category may be left for later (Settings > Facility category and RMA): nothing is
+  // sent to DHIS2 until then. When given, it must be complete and valid.
+  const rma = body.facilityCategory ? parseRmaInput({ category: body.facilityCategory, rmaType: body.rmaType, effectiveFrom: monthOf(new Date()) }) : null;
+  if (rma && !rma.ok) {
+    return NextResponse.json({ error: "Choose a valid facility category and monthly report (RMA)." }, { status: 400 });
+  }
+
   const passwordHash = await bcrypt.hash(password, 10);
 
   try {
@@ -126,6 +134,10 @@ export async function POST(request: Request) {
           isActive: true,
         },
       });
+
+      if (rma) {
+        await tx.rmaAssignment.create({ data: { tenantId: tenant.id, ...rma.value, createdById: user.id } });
+      }
 
       return { tenant, user };
     });

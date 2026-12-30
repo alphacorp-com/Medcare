@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { apiFetch } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
+import { RmaNotice } from "@/components/rma/rma-notice";
 import { useAppStore } from "@/lib/store/useAppStore";
 import { BREAKDOWN_COLUMNS, RMA3_MANUAL_SECTIONS, type Rma3ManualIndicator } from "@/lib/rma3-manual/catalog";
 import { previousMonth, selectClass, useRma3ApiError } from "./shared";
@@ -161,6 +162,7 @@ export function MonthlyFormTab() {
 
   return (
     <div className="space-y-4">
+      <RmaNotice period={period} />
       <div className="flex flex-wrap items-end gap-3">
         <label className="space-y-1">
           <span className="block text-[10px] font-bold uppercase text-slate-500">{t("month")}</span>
