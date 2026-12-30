@@ -62,11 +62,11 @@ describe("blood bank", () => {
   it("validates donors and donations", () => {
     assert.equal(parseDonor({ code: "d-1", fullName: "A B", sex: "M", donorType: "voluntary", bloodGroup: "O+" }, now).ok, true);
     assert.deepEqual(parseDonor({ code: "d-1", fullName: "A B", sex: "M", donorType: "paid" }, now), { ok: false, error: "invalid_donor_type" });
-    assert.equal(parseDonation({ donorId: id, bagNumber: "P-001", hivResult: "negative" }, now).ok, true);
-    assert.deepEqual(parseDonation({ donorId: id, bagNumber: "P-001", hivResult: "maybe" }, now), { ok: false, error: "invalid_hivResult" });
+    assert.equal(parseDonation({ donorId: id, bagNumber: "P-001", collectedAt: "2026-10-20", expiresAt: "2026-11-24", hivResult: "negative" }, now).ok, true);
+    assert.deepEqual(parseDonation({ donorId: id, bagNumber: "P-001", collectedAt: "2026-10-20", expiresAt: "2026-11-24", hivResult: "maybe" }, now), { ok: false, error: "invalid_hivResult" });
   });
   it("only releases a bag negative for the four markers, and follows the bag's life", () => {
-    const bag = { status: "quarantine", collectedAt: new Date("2026-10-20"), hivResult: "negative", hbvResult: "negative", hcvResult: "negative", syphilisResult: "not_done" };
+    const bag = { status: "quarantine", collectedAt: new Date("2026-10-20"), product: "whole_blood" as const, bloodGroup: "O+", expiresAt: new Date("2026-12-31"), hivResult: "negative", hbvResult: "negative", hcvResult: "negative", syphilisResult: "not_done" };
     assert.deepEqual(parseBagUpdate({ action: "release" }, bag, now), { ok: false, error: "bag_not_safe" });
     assert.equal(parseBagUpdate({ action: "release" }, { ...bag, syphilisResult: "negative" }, now).ok, true);
     assert.deepEqual(parseBagUpdate({ action: "release" }, { ...bag, syphilisResult: "positive" }, now), { ok: false, error: "bag_not_safe" });

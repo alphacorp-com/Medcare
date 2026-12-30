@@ -1,4 +1,5 @@
 import { parseEventDate } from "@/lib/maternity/input";
+import { BLOOD_PRODUCTS, DEROGATIONS, isBagExpired, needsCrossmatch, type BloodProduct, type Derogation } from "./compatibility";
 
 // Server-side validation of the blood bank (RMA3 V.6): donors, mobile collections,
 // donations (bags) and what becomes of a bag. Pure, unit-tested in input.test.ts.
@@ -17,6 +18,22 @@ export const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] a
 export const DONOR_TYPES = ["voluntary", "family"] as const;
 export const TEST_RESULTS = ["not_done", "negative", "positive", "indeterminate"] as const;
 type TestResult = (typeof TEST_RESULTS)[number];
+
+export const CROSSMATCH_RESULTS = ["compatible", "incompatible"] as const;
+
+// Longest shelf life accepted for a bag (frozen plasma), to catch a mistyped year.
+const MAX_SHELF_LIFE_DAYS = 3 * 366;
+
+// The expiry day printed on the bag (YYYY-MM-DD), on or after the collection day.
+function parseExpiry(value: unknown, collectedAt: Date): Date | null {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const date = new Date(`${value}T00:00:00.000Z`);
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value) return null;
+  const days = (date.getTime() - Date.parse(`${collectedAt.toISOString().slice(0, 10)}T00:00:00.000Z`)) / 86_400_000;
+  return days >= 0 && days <= MAX_SHELF_LIFE_DAYS ? date : null;
+}
+
+const blank = (value: unknown) => value === undefined || value === null || value === "";
 
 export interface DonorInput {
   code: string;
@@ -71,6 +88,9 @@ export interface DonationInput {
   sessionId: string | null;
   bagNumber: string;
   collectedAt: Date;
+  product: BloodProduct;
+  bloodGroup: (typeof BLOOD_GROUPS)[number] | null;
+  expiresAt: Date;
   hivResult: TestResult;
   hbvResult: TestResult;
   hcvResult: TestResult;
@@ -95,23 +115,36 @@ export function parseDonation(body: unknown, now = new Date()): BloodInput<Donat
   if (typeof body.bagNumber !== "string" || !CODE.test(body.bagNumber.trim())) return fail("invalid_bag_number");
   const collectedAt = parseEventDate(body.collectedAt, now);
   if (collectedAt === "invalid" || collectedAt === null) return fail("invalid_date");
+  const product = body.product ?? "whole_blood";
+  if (!oneOf(BLOOD_PRODUCTS, product)) return fail("invalid_product");
+  const bloodGroup = blank(body.bloodGroup) ? null : body.bloodGroup;
+  if (bloodGroup !== null && !oneOf(BLOOD_GROUPS, bloodGroup)) return fail("invalid_blood_group");
+  const expiresAt = parseExpiry(body.expiresAt, collectedAt);
+  if (!expiresAt) return fail("invalid_expiry");
   const tests = testResults(body);
   if (!tests.ok) return tests;
-  return ok({ donorId: body.donorId, sessionId, bagNumber: body.bagNumber.trim().toUpperCase(), collectedAt, ...tests.value });
+  return ok({ donorId: body.donorId, sessionId, bagNumber: body.bagNumber.trim().toUpperCase(), collectedAt, product, bloodGroup, expiresAt, ...tests.value });
 }
 
-// What happens to a bag after collection: test results, available, served, transfused,
-// destroyed. A bag with a positive or indeterminate test can only be destroyed.
+// What happens to a bag after collection: label (product, group, expiry), test results,
+// available, crossmatch, served, transfused, destroyed. A bag with a positive or indeterminate
+// test can only be destroyed; an expired bag can only be destroyed. Whether a bag suits a
+// recipient is decided by checkTransfusion (compatibility.ts) once the recipient is loaded.
 export type BagUpdate =
   | { action: "tests"; results: Pick<DonationInput, "hivResult" | "hbvResult" | "hcvResult" | "syphilisResult"> }
+  | { action: "label"; label: { product?: BloodProduct; bloodGroup?: (typeof BLOOD_GROUPS)[number]; expiresAt?: Date } }
+  | { action: "crossmatch"; recipientPatientId: string; result: (typeof CROSSMATCH_RESULTS)[number] }
   | { action: "release" }
   | { action: "serve"; at: Date }
-  | { action: "transfuse"; at: Date; recipientPatientId: string | null }
+  | { action: "transfuse"; at: Date; recipientPatientId: string; derogation: Derogation | null; derogationReason: string | null }
   | { action: "destroy"; at: Date; reason: string };
 
 export interface BagState {
   status: string;
   collectedAt: Date;
+  product: BloodProduct;
+  bloodGroup: string | null;
+  expiresAt: Date | null;
   hivResult: string;
   hbvResult: string;
   hcvResult: string;
@@ -134,23 +167,68 @@ export function parseBagUpdate(body: unknown, bag: BagState, now = new Date()): 
       const results = testResults(body);
       return results.ok ? ok({ action: "tests", results: results.value }) : results;
     }
+    case "label": {
+      if (bag.status !== "quarantine" && bag.status !== "available" && bag.status !== "served") return fail("bag_already_used");
+      // Once out of quarantine, the label can be completed, never rewritten.
+      const locked = bag.status !== "quarantine";
+      const label: { product?: BloodProduct; bloodGroup?: (typeof BLOOD_GROUPS)[number]; expiresAt?: Date } = {};
+      if (!blank(body.product) && body.product !== bag.product) {
+        if (!oneOf(BLOOD_PRODUCTS, body.product)) return fail("invalid_product");
+        if (locked) return fail("bag_label_locked");
+        label.product = body.product;
+      }
+      if (!blank(body.bloodGroup) && body.bloodGroup !== bag.bloodGroup) {
+        if (!oneOf(BLOOD_GROUPS, body.bloodGroup)) return fail("invalid_blood_group");
+        if (locked && bag.bloodGroup !== null) return fail("bag_label_locked");
+        label.bloodGroup = body.bloodGroup;
+      }
+      if (!blank(body.expiresAt)) {
+        const expiresAt = parseExpiry(body.expiresAt, bag.collectedAt);
+        if (!expiresAt) return fail("invalid_expiry");
+        if (expiresAt.getTime() !== bag.expiresAt?.getTime()) {
+          if (locked && bag.expiresAt !== null) return fail("bag_label_locked");
+          label.expiresAt = expiresAt;
+        }
+      }
+      return Object.keys(label).length > 0 ? ok({ action: "label", label }) : fail("nothing_to_change");
+    }
+    case "crossmatch": {
+      if (bag.status !== "available" && bag.status !== "served") return fail("bag_not_available");
+      if (!needsCrossmatch(bag.product)) return fail("crossmatch_not_applicable");
+      if (isBagExpired(bag.expiresAt, now)) return fail("bag_expired");
+      if (typeof body.recipientPatientId !== "string" || !UUID.test(body.recipientPatientId)) return fail("recipient_required");
+      if (!oneOf(CROSSMATCH_RESULTS, body.result)) return fail("invalid_crossmatch_result");
+      return ok({ action: "crossmatch", recipientPatientId: body.recipientPatientId, result: body.result });
+    }
     case "release":
       if (bag.status !== "quarantine") return fail("bag_not_in_quarantine");
       // Only a bag tested negative for the four markers can be used.
       if (!isFullyTested(bag) || isReactive(bag)) return fail("bag_not_safe");
+      if (!bag.bloodGroup) return fail("bag_group_missing");
+      if (!bag.expiresAt) return fail("bag_expiry_missing");
+      if (isBagExpired(bag.expiresAt, now)) return fail("bag_expired");
       return ok({ action: "release" });
     case "serve": {
       if (bag.status !== "available") return fail("bag_not_available");
       const d = at();
-      return d ? ok({ action: "serve", at: d }) : fail("invalid_date");
+      if (!d) return fail("invalid_date");
+      if (isBagExpired(bag.expiresAt, d)) return fail("bag_expired");
+      return ok({ action: "serve", at: d });
     }
     case "transfuse": {
       if (bag.status !== "available" && bag.status !== "served") return fail("bag_not_available");
       const d = at();
       if (!d) return fail("invalid_date");
-      const recipient = body.recipientPatientId === undefined || body.recipientPatientId === null || body.recipientPatientId === "" ? null : body.recipientPatientId;
-      if (recipient !== null && (typeof recipient !== "string" || !UUID.test(recipient))) return fail("invalid_patient");
-      return ok({ action: "transfuse", at: d, recipientPatientId: recipient });
+      if (!bag.expiresAt) return fail("bag_expiry_missing");
+      if (isBagExpired(bag.expiresAt, d)) return fail("bag_expired");
+      // The recipient is required: the compatibility is checked against their group.
+      if (blank(body.recipientPatientId)) return fail("recipient_required");
+      if (typeof body.recipientPatientId !== "string" || !UUID.test(body.recipientPatientId)) return fail("invalid_patient");
+      const derogation = blank(body.derogation) ? null : body.derogation;
+      if (derogation !== null && !oneOf(DEROGATIONS, derogation)) return fail("invalid_derogation");
+      const reason = typeof body.derogationReason === "string" ? body.derogationReason.trim() : "";
+      if (derogation !== null && (reason.length < 3 || reason.length > 200)) return fail("derogation_reason_required");
+      return ok({ action: "transfuse", at: d, recipientPatientId: body.recipientPatientId, derogation, derogationReason: derogation ? reason : null });
     }
     case "destroy": {
       if (bag.status === "transfused" || bag.status === "destroyed") return fail("bag_already_used");
