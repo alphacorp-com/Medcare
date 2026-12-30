@@ -452,6 +452,14 @@ export function NewMedicalRecordSheet({
             <p className="flex h-8 items-center rounded-md border border-slate-200 bg-slate-50 px-3 text-xs text-slate-700">{authorName}</p>
           </div>
 
+          <label className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50/60 p-2.5 text-xs cursor-pointer">
+            <input type="checkbox" checked={form.isConfidential} onChange={(e) => onUpdateForm("isConfidential", e.target.checked)} className="mt-0.5 rounded border-slate-300 text-amber-600 focus:ring-amber-500" />
+            <span>
+              <span className="font-semibold text-slate-800">{trec('confidential_label')}</span>
+              <span className="block text-[11px] text-slate-500">{trec('confidential_hint')}</span>
+            </span>
+          </label>
+
           <div className="flex items-center space-x-2 pt-2">
             <input
               type="checkbox"

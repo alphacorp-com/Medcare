@@ -26,10 +26,12 @@ export function ComplementaryNoteSheet({
 }) {
   const t = useTranslations("admissions");
   const tc = useTranslations("common");
+  const trec = useTranslations("record");
   const { data: session } = useSession();
 
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
+  const [confidential, setConfidential] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -47,6 +49,7 @@ export function ComplementaryNoteSheet({
           authorId: session.user.id,
           title: title.trim() || null,
           content: content.trim(),
+          isConfidential: confidential,
           isSigned: true,
           signedAt: new Date().toISOString(),
           signedBy: session.user.id,
@@ -57,6 +60,7 @@ export function ComplementaryNoteSheet({
       toast.success(t("complementary_note_saved"));
       setTitle("");
       setContent("");
+      setConfidential(false);
       onOpenChange(false);
       onDone();
     } catch (e) {
@@ -90,6 +94,13 @@ export function ComplementaryNoteSheet({
             placeholder={t("complementary_note_placeholder")}
             className="min-h-[260px] w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-400"
           />
+          <label className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50/60 p-2.5 text-xs cursor-pointer">
+            <input type="checkbox" checked={confidential} onChange={(e) => setConfidential(e.target.checked)} className="mt-0.5 rounded border-slate-300 text-amber-600 focus:ring-amber-500" />
+            <span>
+              <span className="font-semibold text-slate-800">{trec('confidential_label')}</span>
+              <span className="block text-[11px] text-slate-500">{trec('confidential_hint')}</span>
+            </span>
+          </label>
         </div>
 
         <SheetFooter className="p-4 border-t border-slate-200 bg-white shrink-0">

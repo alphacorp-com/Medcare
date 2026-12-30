@@ -907,6 +907,10 @@
     "new_medical_record": "New Medical Record",
     "new_medical_record_desc": "Add a new medical record for this patient.",
     "record_type": "Type",
+    "confidential_label": "Confidential note",
+    "confidential_hint": "Read only by you and by the authorised roles. This cannot be changed once saved.",
+    "confidential_badge": "Confidential",
+    "confidential_hidden": "Confidential note: you are not allowed to read it.",
     "record_title": "Title (Optional)",
     "record_content": "Content",
     "link_to_stay": "Link to Stay (Optional)",
@@ -1032,6 +1036,8 @@
     "is_system_admin_hint": "Grants full, unconditional access to every module and setting — bypasses the permission checklist below.",
     "is_clinical_provider_label": "Clinical provider (doctor)",
     "is_clinical_provider_hint": "Members appear in doctor pickers (appointments, prescriptions) regardless of what this role is named.",
+    "can_read_confidential_notes_label": "Read confidential notes",
+    "can_read_confidential_notes_hint": "Members read the notes others marked confidential. Every reading is written to the audit log. The administrator role does not grant this by itself.",
     "save_role_error": "Failed to save role. Please try again.",
     "delete_role": "Delete Role",
     "confirm_delete_role": "Delete the role",
@@ -3128,6 +3134,8 @@
     "complementary_note_placeholder": "Results discussed, progress, change of treatment...",
     "sign_complementary_note": "Sign note",
     "complementary_note_saved": "Complementary note saved",
+    "confidential_note_badge": "Confidential",
+    "confidential_note_hidden": "Confidential note: you are not allowed to read it.",
     "timeline_admission": "Admission",
     "timeline_admission_default": "Patient admitted",
     "timeline_record_consultation": "Consultation",
@@ -3658,6 +3666,9 @@
         "create": "Created a user account",
         "update": "Updated a user account",
         "delete": "Deleted a user account"
+      },
+      "medical_record": {
+        "confidential_read": "Read a confidential note written by someone else"
       },
       "role": {
         "create": "Created a role",

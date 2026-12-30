@@ -47,6 +47,9 @@ export type StayMedicalRecord = {
   createdAt: string;
   authorId: string;
   isSigned: boolean;
+  isConfidential?: boolean;
+  // True when the server removed the text: the reader may not read this confidential note.
+  contentHidden?: boolean;
 };
 
 export type StayVitals = {

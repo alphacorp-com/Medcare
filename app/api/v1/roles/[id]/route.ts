@@ -29,6 +29,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     const name = typeof body.name === "string" ? body.name.trim() : undefined;
     const isSystemAdmin = typeof body.isSystemAdmin === "boolean" ? body.isSystemAdmin : undefined;
     const isClinicalProvider = typeof body.isClinicalProvider === "boolean" ? body.isClinicalProvider : undefined;
+    const canReadConfidentialNotes = typeof body.canReadConfidentialNotes === "boolean" ? body.canReadConfidentialNotes : undefined;
     const defaultModules = body.defaultModules === undefined ? undefined : parseModulePermissions(body.defaultModules);
     if (defaultModules === null) {
       return NextResponse.json({ error: "Invalid module permissions" }, { status: 400 });
@@ -75,6 +76,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
         ...(name !== undefined && { name }),
         ...(isSystemAdmin !== undefined && { isSystemAdmin }),
         ...(isClinicalProvider !== undefined && { isClinicalProvider }),
+        ...(canReadConfidentialNotes !== undefined && { canReadConfidentialNotes }),
         ...(defaultModules !== undefined && { defaultModules }),
       },
     });
@@ -93,6 +95,9 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
         ...(isSystemAdmin !== undefined && isSystemAdmin !== existing.isSystemAdmin
           ? { isSystemAdminChanged: { from: existing.isSystemAdmin, to: isSystemAdmin } }
           : {}),
+        ...(canReadConfidentialNotes !== undefined && canReadConfidentialNotes !== existing.canReadConfidentialNotes
+          ? { canReadConfidentialNotesChanged: { from: existing.canReadConfidentialNotes, to: canReadConfidentialNotes } }
+          : {}),
       },
       ipAddress,
       userAgent,
@@ -103,6 +108,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
       name: updated.name,
       isSystemAdmin: updated.isSystemAdmin,
       isClinicalProvider: updated.isClinicalProvider,
+      canReadConfidentialNotes: updated.canReadConfidentialNotes,
       defaultModules: updated.defaultModules,
     });
   } catch (error) {

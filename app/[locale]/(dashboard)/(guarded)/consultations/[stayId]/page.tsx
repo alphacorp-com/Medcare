@@ -53,6 +53,7 @@ export default function ConsultationWorkspacePage() {
   const diagnosisError = useDiagnosisErrorMessage();
   const ta = useTranslations("admissions");
   const tc = useTranslations("common");
+  const trec = useTranslations("record");
   const router = useRouter();
   const { stayId } = useParams<{ stayId: string }>();
   const { data: session } = useSession();
@@ -66,6 +67,7 @@ export default function ConsultationWorkspacePage() {
   const [medicalActs, setMedicalActs] = useState<MedicalActOption[]>([]);
 
   const [noteTitle, setNoteTitle] = useState("");
+  const [noteConfidential, setNoteConfidential] = useState(false);
   const [noteContent, setNoteContent] = useState("");
   // Coded diagnoses (ICD-10): the principal one is required to sign (RMA3 causes of consultation).
   const [diagnoses, setDiagnoses] = useState<DiagnosisDraft[]>([]);
@@ -220,6 +222,7 @@ export default function ConsultationWorkspacePage() {
           authorId: session.user.id,
           title: noteTitle.trim() || null,
           content: noteContent.trim(),
+          isConfidential: noteConfidential,
           isSigned: true,
           signedAt: now,
           signedBy: session.user.id,
@@ -453,6 +456,15 @@ export default function ConsultationWorkspacePage() {
               disabled={readOnly}
               className="min-h-[280px] w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-400 disabled:bg-slate-50"
             />
+            {!readOnly && (
+              <label className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50/60 p-2.5 text-xs cursor-pointer">
+                <input type="checkbox" checked={noteConfidential} onChange={(e) => setNoteConfidential(e.target.checked)} className="mt-0.5 rounded border-slate-300 text-amber-600 focus:ring-amber-500" />
+                <span>
+                  <span className="font-semibold text-slate-800">{trec("confidential_label")}</span>
+                  <span className="block text-[11px] text-slate-500">{trec("confidential_hint")}</span>
+                </span>
+              </label>
+            )}
             <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-3 space-y-2">
               <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{t("diagnoses_title")}</h3>
               <DiagnosisEditor value={diagnoses} onChange={setDiagnoses} required={!readOnly} disabled={readOnly} />
@@ -483,9 +495,10 @@ export default function ConsultationWorkspacePage() {
                     <p className="text-xs text-slate-400">
                       {format(new Date(record.createdAt), "dd/MM/yyyy HH:mm")}
                       {record.type === "complementary_note" && <span className="ml-2 rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-semibold text-blue-700">{t("complementary_note")}</span>}
+                      {record.isConfidential && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">{trec("confidential_badge")}</span>}
                     </p>
                     {record.title && <p className="font-medium text-slate-800">{record.title}</p>}
-                    <p className="text-slate-700 whitespace-pre-wrap">{record.content}</p>
+                    {record.contentHidden ? <p className="italic text-slate-400">{trec("confidential_hidden")}</p> : <p className="text-slate-700 whitespace-pre-wrap">{record.content}</p>}
                   </li>
                 ))}
               </ul>

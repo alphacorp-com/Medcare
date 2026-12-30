@@ -86,6 +86,7 @@ export function PatientTabs({
 }: PatientTabsProps) {
   const t = useTranslations('patients');
   const tc = useTranslations('common');
+  const trec = useTranslations('record');
   const trx = useTranslations('pharmacy');
   const trad = useTranslations('radiology');
   const tdp = useTranslations('diseasePrograms');
@@ -278,7 +279,10 @@ export function PatientTabs({
                         {rec.type}
                       </span>
                     </td>
-                    <td className="px-4 py-3">{rec.title || '—'}</td>
+                    <td className="px-4 py-3">
+                      {rec.title || '—'}
+                      {rec.isConfidential && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">{trec('confidential_badge')}</span>}
+                    </td>
                     <td className="px-4 py-3">{rec.stay?.stayNumber || '—'}</td>
                     <td className="px-4 py-3">
                       <span className={cn("px-2 py-0.5 rounded text-[10px] uppercase font-semibold",
