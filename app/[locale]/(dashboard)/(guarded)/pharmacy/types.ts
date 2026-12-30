@@ -42,6 +42,7 @@ export type InventoryRow = {
   threshold: number;
   unit: string;
   unitPrice: number | null;
+  articleType: "medication" | "consumable" | "reagent" | "supply" | null;
   isActive: boolean;
   storageLocationId: string | null;
   supplierId: string | null;

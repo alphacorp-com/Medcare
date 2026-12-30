@@ -4,6 +4,7 @@ import { parsePagination } from "@/lib/pagination";
 import { isExpired } from "@/lib/stock/fefo";
 import { parseCount, parseLoss, parseReceipt, parseTransfer } from "@/lib/stock/input";
 import { StockError, consumeStock, countLot, receiveStock, stockErrorResponse, transferStock } from "@/lib/stock/movements";
+import { MANAGED_BY_LOGISTICS, STOCK_MOVEMENT_KINDS, type StockMovementKind } from "@/lib/stock/pharmacy-scope";
 import { plainQuantities } from "@/lib/stock/quantity";
 
 // Reading and recording the movements of one article, shared by the Pharmacy and Logistics
@@ -80,11 +81,13 @@ export async function listArticleMovements(tenantId: string, id: string, searchP
 //     | { kind: "transfer", lotId, toLocationId, quantity, reason?, occurredAt? }
 //     | { kind: "count", lotId, countedQuantity, reason }
 // Every quantity is validated server-side and applied by lib/stock in one transaction.
+// `allowedKinds`: the kinds this caller may record (all when omitted); another known kind is refused (403).
 export async function recordArticleMovement(
   { tenantId, userId }: { tenantId: string; userId: string },
   itemId: string,
   request: Request,
-  defaultLocationId?: string | null
+  defaultLocationId?: string | null,
+  allowedKinds?: readonly StockMovementKind[]
 ) {
   const actor = { tenantId, userId };
   const body = await request.json().catch(() => null);
@@ -92,6 +95,9 @@ export async function recordArticleMovement(
     return NextResponse.json({ error: "Invalid body", success: false }, { status: 400 });
   }
   const input = { ...(body as Record<string, unknown>) };
+  if (allowedKinds && (STOCK_MOVEMENT_KINDS as readonly unknown[]).includes(input.kind) && !(allowedKinds as readonly unknown[]).includes(input.kind)) {
+    return NextResponse.json({ error: MANAGED_BY_LOGISTICS, code: MANAGED_BY_LOGISTICS, success: false }, { status: 403 });
+  }
   // Receipts and losses that name no depot go to the caller's default one.
   if (defaultLocationId && (input.kind === "receipt" || (input.kind === "loss" && !input.lotId)) && !input.locationId) {
     input.locationId = defaultLocationId;

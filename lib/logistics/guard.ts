@@ -7,6 +7,9 @@ import type { ModuleAction } from "@/types/next-auth";
 
 export const LOGISTICS_MODULE = "MODULE_LOGISTICS";
 
+// Whether the facility runs Logistics (licence), whatever the caller's own rights.
+export const isLogisticsActive = (tenantId: string) => isModuleActiveForTenant(tenantId, LOGISTICS_MODULE);
+
 // Guard of every Logistics route (docs/adr/0004). The licence is checked on its own: the module
 // permission check lets the facility administrator through, licensed or not.
 export async function logisticsGuard(action: ModuleAction) {
@@ -17,6 +20,6 @@ export async function logisticsGuard(action: ModuleAction) {
   if (!permission.ok) return refuse(permission.error, permission.status);
   const tenantId = session.user.tenantId;
   if (!tenantId) return refuse("A facility account is required", 403);
-  if (!(await isModuleActiveForTenant(tenantId, LOGISTICS_MODULE))) return refuse("module_not_licensed", 403);
+  if (!(await isLogisticsActive(tenantId))) return refuse("module_not_licensed", 403);
   return { ok: true as const, tenantId, userId: session.user.id };
 }

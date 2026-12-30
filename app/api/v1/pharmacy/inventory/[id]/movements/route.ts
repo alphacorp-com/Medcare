@@ -3,6 +3,8 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { requireModulePermission } from "@/lib/permissions";
 import { listArticleMovements, recordArticleMovement } from "@/lib/stock/movement-request";
+import { isLogisticsActive } from "@/lib/logistics/guard";
+import { pharmacyMovementKinds } from "@/lib/stock/pharmacy-scope";
 
 // ── GET /api/v1/pharmacy/inventory/:id/movements?page=&pageSize= ───────────
 // The article's lots still in stock per depot (FEFO order, expired ones flagged), its open
@@ -58,7 +60,9 @@ export async function POST(
       return NextResponse.json({ error: "A facility account is required", success: false }, { status: 403 });
     }
     const { id } = await params;
-    return await recordArticleMovement({ tenantId, userId: session.user.id }, id, request);
+    // With Logistics, the Pharmacy only records losses (docs/adr/0007).
+    const kinds = pharmacyMovementKinds(await isLogisticsActive(tenantId));
+    return await recordArticleMovement({ tenantId, userId: session.user.id }, id, request, undefined, kinds);
   } catch (error) {
     console.error("[POST /api/v1/pharmacy/inventory/:id/movements]", error);
     return NextResponse.json({ error: "Failed to record stock movement", success: false }, { status: 500 });
