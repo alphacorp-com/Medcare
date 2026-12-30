@@ -12,6 +12,8 @@ interface PharmacyHeaderProps {
   onAddMedication: () => void;
   onExportRx: () => void;
   onExportInventory: () => void;
+  // The facility runs Logistics: articles are created there (docs/adr/0007).
+  managedByLogistics: boolean;
 }
 
 export function PharmacyHeader({
@@ -19,7 +21,8 @@ export function PharmacyHeader({
   onTabChange,
   onAddMedication,
   onExportRx,
-  onExportInventory
+  onExportInventory,
+  managedByLogistics,
 }: PharmacyHeaderProps) {
   const t = useTranslations('pharmacy');
   const ts = useTranslations('stock');
@@ -53,7 +56,7 @@ export function PharmacyHeader({
               )}
             >
               <Package className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-              <span className="truncate">{t('inventory_tab')}</span>
+              <span className="truncate">{t(managedByLogistics ? 'pharmacy_stock_tab' : 'inventory_tab')}</span>
             </button>
             <button
               onClick={() => onTabChange("report")}
@@ -89,7 +92,7 @@ export function PharmacyHeader({
           <FileDown className="mr-2 h-4 w-4" />
           {tab === "prescriptions" ? t('export_prescriptions') : t('export_inventory')}
         </Button>
-        {tab === "inventory" && (
+        {tab === "inventory" && !managedByLogistics && (
           <Button className="h-9 w-full text-[11px] bg-blue-600 hover:bg-blue-700 shadow-sm sm:w-auto" onClick={onAddMedication}>
             <Plus className="mr-2 h-4 w-4" /> {t('add_medication')}
           </Button>

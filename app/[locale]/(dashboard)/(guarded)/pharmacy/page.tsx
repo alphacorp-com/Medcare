@@ -18,7 +18,7 @@ import { InventoryTab } from "./_components/InventoryTab";
 import { RxDetailSheet } from "./_components/RxDetailSheet";
 import { useUrlTab } from "@/hooks/use-url-tab";
 import { AddMedicationSheet, EditMedicationSheet, useInventoryReferences } from "./_components/InventorySheets";
-import { LossSheet, ReceiptSheet, StockDetailSheet, TransferSheet } from "./_components/StockSheets";
+import { LossSheet, ReceiptSheet, StockDetailSheet, StockSheetsContext, TransferSheet } from "./_components/StockSheets";
 import { StockReportTab } from "./_components/StockReportTab";
 import { useStockErrorMessage } from "@/components/shared/use-stock-error-message";
 
@@ -75,10 +75,13 @@ function PharmacyPageContent() {
   const prescriptions = rxQuery.data?.data ?? [];
   const inventoryQuery = useQuery({
     queryKey: ["pharmacy", "inventory"],
-    queryFn: () => apiFetch<{ data: InventoryRow[] }>("/api/v1/pharmacy/inventory"),
+    queryFn: () => apiFetch<{ data: InventoryRow[]; managedByLogistics?: boolean }>("/api/v1/pharmacy/inventory"),
     enabled: hasModule("MODULE_PHARMACY"),
   });
   const inventory = inventoryQuery.data?.data ?? [];
+  // The facility runs Logistics: receipts, transfers, counts and new articles are done there. The
+  // routes refuse them (403); this only adapts the screen.
+  const managedByLogistics = inventoryQuery.data?.managedByLogistics === true;
 
   // The open prescription is loaded by id (?id= on the list API), so a dashboard link
   // (?rx=<id>) or an update that moves it to another tab never loses it.
@@ -256,6 +259,7 @@ function PharmacyPageContent() {
         onAddMedication={() => { setMedError(null); setIsAddMedOpen(true); }}
         onExportRx={handleExportRx}
         onExportInventory={handleExportInventory}
+        managedByLogistics={managedByLogistics}
       />
 
       {/* Main Content */}
@@ -286,6 +290,8 @@ function PharmacyPageContent() {
           inventory={inventory}
           search={invSearch}
           setSearch={setInvSearch}
+          managedByLogistics={managedByLogistics}
+          canOpenLogistics={hasModule("MODULE_LOGISTICS")}
           onReceipt={setReceiptItem}
           onLoss={setLossItem}
           onDetail={setDetailItem}
@@ -332,10 +338,12 @@ function PharmacyPageContent() {
         <AdverseReactionsTab inventory={inventory} canCreate={hasPermission("MODULE_PHARMACY", "create")} canUpdate={hasPermission("MODULE_PHARMACY", "update")} />
       )}
 
-      <ReceiptSheet item={receiptItem} suppliers={suppliers} locations={locations} onOpenChange={() => setReceiptItem(null)} />
-      <TransferSheet item={transferItem} locations={locations} onOpenChange={() => setTransferItem(null)} />
-      <LossSheet item={lossItem} onOpenChange={() => setLossItem(null)} />
-      <StockDetailSheet item={detailItem} onOpenChange={() => setDetailItem(null)} />
+      <StockSheetsContext.Provider value={{ articlesUrl: "/api/v1/pharmacy/inventory", queryKey: ["pharmacy", "inventory"], canCount: !managedByLogistics }}>
+        <ReceiptSheet item={receiptItem} suppliers={suppliers} locations={locations} onOpenChange={() => setReceiptItem(null)} />
+        <TransferSheet item={transferItem} locations={locations} onOpenChange={() => setTransferItem(null)} />
+        <LossSheet item={lossItem} onOpenChange={() => setLossItem(null)} />
+        <StockDetailSheet item={detailItem} onOpenChange={() => setDetailItem(null)} />
+      </StockSheetsContext.Provider>
     </div>
   );
 }

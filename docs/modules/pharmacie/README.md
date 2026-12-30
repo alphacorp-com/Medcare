@@ -40,6 +40,8 @@ Un lot est utilisable **jusqu'au jour de sa péremption inclus**, et périmé d�
 
 ## 👤 Procédures
 
+> **Si l'établissement utilise la Logistique** : créer un article, réceptionner une livraison, transférer entre dépôts et faire un inventaire se font dans la Logistique, plus ici. La Pharmacie garde la consultation, le prix de vente, les réglages des vaccins et du RMA 3, les pertes et le rapport mensuel. L'onglet s'appelle alors « Stock de la pharmacie » et signale « Prix manquant » sur les médicaments créés en Logistique sans prix de vente (ils seraient facturés 0). Voir l'[ADR 0007](../../adr/0007-stock-de-la-pharmacie-reduit-avec-la-logistique.md).
+
 ### Traiter une ordonnance
 1. **File des prescriptions → À valider** → ouvrez l'ordonnance.
 2. Vérifiez les lignes et leur disponibilité.

@@ -10,6 +10,8 @@ import { checkItemReferences } from "@/lib/stock/item-references";
 import { loadDispensableStock } from "@/lib/stock/availability";
 import { ensureDefaultLocation } from "@/lib/stock/locations";
 import { plainQuantities, toQuantity } from "@/lib/stock/quantity";
+import { isLogisticsActive } from "@/lib/logistics/guard";
+import { MANAGED_BY_LOGISTICS } from "@/lib/stock/pharmacy-scope";
 
 // Lots expiring within this many days are flagged in the inventory.
 const EXPIRY_WARNING_DAYS = 90;
@@ -33,7 +35,7 @@ export async function GET() {
       return NextResponse.json({ error: "A facility account is required", success: false }, { status: 403 });
     }
 
-    const [inventory, lots] = await Promise.all([
+    const [inventory, lots, managedByLogistics] = await Promise.all([
       prisma.medicationInventory.findMany({
         where: { isActive: true, tenantId },
         orderBy: { name: "asc" },
@@ -42,6 +44,7 @@ export async function GET() {
         where: { tenantId, quantity: { gt: 0 } },
         select: { itemId: true, expiryDate: true, quantity: true },
       }),
+      isLogisticsActive(tenantId),
     ]);
 
     const now = new Date();
@@ -67,7 +70,8 @@ export async function GET() {
       nearestExpiry: summary.get(item.id)?.nearestExpiry ?? null,
     }));
 
-    return NextResponse.json({ data, total: data.length, success: true });
+    // managedByLogistics: receipts, transfers, counts and new articles are then done in Logistics.
+    return NextResponse.json({ data, total: data.length, managedByLogistics, success: true });
   } catch (error) {
     console.error("[GET /api/v1/pharmacy/inventory]", error);
     return NextResponse.json({ error: "Failed to fetch inventory", success: false }, { status: 500 });
@@ -77,6 +81,7 @@ export async function GET() {
 // ── POST /api/v1/pharmacy/inventory ─────────────────────────────────────────
 // Creates an article with an empty stock: quantities only arrive through a receipt
 // (POST /api/v1/pharmacy/inventory/:id/movements), which records the lot and expiry.
+// Refused (403) when the facility runs Logistics: one catalogue, created there (docs/adr/0007).
 export async function POST(request: Request) {
   try {
     const session = await getServerSession(authOptions);
@@ -90,6 +95,10 @@ export async function POST(request: Request) {
     const tenantId = session.user.tenantId;
     if (!tenantId) {
       return NextResponse.json({ error: "A facility account is required", success: false }, { status: 403 });
+    }
+
+    if (await isLogisticsActive(tenantId)) {
+      return NextResponse.json({ error: MANAGED_BY_LOGISTICS, code: MANAGED_BY_LOGISTICS, success: false }, { status: 403 });
     }
 
     const body = await request.json().catch(() => null);

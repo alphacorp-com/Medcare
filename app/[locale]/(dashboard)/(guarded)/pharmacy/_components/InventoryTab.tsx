@@ -6,12 +6,18 @@ import { Button } from "@/components/ui/button";
 import { Search, AlertTriangle, BatteryWarning, CalendarClock } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { Link } from "@/i18n/routing";
+import { needsSalePrice } from "@/lib/stock/pharmacy-scope";
 import { InventoryRow } from "../types";
 
 interface InventoryTabProps {
   inventory: InventoryRow[];
   search: string;
   setSearch: (search: string) => void;
+  // The facility runs Logistics: receipts and transfers are done there (docs/adr/0007).
+  managedByLogistics: boolean;
+  // The user may open Logistics (shown as a link).
+  canOpenLogistics: boolean;
   onReceipt: (item: InventoryRow) => void;
   onLoss: (item: InventoryRow) => void;
   onDetail: (item: InventoryRow) => void;
@@ -23,6 +29,8 @@ export function InventoryTab({
   inventory,
   search,
   setSearch,
+  managedByLogistics,
+  canOpenLogistics,
   onReceipt,
   onLoss,
   onDetail,
@@ -34,7 +42,8 @@ export function InventoryTab({
   const tc = useTranslations('common');
   const format = useFormatter();
 
-  const [stockFilter, setStockFilter] = useState<'all' | 'low' | 'out' | 'expiry'>('all');
+  const [stockFilter, setStockFilter] = useState<'all' | 'low' | 'out' | 'expiry' | 'price'>('all');
+  const missingPrice = inventory.filter(needsSalePrice).length;
   const hasExpiryIssue = (item: InventoryRow) => item.expiredQuantity > 0 || item.expiringSoonQuantity > 0;
 
   const filteredInventory = inventory.filter(item => {
@@ -50,6 +59,7 @@ export function InventoryTab({
     if (stockFilter === 'low' && item.stock >= item.threshold) return false;
     if (stockFilter === 'out' && item.stock > 0) return false;
     if (stockFilter === 'expiry' && !hasExpiryIssue(item)) return false;
+    if (stockFilter === 'price' && !needsSalePrice(item)) return false;
 
     return true;
   });
@@ -92,6 +102,21 @@ export function InventoryTab({
         </div>
       </div>
 
+      {managedByLogistics && (
+        <div className="rounded border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-900">
+          <p>
+            {t('managed_by_logistics_notice')}{" "}
+            {canOpenLogistics && <Link href="/logistics" className="font-semibold underline">{t('open_logistics')}</Link>}
+          </p>
+          {missingPrice > 0 && (
+            <p className="mt-1 text-amber-800">
+              {t('price_missing_notice', { count: missingPrice })}{" "}
+              <button type="button" className="font-semibold underline" onClick={() => setStockFilter('price')}>{t('price_missing_show')}</button>
+            </p>
+          )}
+        </div>
+      )}
+
       <div className="flex-1 flex flex-col bg-white rounded border border-slate-200 shadow-sm overflow-hidden">
         <div className="p-2 border-b border-slate-200 bg-slate-50 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative w-full sm:w-80">
@@ -109,6 +134,9 @@ export function InventoryTab({
             <button onClick={() => setStockFilter("low")} className={cn("px-2 py-1 rounded text-[10px] uppercase font-bold sm:px-3", stockFilter === "low" ? "bg-white shadow-sm text-slate-700" : "text-slate-500 hover:text-slate-700")}>{t('stock_filter_low')}</button>
             <button onClick={() => setStockFilter("out")} className={cn("px-2 py-1 rounded text-[10px] uppercase font-bold sm:px-3", stockFilter === "out" ? "bg-white shadow-sm text-slate-700" : "text-slate-500 hover:text-slate-700")}>{t('stock_filter_out')}</button>
             <button onClick={() => setStockFilter("expiry")} className={cn("px-2 py-1 rounded text-[10px] uppercase font-bold sm:px-3", stockFilter === "expiry" ? "bg-white shadow-sm text-slate-700" : "text-slate-500 hover:text-slate-700")}>{ts('expiry_filter')}</button>
+            {managedByLogistics && missingPrice > 0 && (
+              <button onClick={() => setStockFilter("price")} className={cn("px-2 py-1 rounded text-[10px] uppercase font-bold sm:px-3", stockFilter === "price" ? "bg-white shadow-sm text-slate-700" : "text-slate-500 hover:text-slate-700")}>{t('price_missing')}</button>
+            )}
           </div>
         </div>
         <div className="flex-1 overflow-x-auto">
@@ -137,6 +165,9 @@ export function InventoryTab({
                   <td className="px-3 py-3 text-slate-600 sm:px-4">{item.category}</td>
                   <td className="px-3 py-3 text-right font-mono font-medium sm:px-4">
                     {item.unitPrice ? item.unitPrice.toLocaleString() : '—'} <span className="text-[10px] text-slate-400 ml-0.5">XAF</span>
+                    {managedByLogistics && needsSalePrice(item) && (
+                      <span className="mt-0.5 block w-fit ml-auto rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold font-sans text-amber-800">{t('price_missing')}</span>
+                    )}
                   </td>
                   <td className="px-3 py-3 text-right font-mono font-medium sm:px-4">
                     {item.stock} <span className="text-slate-400 text-[10px] ml-1">{item.unit}</span>
@@ -172,9 +203,9 @@ export function InventoryTab({
                     </span>
                   </td>
                   <td className="px-3 py-3 text-right space-x-2 whitespace-nowrap sm:px-4">
-                    <button className="text-blue-600 hover:underline font-medium text-[10px] sm:text-xs" onClick={() => onReceipt(item)}>{ts('receipt_action')}</button>
+                    {!managedByLogistics && <button className="text-blue-600 hover:underline font-medium text-[10px] sm:text-xs" onClick={() => onReceipt(item)}>{ts('receipt_action')}</button>}
                     <button className="text-red-600 hover:underline font-medium text-[10px] sm:text-xs" onClick={() => onLoss(item)}>{ts('loss_action')}</button>
-                    <button className="text-slate-600 hover:underline font-medium text-[10px] sm:text-xs" onClick={() => onTransfer(item)}>{ts('transfer_action')}</button>
+                    {!managedByLogistics && <button className="text-slate-600 hover:underline font-medium text-[10px] sm:text-xs" onClick={() => onTransfer(item)}>{ts('transfer_action')}</button>}
                     <button className="text-slate-600 hover:underline font-medium text-[10px] sm:text-xs" onClick={() => onDetail(item)}>{ts('detail_action')}</button>
                     <button className="text-slate-500 hover:text-slate-800 hover:underline font-medium text-[10px] sm:text-xs" onClick={() => onEdit(item)}>{tc('edit')}</button>
                   </td>

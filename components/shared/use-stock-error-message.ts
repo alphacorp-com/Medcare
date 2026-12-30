@@ -37,6 +37,7 @@ const STOCK_ERROR_CODES = [
   "unknown_storage_location",
   "unknown_supplier",
   "unknown_vaccine_antigen",
+  "managed_by_logistics",
 ] as const;
 
 // Translates a stock error from a response body ({ code, available?, item? }) or from an

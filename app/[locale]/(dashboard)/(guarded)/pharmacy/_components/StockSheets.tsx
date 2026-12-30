@@ -25,6 +25,8 @@ export interface StockSheetsTarget {
   articlesUrl: string;
   queryKey: readonly string[];
   defaultDepot?: { option: string; badge: string };
+  // false: lots are shown without the count action (the Pharmacy when Logistics runs the inventories).
+  canCount?: boolean;
 }
 
 export const StockSheetsContext = createContext<StockSheetsTarget>({ articlesUrl: "/api/v1/pharmacy/inventory", queryKey: ["pharmacy", "inventory"] });
@@ -407,7 +409,7 @@ export function StockDetailSheet({ item, onOpenChange }: { item: InventoryRow | 
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const query = useLotsAndMovements(item, page, pageSize);
-  const { defaultDepot } = useContext(StockSheetsContext);
+  const { defaultDepot, canCount = true } = useContext(StockSheetsContext);
   const lots = query.data?.lots ?? [];
   const movements = query.data?.data ?? [];
   const date = (iso: string | null, withTime = false) =>
@@ -442,7 +444,7 @@ export function StockDetailSheet({ item, onOpenChange }: { item: InventoryRow | 
                           <th className="px-3 py-2">{t("location")}</th>
                           <th className="px-3 py-2">{t("expiry_date")}</th>
                           <th className="px-3 py-2 text-right">{t("quantity")}</th>
-                          <th className="px-3 py-2 text-right">{t("count_column")}</th>
+                          {canCount && <th className="px-3 py-2 text-right">{t("count_column")}</th>}
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
@@ -460,7 +462,7 @@ export function StockDetailSheet({ item, onOpenChange }: { item: InventoryRow | 
                               {lot.isExpired && <span className="ml-2 rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-bold text-red-700">{t("expired_badge")}</span>}
                             </td>
                             <td className="px-3 py-2 text-right font-mono font-semibold">{lot.quantity}</td>
-                            <td className="px-3 py-2 text-right">{item && <CountRow key={`${lot.id}:${lot.quantity}`} item={item} lot={lot} />}</td>
+                            {canCount && <td className="px-3 py-2 text-right">{item && <CountRow key={`${lot.id}:${lot.quantity}`} item={item} lot={lot} />}</td>}
                           </tr>
                         ))}
                       </tbody>
