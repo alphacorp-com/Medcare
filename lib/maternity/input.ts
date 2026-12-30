@@ -15,14 +15,33 @@ type Body = Record<string, unknown>;
 const isBody = (b: unknown): b is Body => typeof b === "object" && b !== null && !Array.isArray(b);
 const bool = (v: unknown) => v === true;
 
-// A date ("YYYY-MM-DD", noon UTC) or a date-time; absent → `fallback`. Never in the future
-// (5 min of clock skew tolerated).
-export function parseEventDate(value: unknown, now: Date, fallback: Date | null = now): Date | null | "invalid" {
+// Where "today" is decided for a date typed without an hour. Same value as the default of
+// Tenant.timezone; the facility's own setting is not read here (this module is pure).
+export const FACILITY_TIME_ZONE = "Africa/Douala";
+
+const CLOCK_SKEW_MS = 5 * 60_000;
+const localDay = (at: Date, timeZone: string) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(at);
+
+// A date ("YYYY-MM-DD") or a date-time; absent → `fallback`. Never after today / now (5 min of
+// clock skew tolerated on a date-time).
+// A date is kept at noon UTC. Today's date typed before noon UTC would then lie in the future:
+// it is recorded at the current instant instead, so that it is accepted and still sorts after
+// what was recorded earlier in the day.
+export function parseEventDate(value: unknown, now: Date, fallback: Date | null = now, timeZone = FACILITY_TIME_ZONE): Date | null | "invalid" {
   if (value === undefined || value === null || value === "") return fallback;
   if (typeof value !== "string") return "invalid";
-  const at = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T12:00:00Z`) : new Date(value);
-  if (Number.isNaN(at.getTime()) || at.getTime() > now.getTime() + 5 * 60_000) return "invalid";
-  return at;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    const at = new Date(value);
+    return Number.isNaN(at.getTime()) || at.getTime() > now.getTime() + CLOCK_SKEW_MS ? "invalid" : at;
+  }
+  const noon = new Date(`${value}T12:00:00Z`);
+  if (Number.isNaN(noon.getTime()) || value > localDay(now, timeZone)) return "invalid";
+  if (noon.getTime() <= now.getTime()) return noon;
+  // Today before noon UTC. Just after midnight in the facility, the UTC day has not turned yet:
+  // the start of the typed day keeps its date (at most the zone's offset ahead of now).
+  const dayStart = new Date(`${value}T00:00:00Z`);
+  return dayStart.getTime() > now.getTime() ? dayStart : now;
 }
 
 function optionalText(value: unknown, max: number): string | null | "invalid" {
