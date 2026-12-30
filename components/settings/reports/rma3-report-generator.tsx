@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { RmaNotice } from "@/components/rma/rma-notice";
 import { Loader2, Download, FileText } from "lucide-react";
 
 function previousMonthPeriod(now: Date = new Date()): string {
@@ -68,6 +69,8 @@ export function Rma3ReportGenerator() {
             <p className="text-xs text-slate-500 mt-1">{t("description")}</p>
           </div>
         </div>
+
+        <RmaNotice period={period} />
 
         <div className="flex items-end gap-3 flex-wrap">
           <div className="flex flex-col gap-1">

@@ -4523,3 +4523,40 @@ model ArticleBarcode {
   @@map("article_barcodes")
   @@schema("tenant_template")
 }
+
+// National monthly report (RMA) filed by the facility: lib/rma/facility.ts.
+enum FacilityCategory {
+  general_hospital
+  central_hospital
+  regional_hospital
+  district_hospital
+  cma
+  csi
+  other
+
+  @@schema("tenant_template")
+}
+
+enum RmaType {
+  rma1
+  rma2
+  rma3
+
+  @@schema("tenant_template")
+}
+
+// Append-only: a change adds a line, so past months keep the form they were filed with.
+model RmaAssignment {
+  id            String           @id @default(uuid()) @db.Uuid
+  tenantId      String           @map("tenant_id") @db.Uuid
+  category      FacilityCategory
+  rmaType       RmaType          @map("rma_type")
+  // First month "YYYYMM" the choice applies to.
+  effectiveFrom String           @map("effective_from") @db.Char(6)
+  createdById   String           @map("created_by_id") @db.Uuid
+  createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([tenantId, effectiveFrom])
+  @@map("rma_assignments")
+  @@schema("tenant_template")
+}

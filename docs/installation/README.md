@@ -65,7 +65,8 @@ l'établissement et son premier administrateur.
 👤 **Procédure**
 1. Ouvrez `https://<votre-domaine>/setup`.
 2. Saisissez le **secret client** AlphaCorp (`ONPREM_LICENSE_CLIENT_SECRET`), le nom de
-   l'établissement et les informations du premier administrateur.
+   l'établissement, sa **catégorie MINSANTE** avec le RMA à transmettre (ou « Decide later », puis
+   **Paramètres → Catégorie et RMA**) et les informations du premier administrateur.
 3. Validez, puis connectez-vous avec ce compte.
 4. Activez la licence : **Paramètres → Licence** (voir [Licence](../licence/README.md)).
 5. Configurez l'établissement : **Paramètres → Organisation**, puis les rôles, les utilisateurs et

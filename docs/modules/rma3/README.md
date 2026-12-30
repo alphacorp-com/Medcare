@@ -46,6 +46,22 @@ Le **RMA3** est le rapport mensuel d'activités des formations sanitaires du MIN
 
 ## 👤 Procédures
 
+### Choisir le RMA de l'établissement (administrateur, une fois)
+**Paramètres → Catégorie et RMA** (ou dès l'installation) : choisissez la catégorie, vérifiez le RMA
+proposé, puis le mois à partir duquel il s'applique.
+
+| Catégorie | RMA proposé |
+|---|---|
+| Hôpital général, central ou régional | RMA 1 |
+| Hôpital de district, CMA | RMA 2 |
+| CSI | RMA 3 |
+| Autre | à demander au district de santé |
+
+- MedCare ne produit que le **RMA 3**. Pour un autre RMA, un avertissement s'affiche et rien ne part
+  vers DHIS2.
+- Un changement s'ajoute à l'historique : les mois précédents gardent leur formulaire.
+- Un choix qui toucherait un mois **validé** est refusé : rouvrez le mois ou choisissez-en un plus tardif.
+
 ### Renseigner l'identification MINSANTE (une fois, puis à mettre à jour)
 **RMA3 → Identification MINSANTE** : région, département, arrondissement, district de santé, aire
 de santé, responsable de la formation sanitaire, gestionnaire des données et son téléphone,

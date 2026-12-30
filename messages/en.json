@@ -1148,6 +1148,8 @@
           "dhis2_target_missing": "The DHIS2 organisation unit or data set is missing.",
           "nothing_mapped": "No cell is linked to DHIS2: import the mappings first.",
           "rma3_period_not_validated": "The monthly form must be validated before a real push.",
+          "rma_type_not_configured": "Choose the facility's RMA first (Settings → Category and RMA).",
+          "rma_type_not_available": "The facility does not file the RMA 3 for this month: sending is blocked.",
           "invalid_csv": "Invalid file.",
           "csv_too_large": "File too large.",
           "invalid_mapping_file": "The mapping file contains errors.",
@@ -1210,6 +1212,7 @@
       "groupImaging": "Imaging",
       "groupDiseasePrograms": "Disease Programs",
       "groupReports": "Reports",
+      "rma": "Category and RMA",
       "rma3Report": "RMA3 Report",
       "admissionTypes": "Admission Types",
       "appointmentTypes": "Appointment Types",
@@ -1681,6 +1684,57 @@
     "not_found": "Account Not Found",
     "not_found_desc": "The user you are looking for does not exist or has been removed.",
     "authorized": "Modules Authorized",
+    "rma": {
+      "title": "Facility category and RMA",
+      "description": "The Ministry of Health's monthly activity report (RMA) depends on the facility's category. This choice decides whether MedCare may send the report to DHIS2.",
+      "current": "In force this month",
+      "none": "No RMA chosen",
+      "category": "Category",
+      "rma_type": "Form to file",
+      "effective_from": "From month",
+      "proposed": "Proposed from the category (Ministry of Health guide, March 2017). Change it if your health district requires another one.",
+      "ask_district": "Ask your health district which RMA the facility must file.",
+      "not_available_hint": "MedCare does not produce this form yet: sending to DHIS2 will be blocked for the months concerned.",
+      "effective_hint": "Earlier months keep their form.",
+      "choose": "Choose…",
+      "save": "Save",
+      "saved": "Choice saved",
+      "load_error": "The facility's RMA could not be read.",
+      "confirm": "Apply {type} from {month}?",
+      "confirm_desc": "This choice is kept in the history. To correct it, record a new one.",
+      "history": "History",
+      "recorded_on": "Recorded on",
+      "status": "In MedCare",
+      "available": "Available",
+      "not_available": "Not available yet",
+      "configure": "Choose the RMA",
+      "categories": {
+        "general_hospital": "General hospital",
+        "central_hospital": "Central hospital",
+        "regional_hospital": "Regional hospital",
+        "district_hospital": "District hospital",
+        "cma": "Sub-divisional medical centre (CMA)",
+        "csi": "Integrated health centre (CSI)",
+        "other": "Other"
+      },
+      "types": {
+        "rma1": "RMA 1",
+        "rma2": "RMA 2",
+        "rma3": "RMA 3"
+      },
+      "block": {
+        "rma_type_not_configured": "No RMA is chosen for this month: MedCare shows the RMA 3 but does not send it to DHIS2.",
+        "rma_type_not_available": "The facility does not file the RMA 3 for this month, and MedCare does not produce its form yet. These are RMA 3 figures: do not submit them as the official report."
+      },
+      "errors": {
+        "invalid_category": "Invalid category.",
+        "invalid_rma_type": "Choose an RMA.",
+        "invalid_effective_from": "Invalid month (at most 12 months ahead).",
+        "invalid_body": "Invalid request.",
+        "periods_validated": "This choice would change the form of months already validated ({periods}). Reopen them first, or choose a later month.",
+        "save_failed": "Could not save, try again."
+      }
+    },
     "rma3Mapping": {
       "title": "RMA3: ICD-10 mapping",
       "description": "Which ICD-10 codes feed each rubric of the RMA3: causes of consultation, hospitalization and death (V.3-V.5) and the morbidity sections (cancers, PCIMNE, non-communicable diseases, mental health, eye, oral/ENT, NTDs).",
@@ -3537,6 +3591,11 @@
       "isSystemAdmin": "Administrator",
       "isClinicalProvider": "Clinical provider",
       "icd10Ranges": "ICD-10 codes",
+      "category": "Category",
+      "rmaType": "RMA",
+      "effectiveFrom": "From month",
+      "previousCategory": "Previous category",
+      "previousRmaType": "Previous RMA",
       "order": "Order",
       "label": "Label"
     },
@@ -3687,6 +3746,9 @@
         "period_reopen": "Reopened the RMA3 monthly form",
         "identification_update": "Updated the MINSANTE identification",
         "civil_declaration_create": "Recorded a civil registration declaration"
+      },
+      "rma": {
+        "assignment_create": "Chose the facility's RMA"
       },
       "report": {
         "rma3_generate": "Generated the RMA3 report"

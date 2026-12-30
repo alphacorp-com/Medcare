@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { useConfirm } from "@/components/providers/confirm-provider";
+import { RmaBlockNotice } from "@/components/rma/rma-notice";
+import type { RmaBlock } from "@/lib/rma/facility";
 
 const API = "/api/v1/settings/dhis2/rma3";
 const MAX_FILE_BYTES = 3_000_000; // same ceiling as the server (3,000,000 characters)
@@ -14,6 +16,7 @@ const MAX_FILE_BYTES = 3_000_000; // same ceiling as the server (3,000,000 chara
 interface Rma3Summary {
   period: string;
   manualStatus: string;
+  rmaBlock: RmaBlock | null;
   target: { dataSetId: string; orgUnitId: string; hasCredentials: boolean } | null;
   values: number;
   toSend: number;
@@ -226,7 +229,7 @@ export function Dhis2Rma3Panel({ hasPassword, onSent }: { hasPassword: boolean; 
     }
   };
 
-  const canExport = Boolean(summary?.target?.orgUnitId && summary.toSend > 0);
+  const canExport = Boolean(summary?.target?.orgUnitId && summary.toSend > 0 && !summary.rmaBlock);
   const canPush = canExport && Boolean(summary?.target?.dataSetId) && hasPassword;
   const isBusy = busy !== null;
 
@@ -257,6 +260,7 @@ export function Dhis2Rma3Panel({ hasPassword, onSent }: { hasPassword: boolean; 
 
       {summary && (
         <>
+          {summary.rmaBlock && <RmaBlockNotice block={summary.rmaBlock} />}
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant={summary.manualStatus === "validated" ? "default" : "outline"}>
               {summary.manualStatus === "validated" ? t("dhis2.rma3.form_validated") : t("dhis2.rma3.form_open")}
