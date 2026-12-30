@@ -102,6 +102,10 @@ export async function GET(
         prescriptions: {
           orderBy: { prescribedAt: "desc" },
         },
+        // Doses given, refused or not given on this stay (voided entries included, flagged).
+        medicationAdministrations: {
+          orderBy: { administeredAt: "desc" },
+        },
         examRequests: {
           orderBy: { requestedAt: "desc" },
           include: { results: { orderBy: { createdAt: "desc" }, take: 1, include: { addenda: { orderBy: { createdAt: "asc" }, select: { id: true, text: true, authorId: true, createdAt: true } } } } },
@@ -142,6 +146,7 @@ export async function GET(
             in: Array.from(new Set([
               ...stay.medicalRecords.map((record) => record.authorId),
               ...stay.prescriptions.map((rx) => rx.prescriberId),
+              ...stay.medicationAdministrations.flatMap((dose) => [dose.recordedById, dose.voidedById]),
               ...stay.examRequests.flatMap((exam) => [exam.prescriberId, exam.results[0]?.performerId, exam.results[0]?.validatedBy, ...(exam.results[0]?.addenda ?? []).map((a) => a.authorId)]),
               stay.attendingDoctorId,
             ].filter((userId): userId is string => Boolean(userId)))),

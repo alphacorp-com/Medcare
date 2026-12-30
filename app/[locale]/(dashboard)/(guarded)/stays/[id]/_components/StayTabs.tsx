@@ -19,6 +19,7 @@ import { format } from "date-fns";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { StayDetail, StayExamRequest } from "../types";
 import { ExamResultSheet, getValidatedResult } from "@/components/shared/exam-result-sheet";
+import { AdministrationDialog, AdministrationHistory, LineAdministration, useAdministrationRights, type AdministrationTarget } from "./MedicationAdministrations";
 
 interface StayTabsProps {
   stay: StayDetail;
@@ -27,6 +28,8 @@ interface StayTabsProps {
   onCompleteOrder: (orderId: string) => void;
   onCancelOrder: (orderId: string) => void;
   getDoctorName: (id: string) => string;
+  // Reloads the stay after a dose was recorded or voided.
+  onStayChanged: () => void;
 }
 
 const LAB_RADIO_TYPES = ["biology", "radiology"];
@@ -62,10 +65,12 @@ function buildTimeline(stay: StayDetail, t: (key: string, values?: Record<string
   return events.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 }
 
-export function StayTabs({ stay, onPrescriptionOpen, onOrderOpen, onCompleteOrder, onCancelOrder, getDoctorName }: StayTabsProps) {
+export function StayTabs({ stay, onPrescriptionOpen, onOrderOpen, onCompleteOrder, onCancelOrder, getDoctorName, onStayChanged }: StayTabsProps) {
   const t = useTranslations('admissions');
   const tc = useTranslations('common');
   const [viewedOrder, setViewedOrder] = useState<StayExamRequest | null>(null);
+  const [administrationTarget, setAdministrationTarget] = useState<AdministrationTarget | null>(null);
+  const { canRecord, canVoid } = useAdministrationRights(stay);
 
   return (
     <div className="lg:col-span-9 flex flex-col bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
@@ -165,7 +170,8 @@ export function StayTabs({ stay, onPrescriptionOpen, onOrderOpen, onCompleteOrde
                         <td className="px-6 py-5">
                           <div className="flex flex-col gap-2">
                             {rx.items?.map((item, idx) => (
-                              <div key={idx} className="flex items-center gap-2">
+                              <div key={idx} className="space-y-1">
+                              <div className="flex items-center gap-2">
                                 <div className="h-1.5 w-1.5 rounded-full bg-blue-400" />
                                 <span className="font-bold text-slate-900">{item.drug}</span>
                                 <span className="text-slate-400">—</span>
@@ -173,6 +179,8 @@ export function StayTabs({ stay, onPrescriptionOpen, onOrderOpen, onCompleteOrde
                                 <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-600 text-[10px] font-bold">{item.frequency} {t('per_day')}</span>
                                 <span className="text-slate-400">/</span>
                                 <span className="text-slate-600 font-medium">{t('during')} {item.duration} {t('days')}</span>
+                              </div>
+                              <LineAdministration stay={stay} target={{ prescription: rx, lineIndex: idx }} canRecord={canRecord} onRecord={setAdministrationTarget} />
                               </div>
                             ))}
                           </div>
@@ -196,7 +204,11 @@ export function StayTabs({ stay, onPrescriptionOpen, onOrderOpen, onCompleteOrde
                   )}
                 </tbody>
               </table>
+              <AdministrationHistory stay={stay} canVoid={canVoid} onChanged={onStayChanged} />
             </ScrollArea>
+            {administrationTarget && (
+              <AdministrationDialog stay={stay} target={administrationTarget} onClose={() => setAdministrationTarget(null)} onChanged={onStayChanged} />
+            )}
           </TabsContent>
 
           <TabsContent value="orders" className="m-0 border-none outline-none h-full">

@@ -3290,7 +3290,43 @@
     "save_vitals": "Save Vitals",
     "bed_via_hospitalization": "A bed is assigned with “Hospitalize” (deposit and follow-up in Discharges). Here only the department and the attending doctor change.",
     "prescriber": "Prescriber",
-    "prescriber_locked": "You are the prescriber: the name is the signed-in account's and cannot be changed."
+    "prescriber_locked": "You are the prescriber: the name is the signed-in account's and cannot be changed.",
+    "mar_record": "Record a dose",
+    "mar_no_dose": "No dose recorded",
+    "mar_summary": "{count, plural, one {# dose given} other {# doses given}} · last on {at} by {by}",
+    "mar_dialog_title": "Record a dose",
+    "mar_not_dispensed": "This prescription has not been dispensed by the pharmacy yet.",
+    "mar_status": "Outcome",
+    "mar_status_given": "Dose given",
+    "mar_status_refused": "Refused by the patient",
+    "mar_status_not_given": "Not given",
+    "mar_time": "Date and time",
+    "mar_dose": "Dose given",
+    "mar_reason": "Reason",
+    "mar_notes": "Note (optional)",
+    "mar_saved": "Dose recorded",
+    "mar_repeat_confirm": "A dose of this drug was already given at {at}. Record another dose anyway?",
+    "mar_history": "Dose record",
+    "mar_void": "Void entry",
+    "mar_void_title": "Void this entry",
+    "mar_void_hint": "The entry stays visible, struck out, with your name and the reason.",
+    "mar_void_reason": "Reason for voiding",
+    "mar_voided": "Voided by {by}: {reason}",
+    "mar_voided_toast": "Entry voided",
+    "mar_error_stay_closed": "This stay is over: no more doses can be recorded on it.",
+    "mar_error_invalid_prescription": "This prescription does not belong to this stay.",
+    "mar_error_prescription_not_active": "This prescription is cancelled or expired.",
+    "mar_error_invalid_line": "This prescription line was not found.",
+    "mar_error_invalid_status": "Invalid outcome.",
+    "mar_error_invalid_date": "Invalid date or time.",
+    "mar_error_future_date": "The time cannot be in the future.",
+    "mar_error_before_prescription": "The time cannot be before the prescription.",
+    "mar_error_invalid_dose": "Dose too long.",
+    "mar_error_invalid_reason": "Reason too long.",
+    "mar_error_invalid_notes": "Note too long.",
+    "mar_error_reason_required": "A reason is required (at least 3 characters).",
+    "mar_error_already_voided": "This entry is already voided.",
+    "mar_error_administration_not_found": "Entry not found."
   },
   "roles": {
     "admin": "System Administrator",
@@ -3431,7 +3467,8 @@
       "dx_kind_principal": "principal",
       "dx_kind_secondary": "secondary",
       "dx_cause": "cause of death",
-      "signature": "Signature / Stamp"
+      "signature": "Signature / Stamp",
+      "administrations": "Doses administered"
     },
     "invoice": "INVOICE",
     "billed_to": "Billed To",
@@ -3783,6 +3820,10 @@
       },
       "rma3_rubric": {
         "update": "Updated the RMA3 ICD-10 mapping"
+      },
+      "nursing": {
+        "administration_create": "Recorded a medication dose",
+        "administration_void": "Voided a dose entry"
       }
     }
   },

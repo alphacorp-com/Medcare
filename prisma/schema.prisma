@@ -617,6 +617,7 @@ model Stay {
 
   medicalRecords     MedicalRecord[]
   prescriptions      Prescription[]
+  medicationAdministrations MedicationAdministration[]
   examRequests       ExamRequest[]
   surgicalProcedures SurgicalProcedure[]
   adverseEvents      AdverseEvent[]
@@ -997,11 +998,56 @@ model Prescription {
   patient         Patient          @relation(fields: [patientId], references: [id])
   stay            Stay?            @relation(fields: [stayId], references: [id])
   drugDispensings DrugDispensing[]
+  administrations MedicationAdministration[]
 
   @@index([tenantId])
   @@index([patientId])
   @@index([status])
   @@map("prescriptions")
+  @@schema("tenant_template")
+}
+
+enum MedicationAdministrationStatus {
+  given
+  refused
+  not_given
+
+  @@schema("tenant_template")
+}
+
+// One dose given, refused or not given to a patient during a stay, for one line of a
+// prescription (the lines of a prescription never change once written, so the index is stable).
+// Append-only: a wrong entry is voided with a reason, never edited nor deleted. The stock is
+// not touched here: it leaves the pharmacy at dispensing.
+model MedicationAdministration {
+  id               String                         @id @default(uuid()) @db.Uuid
+  tenantId         String                         @map("tenant_id") @db.Uuid
+  patientId        String                         @map("patient_id") @db.Uuid
+  stayId           String                         @map("stay_id") @db.Uuid
+  prescriptionId   String                         @map("prescription_id") @db.Uuid
+  lineIndex        Int                            @map("line_index")
+  // Snapshots of the prescribed line.
+  drugName         String                         @map("drug_name") @db.VarChar(255)
+  prescribedDosage String?                        @map("prescribed_dosage") @db.VarChar(255)
+  status           MedicationAdministrationStatus
+  // What was actually given (null unless given).
+  dose             String?                        @db.VarChar(255)
+  // Why the dose was refused or not given.
+  reason           String?                        @db.VarChar(255)
+  notes            String?                        @db.VarChar(500)
+  administeredAt   DateTime                       @map("administered_at") @db.Timestamptz
+  recordedById     String                         @map("recorded_by_id") @db.Uuid
+  voidedAt         DateTime?                      @map("voided_at") @db.Timestamptz
+  voidedById       String?                        @map("voided_by_id") @db.Uuid
+  voidReason       String?                        @map("void_reason") @db.VarChar(255)
+  createdAt        DateTime                       @default(now()) @map("created_at") @db.Timestamptz
+
+  stay         Stay         @relation(fields: [stayId], references: [id])
+  prescription Prescription @relation(fields: [prescriptionId], references: [id])
+
+  @@index([tenantId, stayId])
+  @@index([prescriptionId, lineIndex])
+  @@map("medication_administrations")
   @@schema("tenant_template")
 }
 

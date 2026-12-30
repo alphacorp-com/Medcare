@@ -78,6 +78,14 @@ export function buildMedicalRecord(stay: StayDetail, ta: Translate, tm: Translat
       prescriber: name(rx.prescriberId) ?? "—",
       items: rx.items ?? [],
     })),
+    // Doses given, refused or not given; a voided entry is a mistake and is not printed.
+    administrations: byDateAsc((stay.medicationAdministrations ?? []).filter((dose) => !dose.voidedAt), (dose) => dose.administeredAt).map((dose) => ({
+      date: fmt(dose.administeredAt) ?? "",
+      drug: dose.drugName,
+      status: ta(`mar_status_${dose.status}`),
+      detail: [dose.dose, dose.reason, dose.notes].filter(Boolean).join(" — "),
+      nurse: name(dose.recordedById) ?? "—",
+    })),
     exams: byDateAsc(
       stay.examRequests.filter((exam) => exam.status !== "cancelled"),
       (exam) => exam.requestedAt

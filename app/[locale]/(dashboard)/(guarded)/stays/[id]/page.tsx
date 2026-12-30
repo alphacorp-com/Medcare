@@ -404,6 +404,7 @@ export default function AdmissionDetailPage() {
           onCompleteOrder={handleCompleteOrder}
           onCancelOrder={handleCancelOrder}
           getDoctorName={getDoctorName}
+          onStayChanged={fetchStay}
         />
       </div>
 

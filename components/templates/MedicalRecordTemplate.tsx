@@ -43,6 +43,8 @@ export interface MedicalRecordData {
   diagnoses?: { context: string; kind: string; code: string; label: string; date: string }[];
   notes: { date: string; type: string; title?: string | null; author: string; content: string }[];
   prescriptions: { date: string; prescriber: string; items: { drug: string; dosage: string; frequency: string; duration: string }[] }[];
+  // Medication administration record, oldest first, already labelled.
+  administrations?: { date: string; drug: string; status: string; detail: string; nurse: string }[];
   exams: {
     date: string;
     label: string;
@@ -219,6 +221,16 @@ export const MedicalRecordTemplate = ({
             ))}
           </View>
         ))}
+        {data.administrations?.length ? (
+          <View style={styles.block}>
+            <Text style={styles.bold}>{labels.administrations}</Text>
+            {data.administrations.map((dose, i) => (
+              <Text key={i}>
+                • {dose.date} — {safe(dose.drug)} — {dose.status}{dose.detail ? ` — ${safe(dose.detail)}` : ''} ({safe(dose.nurse)})
+              </Text>
+            ))}
+          </View>
+        ) : null}
       </View>
 
       <View style={styles.section}>
