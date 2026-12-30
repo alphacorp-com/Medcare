@@ -1,5 +1,6 @@
 import prisma from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
+import { auditResource } from "@/lib/audit-resource";
 
 // Fixed placeholder actor for audit rows with no authenticated actor (e.g. failed logins).
 // AuditLog.actorId is non-nullable, so unauthenticated events need a stand-in id.
@@ -13,6 +14,7 @@ export interface AuditEventInput {
   actorType: AuditActorType;
   action: string;
   resourceType?: string;
+  // A UUID goes to audit_logs.resource_id; anything else is kept in the payload (audit-resource.ts).
   resourceId?: string;
   payload?: Record<string, unknown>;
   ipAddress?: string | null;
@@ -23,33 +25,22 @@ export interface AuditEventInput {
 // real mutation/login it's describing.
 export async function recordAuditEvent(event: AuditEventInput): Promise<void> {
   try {
-    await prisma.auditLog.create({
-      data: {
-        tenantId: event.tenantId ?? null,
-        actorId: event.actorId,
-        actorType: event.actorType,
-        action: event.action,
-        resourceType: event.resourceType,
-        resourceId: event.resourceId,
-        payload: event.payload as unknown as Prisma.InputJsonValue | undefined,
-        ipAddress: event.ipAddress ?? undefined,
-        userAgent: event.userAgent ?? undefined,
-      },
-    });
+    await prisma.auditLog.create({ data: toAuditRow(event) });
   } catch (error) {
     console.error("[recordAuditEvent] failed to write audit log", error);
   }
 }
 
 function toAuditRow(event: AuditEventInput): Prisma.AuditLogCreateManyInput {
+  const { resourceId, payload } = auditResource(event.resourceId, event.payload);
   return {
     tenantId: event.tenantId ?? null,
     actorId: event.actorId,
     actorType: event.actorType,
     action: event.action,
     resourceType: event.resourceType,
-    resourceId: event.resourceId,
-    payload: event.payload as unknown as Prisma.InputJsonValue | undefined,
+    resourceId,
+    payload: payload as unknown as Prisma.InputJsonValue | undefined,
     ipAddress: event.ipAddress ?? undefined,
     userAgent: event.userAgent ?? undefined,
   };

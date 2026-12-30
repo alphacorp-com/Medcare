@@ -3751,6 +3751,10 @@
       "rma": {
         "assignment_create": "A choisi le RMA de l'établissement"
       },
+      "settings": {
+        "database_backup": "A lancé une sauvegarde de la base de données",
+        "document_templates_updated": "A modifié les modèles de documents"
+      },
       "report": {
         "rma3_generate": "A généré le rapport RMA3"
       },

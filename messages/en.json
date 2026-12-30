@@ -3750,6 +3750,10 @@
       "rma": {
         "assignment_create": "Chose the facility's RMA"
       },
+      "settings": {
+        "database_backup": "Started a database backup",
+        "document_templates_updated": "Updated the document templates"
+      },
       "report": {
         "rma3_generate": "Generated the RMA3 report"
       },
