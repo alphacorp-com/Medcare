@@ -1520,7 +1520,9 @@
       "generate_error": "Failed to generate the RMA3 report.",
       "coverage_title": "What this document contains",
       "coverage_included": "Included: identification, ANC/deliveries/newborns, EPV immunization, malaria, tuberculosis, general activity and beds.",
-      "coverage_excluded": "Not included (fill in manually): vaccine stock, general-population HIV testing, drug stock, blood bank, pharmacovigilance, oxygen, governance/finance/HR."
+      "coverage_excluded": "Not included (fill in manually): vaccine stock, general-population HIV testing, drug stock, blood bank, pharmacovigilance, oxygen, governance/finance/HR.",
+      "scope_mape": "Surveillance (MAPE)",
+      "mape_notice": "Weekly epidemiological surveillance sheet: cases, suspected cases and deaths of the week for each epidemic-prone disease, from coded diagnoses. Draft to check: the disease list is a proposal to align with the district's sheet (Settings, ICD-10 mapping, MAPE section). Laboratory-confirmed cases are filled in by hand. Nothing is sent to DHIS2."
     },
     "actCategories": {
       "rma3_rubric": "RMA3 income rubric",
@@ -1847,7 +1849,8 @@
       "invalid": "Invalid value: check the label and the ICD-10 codes.",
       "save_error": "Could not save the mapping.",
       "reset_hint": "Restore the standard value",
-      "reset_confirm": "Restore the standard mapping of “{label}”?"
+      "reset_confirm": "Restore the standard mapping of “{label}”?",
+      "mape_hint": "Weekly surveillance sheet: each patient with a \"new case\" diagnosis of the week counts in every active row that covers its code. The list is a proposal based on the WHO template, to align with the sheet your district hands out. Use the \"free rows\" for missing diseases: rename them, give them codes and turn them on."
     },
     "backup": {
       "title": "Backup",

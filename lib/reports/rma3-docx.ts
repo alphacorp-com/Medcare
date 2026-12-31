@@ -29,7 +29,7 @@ const FRENCH_MONTHS = [
 const formatDayFr = (date: Date): string => `${date.getUTCDate()} ${FRENCH_MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
 
 // "semaine 52 de 2026, du lundi 21 décembre 2026 au dimanche 27 décembre 2026".
-function formatWeekFr(period: string, week: { start: Date; end: Date }): string {
+export function formatWeekFr(period: string, week: { start: Date; end: Date }): string {
   const sunday = new Date(week.end.getTime() - 24 * 60 * 60 * 1000);
   return `semaine ${Number(period.slice(5))} de ${period.slice(0, 4)}, du lundi ${formatDayFr(week.start)} au dimanche ${formatDayFr(sunday)}`;
 }
@@ -83,7 +83,7 @@ const WEEKLY_EXCLUDED_SECTIONS = [
   "Formulaire mensuel (communauté, supervisions, recettes hors facturation, dépenses) : saisi au mois",
 ];
 
-function cell(text: string, opts?: { bold?: boolean; shaded?: boolean }): TableCell {
+export function cell(text: string, opts?: { bold?: boolean; shaded?: boolean }): TableCell {
   return new TableCell({
     shading: opts?.shaded ? { fill: "E8EEF7" } : undefined,
     children: [new Paragraph({ children: [new TextRun({ text, bold: opts?.bold })] })],
@@ -112,7 +112,7 @@ function keyValueTable(rows: Rma3KeyValueRow[]): Table {
   });
 }
 
-function sectionHeading(text: string): Paragraph {
+export function sectionHeading(text: string): Paragraph {
   return new Paragraph({ heading: HeadingLevel.HEADING_2, spacing: { before: 300, after: 150 }, children: [new TextRun({ text })] });
 }
 

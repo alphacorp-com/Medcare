@@ -168,7 +168,7 @@ export default function Rma3MappingPage() {
         ))}
       </div>
 
-      {!exclusive && <p className="text-xs text-slate-500">{t("morbidity_hint")}</p>}
+      {!exclusive && <p className="text-xs text-slate-500">{t(section === "MAPE" ? "mape_hint" : "morbidity_hint")}</p>}
 
       {overlaps.length > 0 && (
         <div role="alert" className="flex gap-2 rounded-lg border border-orange-200 bg-orange-50 p-3 text-xs text-orange-900">

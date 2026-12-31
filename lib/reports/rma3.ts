@@ -100,7 +100,7 @@ function pickMetrics(values: Dhis2MetricValue[]): Record<Dhis2MetricKey, number>
   return map;
 }
 
-async function computeIdentificationSection(tenantId: string): Promise<Rma3Identification> {
+export async function computeIdentificationSection(tenantId: string): Promise<Rma3Identification> {
   const [tenant, minsante] = await Promise.all([
     prisma.tenant.findUnique({
       where: { id: tenantId },
