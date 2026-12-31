@@ -5710,5 +5710,19 @@
     "camera_hint": "Placez le code dans le cadre, bien éclairé. La lecture se fait toute seule.",
     "camera_unsupported": "Ce navigateur ne sait pas lire les codes-barres avec la caméra. Utilisez Chrome sur Android, ou un lecteur USB/Bluetooth (il fonctionne partout).",
     "camera_denied": "Accès à la caméra refusé ou impossible. Autorisez la caméra pour ce site, ou utilisez un lecteur."
+  },
+  "externalExam": {
+    "toggle": "Examen externe",
+    "toggle_hint": "Patient adressé par un prescripteur d'un autre établissement, sans admission ni consultation ici.",
+    "prescriber": "Prescripteur extérieur",
+    "facility": "Établissement d'origine (facultatif)",
+    "badge": "Externe",
+    "filter": "Externes",
+    "errors": {
+      "invalid_external": "Les informations du prescripteur extérieur sont invalides.",
+      "external_prescriber_required": "Indiquez le nom du prescripteur extérieur.",
+      "external_too_long": "Le nom du prescripteur ou de l'établissement est trop long (150 caractères au plus).",
+      "external_with_stay": "Un examen externe ne peut pas être rattaché à un séjour."
+    }
   }
 }

@@ -20,6 +20,9 @@ export type LabExam = {
   patientId: string;
   stayId: string | null;
   prescriberId: string;
+  // External exam (lib/exams/external): the outside prescriber, null for an internal exam.
+  externalPrescriber?: string | null;
+  externalFacility?: string | null;
   examCode: string;
   examLabel: string;
   urgency: ExamUrgency;
