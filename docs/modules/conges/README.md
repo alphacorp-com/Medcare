@@ -99,7 +99,8 @@ attente en jaune.
 
 - Les **jours fériés** ne sont pas connus : ils sont décomptés.
 - Pas de demi-journée ; pas d'acquisition au prorata de la date d'embauche.
-- Pas de pièce jointe : seule une case « justificatif reçu ».
+- Pas de pièce jointe à la demande : seule une case « justificatif reçu ». Le justificatif peut
+  être joint au [dossier de l'agent](../dossier-du-personnel/README.md).
 - Annuler un congé accordé ne rétablit pas les postes passés *Absent*.
 - Un agent sans compte a des congés, mais toujours pas de postes au planning.
 - Si une seule personne décide, son propre congé ne peut pas être enregistré.

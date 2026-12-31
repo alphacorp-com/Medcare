@@ -47,6 +47,11 @@ const nextConfig: NextConfig = {
         source: '/api/v1/patients/:id/documents/:documentId/content',
         headers: [{ key: 'Content-Security-Policy', value: "default-src 'none'; style-src 'unsafe-inline'; sandbox" }],
       },
+      // Same for a file of the staff file (docs/adr/0021).
+      {
+        source: '/api/v1/hr/staff-files/:id/documents/:documentId/content',
+        headers: [{ key: 'Content-Security-Policy', value: "default-src 'none'; style-src 'unsafe-inline'; sandbox" }],
+      },
     ];
   },
   eslint: {
