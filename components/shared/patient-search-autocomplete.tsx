@@ -11,6 +11,8 @@ interface Patient {
   nss?: string | null;
   firstName: string;
   lastName: string;
+  // Returned by the patient search; absent from older callers' fixtures.
+  birthDate?: string | null;
 }
 
 export function PatientSearchAutocomplete({

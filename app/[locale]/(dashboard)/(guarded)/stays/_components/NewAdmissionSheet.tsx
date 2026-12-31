@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { ReferredFromFields } from "@/components/transport/referral-fields";
 import { useRouter } from "@/i18n/routing";
@@ -14,7 +15,8 @@ import {
 } from "@/components/ui/sheet";
 import { PatientSearchAutocomplete } from "@/components/shared/patient-search-autocomplete";
 import { VitalsFields } from "@/components/shared/vitals-fields";
-import { TRIAGE_ACUITIES } from "@/components/shared/triage-badge";
+import { TRIAGE_ACUITIES, type TriageAcuity } from "@/components/shared/triage-badge";
+import { TriageSuggestionNote, triageVitals } from "@/components/shared/triage-suggestion";
 import { MedicalActSelect, useMedicalActs, isVitalEmergencyTriage } from "@/components/shared/medical-act-select";
 import { Department, Doctor, NewStayForm } from "../types";
 
@@ -46,6 +48,8 @@ export function NewAdmissionSheet({
   const tp = useTranslations("patients");
   const router = useRouter();
   const { acts } = useMedicalActs();
+  // Of the patient picked in this sheet: the triage suggestion is for adults only.
+  const [birthDate, setBirthDate] = useState<string | null>(null);
   const actOptional = isVitalEmergencyTriage(form.type, form.triageAcuity);
   const actMissing = !actOptional && acts.length > 0 && !form.medicalActCode;
 
@@ -69,7 +73,10 @@ export function NewAdmissionSheet({
             <label className="text-[10px] font-bold text-slate-500 uppercase">{t("patient")}</label>
             <PatientSearchAutocomplete
               className="h-8 text-xs bg-white border-slate-200"
-              onSelect={(patient) => patient && onUpdateForm("patientId", patient.id)}
+              onSelect={(patient) => {
+                setBirthDate(patient?.birthDate ?? null);
+                if (patient) onUpdateForm("patientId", patient.id);
+              }}
             />
             <button 
               className="text-xs text-blue-600 hover:underline mt-1 font-medium"
@@ -156,6 +163,14 @@ export function NewAdmissionSheet({
 
           {/* Vital signs */}
           <VitalsFields value={form.vitals} onChange={(next) => onUpdateForm("vitals", next)} />
+          {form.type === "emergency" && (
+            <TriageSuggestionNote
+              vitals={triageVitals(form.vitals)}
+              birthDate={birthDate}
+              chosen={(form.triageAcuity || null) as TriageAcuity | null}
+              onApply={(acuity) => onUpdateForm("triageAcuity", acuity)}
+            />
+          )}
 
           {/* Department */}
           <div className="space-y-1">

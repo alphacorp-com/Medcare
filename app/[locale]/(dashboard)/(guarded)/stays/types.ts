@@ -41,7 +41,7 @@ export type Bed = {
   code: string;
   label: string;
   departmentId: string;
-  status: "available" | "occupied" | "maintenance" | "reserved";
+  status: "available" | "occupied" | "maintenance" | "reserved" | "cleaning";
 };
 
 export type NewStayForm = {

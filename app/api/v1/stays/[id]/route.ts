@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { requireModulePermission } from "@/lib/permissions";
+import { vacatedBedData } from "@/lib/admissions/bed-cleaning";
 import { loadHivResultAccess, redactConfidentialExams } from "@/lib/hiv/confidential-results";
 import prisma from "@/lib/prisma";
 import { notesForViewer } from "@/lib/records/confidential-note-access";
@@ -413,7 +414,8 @@ export async function PATCH(
         if (existingStay.bedId) {
           await tx.bed.updateMany({
             where: { id: existingStay.bedId, tenantId: session.user.tenantId, currentStayId: id },
-            data: { status: "available", currentStayId: null },
+            // The patient lay in it: it waits for cleaning before the next admission.
+            data: vacatedBedData(),
           });
         }
         if (newBedId) {

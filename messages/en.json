@@ -1422,7 +1422,8 @@
       "status_maintenance": "Maintenance",
       "status_reserved": "Reserved",
       "occupied_tooltip": "This bed is occupied — discharge or transfer the patient first to change its status.",
-      "confirm_delete": "Delete \"{name}\"? This cannot be undone."
+      "confirm_delete": "Delete \"{name}\"? This cannot be undone.",
+      "status_cleaning": "To clean"
     },
     "pharmaceuticalUnits": {
       "title": "Pharmaceutical Units",
@@ -3445,7 +3446,17 @@
     "mar_error_already_voided": "This entry is already voided.",
     "mar_error_administration_not_found": "Entry not found.",
     "timeline_form": "Specialty form",
-    "timeline_form_hint": "See the Forms tab"
+    "timeline_form_hint": "See the Forms tab",
+    "triage_suggestion": {
+      "title": "Vital signs point to at least: {level}",
+      "reason_spo2": "SpO₂ {value}%",
+      "reason_systolic": "Systolic pressure {value} mmHg",
+      "reason_pulse": "Pulse {value}/min",
+      "reason_temperature": "Temperature {value} °C",
+      "taken_at": "Vital signs taken on {at}",
+      "disclaimer": "Computed from four vital signs (partial NEWS2 score, without respiration rate or level of consciousness). Normal vital signs do not rule out an emergency: the decision remains yours.",
+      "apply": "Apply"
+    }
   },
   "roles": {
     "admin": "System Administrator",
@@ -3746,7 +3757,16 @@
     "no_done": "No discharges recorded.",
     "discharged_toast": "Patient discharged — discharge record generated",
     "regularized_toast": "Hospitalisation regularised over {days} day(s) — see the cashier for the balance.",
-    "load_error": "Could not load the discharges list."
+    "load_error": "Could not load the discharges list.",
+    "cleaning": {
+      "title": "{count, plural, one {# bed to clean} other {# beds to clean}}",
+      "hint": "A bed a patient has just left is offered to no admission until it is declared ready.",
+      "since": "for {duration}",
+      "mark_ready": "Bed ready",
+      "ready_toast": "{bed} is available again.",
+      "already_ready": "This bed is no longer waiting for cleaning.",
+      "error": "Could not update the bed."
+    }
   },
   "audit": {
     "system_actor": "System",
@@ -3987,6 +4007,9 @@
       },
       "pharmacy": {
         "direct_sale": "Recorded a direct pharmacy sale"
+      },
+      "bed": {
+        "cleaned": "Declared a bed cleaned and ready"
       }
     }
   },

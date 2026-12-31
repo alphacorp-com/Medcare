@@ -139,7 +139,8 @@ passées le gardent.
    cette salle quand la facturation est active.
 2. **Lits → Nouveau** : code, libellé, **service**, **salle**. Le nombre de lits actifs est
    **plafonné par la licence**.
-3. Un lit peut être mis **en maintenance** ou **réservé** manuellement. Les statuts *occupé* et
+3. Un lit peut être mis **en maintenance**, **à nettoyer** ou **réservé** manuellement. Un lit
+   quitté par un patient passe seul *à nettoyer* ; le service le déclare prêt depuis **Sorties**. Les statuts *occupé* et
    *libre* ne changent que par les admissions, les hospitalisations, les transferts et les sorties.
 
 Les **services** se gèrent dans **Planning → Services** (voir [Planning](../modules/planning/README.md)).

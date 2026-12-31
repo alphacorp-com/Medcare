@@ -107,7 +107,9 @@ bloqués par un paiement : les soins passent d'abord, la facture est réglée en
 ### Admettre un patient
 1. Admissions → Séjours → **Nouvelle Admission**, ou fiche patient → **Nouvelle admission**.
 2. Choisissez le patient et le **type de séjour**.
-3. Pour une **urgence**, la **priorité de triage** est obligatoire.
+3. Pour une **urgence**, la **priorité de triage** est obligatoire. Si les constantes saisies
+   plus bas sont alarmantes chez un adulte, un encart indique le niveau **minimal** qu'elles
+   justifient ; **Appliquer** le reprend, ou choisissez vous-même (voir *Triage suggéré*).
 4. Choisissez l'**acte médical** facturé à l'admission (consultation, par exemple). Il est
    obligatoire quand la facturation est active, sauf urgence vitale.
 5. Facultatif :
@@ -173,10 +175,25 @@ facturation est active (voir [Paramétrage → Lits et salles](../../parametrage
 Fiche de séjour → **Re-trier** → nouvelle priorité. Un patient re-trié en **urgence vitale**
 pendant qu'il attend à la caisse est libéré tout de suite vers le médecin.
 
+### Triage suggéré
+À l'admission d'une urgence et au re-triage, MedCare compare les constantes (saturation, tension
+systolique, pouls, température) à la grille NEWS2 et affiche « Les constantes indiquent au
+moins : … » quand elles justifient un niveau plus grave que celui choisi.
+- C'est une **indication** : rien ne change tant que vous n'avez pas cliqué **Appliquer** ou
+  choisi un niveau.
+- Pas d'encart ne veut **pas** dire « pas d'urgence » : des constantes normales n'excluent rien.
+- Adultes seulement (16 ans et plus). Voir l'[ADR 0019](../../adr/0019-triage-suggere-plancher-news2-partiel.md).
+
+### Déclarer un lit prêt après nettoyage
+Quand un patient quitte son lit (sortie, transfert, changement de lit), le lit passe **À
+nettoyer** : il n'est plus proposé à l'hospitalisation. Admissions → **Sorties** affiche les
+lits à nettoyer en haut de page, le plus ancien d'abord. Une fois le lit refait, cliquez **Lit
+prêt** : il redevient disponible. Voir l'[ADR 0018](../../adr/0018-lit-a-nettoyer-apres-le-depart-du-patient.md).
+
 ### Transférer un patient de service ou de lit
 Fiche de séjour → **Transfert / Affectation de Lit** :
 - pour **tout séjour** : nouveau service et médecin responsable ;
-- pour un patient **hospitalisé** uniquement : nouveau **lit**. L'ancien lit est libéré, et le lit
+- pour un patient **hospitalisé** uniquement : nouveau **lit**. L'ancien lit passe *À nettoyer*, et le lit
   d'hospitalisation suit (la page Sorties affiche le nouvel emplacement). Le changement est refusé
   si le nouveau lit a été pris entre-temps.
 
@@ -276,6 +293,11 @@ inclus).
 
 ## Limites connues
 
+- Le **triage suggéré** repose sur quatre constantes : ni fréquence respiratoire, ni état de
+  conscience. Il ne couvre ni l'enfant ni la femme enceinte, et sa correspondance avec les
+  niveaux de triage doit être relue par un médecin de l'établissement.
+- Les **lits à nettoyer** : pas de statistique du délai à l'écran (la durée est au journal
+  d'audit), et aucun rappel si un lit attend longtemps.
 - L'écran d'arrivée d'un **rendez-vous** ne propose pas encore le choix de l'acte d'admission : un
   patient sur rendez-vous entre directement dans la file, sans paiement préalable.
 - Un changement de salle en cours d'hospitalisation ne change pas le prix journalier de la caution.

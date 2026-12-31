@@ -20,6 +20,7 @@ import { DischargeSheet, dischargePayload } from "../stays/[id]/_components/Disc
 import { useReferralErrorMessage } from "@/components/transport/referral-fields";
 import { buildMedicalRecord } from "../stays/[id]/_components/buildMedicalRecord";
 import type { StayDetail } from "../stays/[id]/types";
+import { BedsToClean } from "./_components/BedsToClean";
 
 type View = "pending" | "done";
 
@@ -51,6 +52,7 @@ export default function DischargesPage() {
   const tm = useTranslations("documents.medicalRecord");
   const tc = useTranslations("common");
   const hasModule = useAppStore((state) => state.hasModule);
+  const hasPermission = useAppStore((state) => state.hasPermission);
   const { facility: pdfFacility, settings: pdfSettings } = usePdfBranding();
 
   const [view, setView] = useState<View>("pending");
@@ -198,6 +200,8 @@ export default function DischargesPage() {
         <h1 className="text-lg font-bold text-slate-800">{t("title")}</h1>
         <p className="text-xs text-slate-500 mt-1">{t("description")}</p>
       </div>
+
+      <BedsToClean refreshToken={refreshToken} canMarkReady={hasPermission("MODULE_ADMISSION", "update")} />
 
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="inline-flex rounded-lg border border-slate-200 bg-white p-1 shadow-sm w-fit">

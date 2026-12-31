@@ -25,3 +25,5 @@ vrai arbitrage. Le numéro suit le dernier de la liste.
 | [0015](0015-carte-patient-qr-code-ipp-seul.md) | La carte patient porte un QR code qui ne contient que l'IPP, et n'ouvre aucun droit |
 | [0016](0016-examens-externes-prescripteur-exterieur.md) | Un examen externe est une demande sans séjour qui porte le nom du prescripteur extérieur |
 | [0017](0017-vente-directe-en-pharmacie.md) | Une vente directe en pharmacie est une ordonnance « vente directe », avec ou sans patient |
+| [0018](0018-lit-a-nettoyer-apres-le-depart-du-patient.md) | Un lit que le patient quitte passe « à nettoyer » avant de redevenir disponible |
+| [0019](0019-triage-suggere-plancher-news2-partiel.md) | Le triage suggéré est un plancher calculé sur un score NEWS2 partiel, jamais appliqué seul |

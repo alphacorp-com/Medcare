@@ -2291,6 +2291,8 @@ enum BedStatus {
   occupied
   maintenance
   reserved
+  // Vacated by a patient, not yet cleaned: offered to no admission (docs/adr/0018).
+  cleaning
 
   @@schema("tenant_template")
 }
@@ -2304,6 +2306,8 @@ model Bed {
   roomTypeId    String?   @map("room_type_id") @db.Uuid
   status        BedStatus @default(available)
   currentStayId String?   @map("current_stay_id") @db.Uuid
+  // Set while status is "cleaning": when the patient left the bed.
+  cleaningSince DateTime? @map("cleaning_since") @db.Timestamptz
   isActive      Boolean   @default(true) @map("is_active")
   createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz
   updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz

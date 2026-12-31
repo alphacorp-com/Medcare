@@ -194,7 +194,7 @@ export type PregnancyRow = {
 
 export type Department = { id: string; code: string; name: string; type: string | null };
 export type Doctor = { id: string; fullName: string; specialty: string | null };
-export type Bed = { id: string; code: string; label: string; departmentId: string; status: "available" | "occupied" | "maintenance" | "reserved" };
+export type Bed = { id: string; code: string; label: string; departmentId: string; status: "available" | "occupied" | "maintenance" | "reserved" | "cleaning" };
 
 export type VaccineAntigen = { id: string; code: string; nameFr: string; nameEn: string | null; group: string | null };
 

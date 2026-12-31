@@ -177,7 +177,7 @@ export type Bed = {
   label: string;
   departmentId: string;
   roomTypeId?: string | null;
-  status: "available" | "occupied" | "maintenance" | "reserved";
+  status: "available" | "occupied" | "maintenance" | "reserved" | "cleaning";
 };
 
 export type OrderSource = "laboratory" | "radiology" | "medical_act";
