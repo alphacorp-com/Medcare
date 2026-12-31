@@ -12,7 +12,7 @@ import { SettingsCode, SettingsList, SettingsListItem, SettingsPageHeader, setti
 import { useConfirm } from "@/components/providers/confirm-provider";
 import { toast } from "sonner";
 
-type BedStatus = "available" | "occupied" | "maintenance" | "reserved";
+type BedStatus = "available" | "occupied" | "maintenance" | "reserved" | "cleaning";
 type Bed = {
   id: string; code: string; label: string; departmentId: string; roomTypeId: string | null;
   status: BedStatus; currentStayId: string | null; isActive: boolean;
@@ -24,6 +24,7 @@ const STATUS_STYLES: Record<BedStatus, string> = {
   available: "bg-green-100 text-green-700",
   occupied: "bg-red-100 text-red-700",
   maintenance: "bg-yellow-100 text-yellow-700",
+  cleaning: "bg-amber-100 text-amber-800",
   reserved: "bg-blue-100 text-blue-700",
 };
 
@@ -231,6 +232,7 @@ export default function BedsPage() {
                   >
                     <option value="available">{t("status_available")}</option>
                     <option value="maintenance">{t("status_maintenance")}</option>
+                    <option value="cleaning">{t("status_cleaning")}</option>
                     <option value="reserved">{t("status_reserved")}</option>
                   </select>
                 )}

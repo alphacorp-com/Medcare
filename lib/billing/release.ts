@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import { vacatedBedData } from "@/lib/admissions/bed-cleaning";
 import type { BillingSourceType, Prisma } from "@prisma/client";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -28,7 +29,7 @@ export async function admitHospitalization(stayId: string): Promise<boolean> {
     if (stay.bedId && stay.bedId !== stay.hospitalizationBedId) {
       await tx.bed.updateMany({
         where: { id: stay.bedId, currentStayId: stay.id },
-        data: { status: "available", currentStayId: null },
+        data: vacatedBedData(),
       });
     }
     await tx.bed.updateMany({

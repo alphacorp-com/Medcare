@@ -61,6 +61,9 @@ Légende : ✅ complet · ⚠️ partiel ou limité · ❌ manquant
 - Hospitalisation avec lit réservé, caution, attribution au paiement, régularisation à la sortie ;
   page Sorties, fiche de sortie.
 - Diagnostics CIM-10 obligatoires (consultation, sortie d'un hospitalisé, cause de décès).
+- Un lit quitté passe « à nettoyer » jusqu'à ce que le service le déclare prêt (page Sorties).
+- Triage suggéré à partir des constantes (score NEWS2 partiel, adultes) : une indication que
+  l'infirmier applique ou non.
 - Un lit ne s'attribue que par *Hospitaliser* ; l'admission refuse un lit, et le transfert de lit
   est réservé aux patients hospitalisés.
 - Les données de démonstration passent par le circuit d'hospitalisation. Pour une base seedée

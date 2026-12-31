@@ -1423,7 +1423,8 @@
       "status_maintenance": "Maintenance",
       "status_reserved": "Réservé",
       "occupied_tooltip": "Ce lit est occupé — transférez ou sortez le patient avant de changer son statut.",
-      "confirm_delete": "Supprimer « {name} » ? Cette action est irréversible."
+      "confirm_delete": "Supprimer « {name} » ? Cette action est irréversible.",
+      "status_cleaning": "À nettoyer"
     },
     "pharmaceuticalUnits": {
       "title": "Unités Pharmaceutiques",
@@ -3446,7 +3447,17 @@
     "mar_error_already_voided": "Cette saisie est déjà annulée.",
     "mar_error_administration_not_found": "Saisie introuvable.",
     "timeline_form": "Fiche de spécialité",
-    "timeline_form_hint": "Voir l'onglet Fiches"
+    "timeline_form_hint": "Voir l'onglet Fiches",
+    "triage_suggestion": {
+      "title": "Les constantes indiquent au moins : {level}",
+      "reason_spo2": "SpO₂ {value} %",
+      "reason_systolic": "Tension systolique {value} mmHg",
+      "reason_pulse": "Pouls {value}/min",
+      "reason_temperature": "Température {value} °C",
+      "taken_at": "Constantes relevées le {at}",
+      "disclaimer": "Indication calculée sur quatre constantes (score NEWS2 partiel, sans fréquence respiratoire ni état de conscience). Des constantes normales n'excluent pas une urgence : la décision reste la vôtre.",
+      "apply": "Appliquer"
+    }
   },
   "roles": {
     "admin": "Administrateur Système",
@@ -3747,7 +3758,16 @@
     "no_done": "Aucune sortie enregistrée.",
     "discharged_toast": "Patient sorti — fiche de sortie générée",
     "regularized_toast": "Hospitalisation régularisée sur {days} jour(s) — voir la caisse pour le solde.",
-    "load_error": "Impossible de charger la liste des sorties."
+    "load_error": "Impossible de charger la liste des sorties.",
+    "cleaning": {
+      "title": "{count, plural, one {# lit à nettoyer} other {# lits à nettoyer}}",
+      "hint": "Un lit que le patient vient de quitter n'est proposé à aucune admission tant qu'il n'est pas déclaré prêt.",
+      "since": "depuis {duration}",
+      "mark_ready": "Lit prêt",
+      "ready_toast": "{bed} est de nouveau disponible.",
+      "already_ready": "Ce lit n'attend plus de nettoyage.",
+      "error": "Impossible de mettre à jour le lit."
+    }
   },
   "audit": {
     "system_actor": "Système",
@@ -3988,6 +4008,9 @@
       },
       "pharmacy": {
         "direct_sale": "A enregistré une vente directe en pharmacie"
+      },
+      "bed": {
+        "cleaned": "A déclaré un lit nettoyé et prêt"
       }
     }
   },

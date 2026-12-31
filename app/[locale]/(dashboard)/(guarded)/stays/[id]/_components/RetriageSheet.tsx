@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/sheet";
 import { Siren, Loader2 } from "lucide-react";
 import { TRIAGE_ACUITIES, type TriageAcuity } from "@/components/shared/triage-badge";
+import { TriageSuggestionNote, triageVitals } from "@/components/shared/triage-suggestion";
 import { StayDetail } from "../types";
 
 interface RetriageSheetProps {
@@ -40,6 +41,13 @@ export function RetriageSheet({ open, onOpenChange, stay, submitting, onSubmit }
         </SheetHeader>
 
         <div className="p-4 flex-1 overflow-y-auto space-y-1.5">
+          <TriageSuggestionNote
+            vitals={triageVitals(stay.vitalSigns[0])}
+            birthDate={stay.patient.birthDate}
+            chosen={acuity}
+            takenAt={stay.vitalSigns[0]?.recordedAt}
+            onApply={setAcuity}
+          />
           {TRIAGE_ACUITIES.map((level) => (
             <label
               key={level}

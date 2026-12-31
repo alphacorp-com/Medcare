@@ -28,7 +28,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
     // The admission/transfer/discharge flow is the only thing allowed to move a
     // bed in/out of "occupied" (it always clears currentStayId on release) — this
-    // route can only manage inventory fields and manual maintenance/reserved toggles.
+    // route can only manage inventory fields and manual maintenance/reserved/cleaning toggles.
     if (existing.currentStayId) {
       return NextResponse.json(
         { error: "This bed is occupied — discharge or transfer the patient first" },
@@ -52,7 +52,12 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     if (label !== undefined) data.label = label.trim();
     if (departmentId !== undefined) data.departmentId = departmentId;
     if (roomTypeId !== undefined) data.roomTypeId = roomTypeId || null;
-    if (status !== undefined) data.status = status;
+    if (status !== undefined) {
+      data.status = status;
+      // Kept in step with the state: set when cleaning starts, cleared when it ends.
+      if (status !== "cleaning") data.cleaningSince = null;
+      else if (existing.status !== "cleaning") data.cleaningSince = new Date();
+    }
     if (isActive !== undefined) data.isActive = isActive;
 
     const updated = await prisma.bed.update({ where: { id }, data });
