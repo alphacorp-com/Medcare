@@ -63,7 +63,8 @@ bloqués par un paiement : les soins passent d'abord, la facture est réglée en
   - *Examens et actes* : demandes de laboratoire, de radiologie et actes médicaux, avec accès au
     résultat validé ;
   - *Médicaments* : ordonnances, et sous chaque ligne le **relevé des doses** (données, refusées,
-    non données).
+    non données) ;
+  - *Documents* : fichiers joints pendant ce séjour (voir le module Patients).
 
 ### File de consultation (`/consultations`)
 - Tous les séjours en cours dont la consultation n'est pas terminée, **du plus urgent au moins

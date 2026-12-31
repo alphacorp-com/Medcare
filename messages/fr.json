@@ -3825,6 +3825,11 @@
       "nursing": {
         "administration_create": "A enregistré une dose de médicament",
         "administration_void": "A annulé une saisie de dose"
+      },
+      "patient_document": {
+        "upload": "A joint un document au dossier",
+        "remove": "A retiré un document du dossier",
+        "confidential_read": "A ouvert un document confidentiel joint par quelqu'un d'autre"
       }
     }
   },
@@ -5214,5 +5219,44 @@
       "make_internal": "Créer un code interne (article sans code-barres)",
       "print_blocked": "Fenêtre d'impression bloquée par le navigateur."
     }
+  },
+  "patientDocuments": {
+    "tab": "Documents",
+    "hint": "PDF, JPEG ou PNG, {size} au plus par fichier.",
+    "add": "Joindre un document",
+    "add_title": "Joindre un document",
+    "empty": "Aucun document joint",
+    "file": "Fichier",
+    "file_hint": "PDF, JPEG ou PNG, {size} au plus.",
+    "title": "Titre",
+    "category": "Catégorie",
+    "category_external_result": "Résultat externe",
+    "category_letter": "Courrier",
+    "category_imaging": "Imagerie",
+    "category_consent": "Consentement",
+    "category_other": "Autre",
+    "confidential": "Confidentiel",
+    "confidential_hint": "Ouvert seulement par vous et par les rôles autorisés à lire les notes confidentielles.",
+    "hidden": "Document confidentiel",
+    "saved_toast": "Document joint",
+    "remove": "Retirer",
+    "remove_title": "Retirer ce document",
+    "remove_hint": "Le document reste conservé et listé, barré, mais ne peut plus être ouvert.",
+    "remove_reason": "Motif du retrait",
+    "removed": "Retiré par {by} : {reason}",
+    "removed_short": "Retiré",
+    "removed_toast": "Document retiré",
+    "error_load": "Impossible de charger les documents.",
+    "error_generic": "L'opération a échoué.",
+    "error_file_required": "Choisissez un fichier.",
+    "error_file_too_large": "Fichier trop volumineux.",
+    "error_unsupported_type": "Type de fichier refusé : seuls les PDF, JPEG et PNG sont acceptés.",
+    "error_invalid_title": "Titre obligatoire (2 à 150 caractères).",
+    "error_invalid_category": "Catégorie invalide.",
+    "error_invalid_stay": "Ce séjour n'appartient pas à ce patient.",
+    "error_reason_required": "Le motif est obligatoire (3 caractères au moins).",
+    "error_already_removed": "Ce document est déjà retiré.",
+    "error_confidential_document": "Ce document est confidentiel.",
+    "error_document_not_found": "Document introuvable."
   }
 }

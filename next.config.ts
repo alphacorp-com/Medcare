@@ -39,7 +39,15 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      // A file attached to a patient's record is served as is: it runs no script and loads
+      // nothing, even if a browser renders it. Listed last so it replaces the site-wide policy.
+      {
+        source: '/api/v1/patients/:id/documents/:documentId/content',
+        headers: [{ key: 'Content-Security-Policy', value: "default-src 'none'; style-src 'unsafe-inline'; sandbox" }],
+      },
+    ];
   },
   eslint: {
     ignoreDuringBuilds: true,
