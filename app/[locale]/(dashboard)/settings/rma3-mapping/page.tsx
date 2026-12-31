@@ -120,7 +120,7 @@ export default function Rma3MappingPage() {
     <div className="space-y-4">
       <SettingsPageHeader title={t("title")} description={t("description")} />
 
-      <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">{t("medical_review_notice")}</div>
+      <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">{t(section === "MAPE" ? "mape_review_notice" : "medical_review_notice")}</div>
 
       <div className="flex flex-wrap items-end gap-3 rounded-lg border border-slate-200 bg-white p-3">
         <label className="space-y-1">
@@ -208,7 +208,7 @@ export default function Rma3MappingPage() {
                     </label>
                   </div>
                   <label className="block space-y-1">
-                    <span className="text-[11px] font-semibold text-slate-500">{t("col_label")}</span>
+                    <span className="text-[11px] font-semibold text-slate-500">{t(section === "MAPE" ? "col_label_mape" : "col_label")}</span>
                     <Input value={d.label} maxLength={255} onChange={(e) => setDraft(r, { label: e.target.value })} className="h-10 text-sm" />
                   </label>
                   <label className="block space-y-1">
@@ -232,7 +232,7 @@ export default function Rma3MappingPage() {
             <thead className="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500">
               <tr>
                 <th className="px-3 py-2 w-14">{t("col_code")}</th>
-                <th className="px-3 py-2">{t("col_label")}</th>
+                <th className="px-3 py-2">{t(section === "MAPE" ? "col_label_mape" : "col_label")}</th>
                 <th className="px-3 py-2 w-64">{t("col_ranges")}</th>
                 <th className="px-3 py-2 w-20 text-center">{t("col_active")}</th>
                 <th className="px-3 py-2 w-40 text-right" />

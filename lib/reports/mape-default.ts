@@ -12,7 +12,7 @@
 // the whole A92 category, and its label says so.
 
 export const MAPE_SECTION = "MAPE";
-export const MAPE_SECTION_TITLE = "Surveillance hebdomadaire (MAPE)";
+export const MAPE_SECTION_TITLE = "Surveillance épidémiologique hebdomadaire";
 
 type Entry = [label: string, ranges: string];
 
