@@ -91,6 +91,7 @@ L'accès à chaque module dépend à la fois de la **licence** (le module est-il
 | [Planning](../modules/planning/README.md) | Gardes et postes du personnel, absences, remplacements | Cadres de santé |
 | [Messagerie](../modules/messagerie/README.md) | Messages entre collègues, notifications | Tout le personnel |
 | [RMA3 et rapports](../modules/rma3/README.md) | Rapport mensuel MINSANTE, formulaire de saisie, export DHIS2 | Gestionnaire des données, direction |
+| [Données et tendances](../modules/donnees-et-tendances/README.md) | Séries mensuelles de l'activité, exports anonymisés à remettre à un partenaire | Direction, gestionnaire des données |
 | [Paramètres](../parametrage/README.md) | Organisation, comptes, rôles, référentiels, tarifs, intégrations, licence | Administrateurs |
 
 ---

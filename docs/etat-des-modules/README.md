@@ -28,6 +28,7 @@ Légende : ✅ complet · ⚠️ partiel ou limité · ❌ manquant
 | [Planning](../modules/planning/README.md) | ✅ | Pas de circuit de demande de congés |
 | [Messagerie](../modules/messagerie/README.md) | ⚠️ | Rafraîchissement périodique, pas de temps réel |
 | [RMA3 et rapports](../modules/rma3/README.md) | ✅ | — |
+| [Données et tendances](../modules/donnees-et-tendances/README.md) | ⚠️ | Jamais essayé sur une base réelle ; export détaillé pseudonymisé, pas anonyme |
 | [Intégration DHIS2](../parametrage/integration-dhis2.md) | ✅ | RMA3 par fichier ou API, envoi automatique ; identifiants nationaux à renseigner |
 | [Licence AlphaCorp](../licence/README.md) | ✅ | Re-liaison d'empreinte manuelle côté AlphaCorp |
 | [Paramétrage](../parametrage/README.md) | ✅ | Sauvegarde intégrée indisponible sans `pg_dump` sur le serveur (Vercel) |
@@ -159,6 +160,16 @@ Légende : ✅ complet · ⚠️ partiel ou limité · ❌ manquant
   motivée.
 - Identification MINSANTE, correspondance CIM-10 → rubriques modifiable et tracée, registre du
   personnel, déclarations d'état civil.
+
+### Données et tendances — ⚠️
+- Séries mensuelles sur 12 ou 24 mois : séjours, montants facturés, diagnostics et articles les
+  plus fréquents.
+- Exports CSV de quatre jeux de données, agrégés (cases de moins de 5 patients masquées) ou
+  détaillés (pseudonymes), tracés au journal d'audit. Voir l'[ADR 0014](../adr/0014-exports-anonymises-catalogue-fixe-deux-niveaux.md).
+- Règles d'anonymisation testées unitairement (`lib/analytics/*.test.ts`).
+- ⚠️ Écran et routes **jamais essayés sur une base réelle** ni dans un navigateur à la livraison.
+- ⚠️ Liste des codes CIM-10 sensibles à faire valider par un clinicien.
+- ⚠️ Pas d'écran pour renouveler la clé de pseudonymisation ; pas de prévisions.
 
 ### Intégration DHIS2 — ✅
 - Un seul circuit, le **RMA3** : fichier JSON/CSV à importer (sans API) ou envoi par l'API

@@ -39,6 +39,7 @@ Pour utiliser un module, il faut **les deux** :
 |---|---|---|
 | `MODULE_HIV` | Programmes de santé | Accès aux dossiers VIH, PTME, hépatites et IST, très sensibles. Le personnel qui ne suit que les autres programmes n'y a pas accès. |
 | `MODULE_RMA3` | Patients | Formulaire mensuel RMA3 : lecture et modification pour saisir, **validation** pour verrouiller un mois. |
+| `MODULE_ANALYTICS` | Patients | Données et tendances : lecture pour voir les séries mensuelles, **validation** pour exporter des données anonymisées hors de l'établissement. |
 
 Un sous-module n'est actif que si son module parent l'est.
 

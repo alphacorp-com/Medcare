@@ -41,7 +41,8 @@ administrateurs techniques.
   [Tiers payant](modules/tiers-payant/README.md) ·
   [Planning du personnel](modules/planning/README.md) ·
   [Messagerie et notifications](modules/messagerie/README.md) ·
-  [RMA3 et rapports](modules/rma3/README.md)
+  [RMA3 et rapports](modules/rma3/README.md) ·
+  [Données et tendances](modules/donnees-et-tendances/README.md)
 
 ### Parcours transverses
 - [Workflows inter-modules](workflows/README.md) : « payer d'abord, soigner ensuite », du triage à la sortie, de la prescription au résultat, de l'ordonnance à la délivrance, de la facture au règlement de l'organisme.

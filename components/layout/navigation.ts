@@ -47,6 +47,9 @@ import {
   FilePenLine,
   IdCard,
   FileBadge,
+  ChartLine,
+  TrendingUp,
+  FileDown,
 } from "lucide-react";
 import { GROUPS, type GroupId } from "@/lib/logistics/navigation";
 
@@ -62,7 +65,7 @@ export type NavChild = {
   // A section grouping several tabs of the page: it stays active on each of them. Without it,
   // only the tab of `href` makes the sub-item active.
   tabs?: readonly string[];
-  permission?: { module: string; action: "read" };
+  permission?: { module: string; action: "read" | "validate" };
 };
 
 export type NavItem = {
@@ -212,6 +215,19 @@ export const NAV_ITEMS: NavItem[] = [
       { name: "nav_rma3_form", href: "/rma3-entry?tab=form", icon: FilePenLine },
       { name: "nav_rma3_civil", href: "/rma3-entry?tab=civil", icon: FileBadge },
       { name: "nav_rma3_identification", href: "/rma3-entry?tab=identification", icon: IdCard },
+    ],
+  },
+  {
+    // Data and trends: a sub-module of the core module (lib/sub-modules.ts). Exporting needs
+    // the `validate` action; the server checks it again.
+    name: "analytics",
+    href: "/analytics",
+    icon: ChartLine,
+    module: "MODULE_ANALYTICS",
+    group: "administrative",
+    children: [
+      { name: "nav_analytics_trends", href: "/analytics?tab=trends", icon: TrendingUp },
+      { name: "nav_analytics_exports", href: "/analytics?tab=exports", icon: FileDown, permission: { module: "MODULE_ANALYTICS", action: "validate" } },
     ],
   },
 ];
