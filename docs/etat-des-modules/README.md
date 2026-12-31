@@ -163,6 +163,10 @@ Légende : ✅ complet · ⚠️ partiel ou limité · ❌ manquant
   l'original, documents, échéances à 60 jours. Testé unitairement (`lib/hr/staff-file.test.ts`).
 - ⚠️ Dossiers : pas de rappel automatique d'échéance ; une autorisation expirée ne bloque pas le
   planning.
+- Temps de travail : heures, nuit, week-end, fériés et heures supplémentaires comptés depuis le
+  planning ; compteur d'heures (récupérations, heures payées, corrections) ; export CSV pour la
+  paie. Testé unitairement (`lib/hr/working-time.test.ts`).
+- ⚠️ Temps de travail : pas de pointage, pas de clôture de mois, aucun montant calculé.
 
 ### Messagerie — ⚠️
 - Conversations à deux et de groupe, non-lus, notifications.
