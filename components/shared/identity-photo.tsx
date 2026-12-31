@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Camera, Loader2, Trash2, User } from "lucide-react";
@@ -67,6 +67,17 @@ export function IdentityPhoto({ url, version, name, editable, onChanged, classNa
   const t = useTranslations("photo");
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
+  // What the server has just accepted, shown until the person's file is read again with its
+  // new fingerprint: on a slow connection that second read can take several seconds, during
+  // which the frame would otherwise still show the previous state.
+  const [pending, setPending] = useState<{ version: string | null; preview: string | null } | null>(null);
+  // The fingerprint moved: the file has been read again, the server's state takes over.
+  // (State adjusted while rendering, as React documents for state derived from a prop.)
+  if (pending !== null && pending.version !== version) setPending(null);
+  // The preview is a blob: URL of the cropped picture; released once it is no longer shown.
+  const preview = pending?.preview ?? null;
+  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
+  const hasPhoto = pending ? pending.preview !== null : version !== null;
 
   const fail = (error: unknown) => {
     if (error instanceof ApiError && error.status === 413) return toast.error(t("errors.file_too_large"));
@@ -95,24 +106,33 @@ export function IdentityPhoto({ url, version, name, editable, onChanged, classNa
       const body = new FormData();
       body.append("file", photo, "photo.jpg");
       await apiFetch(url, { method: "PUT", body });
+      setPending({ version, preview: URL.createObjectURL(photo) });
     }, t("saved"));
 
   const remove = () => {
-    if (window.confirm(t("confirm_remove"))) void run(() => apiFetch(url, { method: "DELETE" }), t("removed"));
+    if (window.confirm(t("confirm_remove"))) void run(async () => {
+      await apiFetch(url, { method: "DELETE" });
+      setPending({ version, preview: null });
+    }, t("removed"));
   };
 
   const control = "absolute flex h-6 w-6 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm hover:text-blue-600 disabled:opacity-50";
 
   return (
     <div className={cn("relative h-20 w-[60px] shrink-0", className)}>
-      {version ? (
+      {hasPhoto ? (
         // Served by an authenticated route of the application: the image optimizer, which
         // fetches without the user's session, could not read it.
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={`${url}?v=${version}`} alt={t("alt", { name })} className="h-full w-full rounded-lg border border-slate-200 bg-slate-100 object-cover" />
+        <img src={preview ?? `${url}?v=${version}`} alt={t("alt", { name })} className="h-full w-full rounded-lg border border-slate-200 bg-slate-100 object-cover" />
       ) : (
         <div className="flex h-full w-full items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50 text-slate-300" aria-hidden>
           <User className="h-7 w-7" />
+        </div>
+      )}
+      {busy && (
+        <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-white/70" role="status" aria-label={t("saving")}>
+          <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
         </div>
       )}
       {editable && (
@@ -126,10 +146,10 @@ export function IdentityPhoto({ url, version, name, editable, onChanged, classNa
               if (file) void send(file);
             }}
           />
-          <button type="button" className={cn(control, "-bottom-1.5 -right-1.5")} disabled={busy} aria-label={t(version ? "replace" : "add")} title={t(version ? "replace" : "add")} onClick={() => input.current?.click()}>
+          <button type="button" className={cn(control, "-bottom-1.5 -right-1.5")} disabled={busy} aria-label={t(hasPhoto ? "replace" : "add")} title={t(hasPhoto ? "replace" : "add")} onClick={() => input.current?.click()}>
             {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Camera className="h-3.5 w-3.5" />}
           </button>
-          {version && (
+          {hasPhoto && (
             <button type="button" className={cn(control, "-right-1.5 -top-1.5 hover:text-red-600")} disabled={busy} aria-label={t("remove")} title={t("remove")} onClick={remove}>
               <Trash2 className="h-3 w-3" />
             </button>
