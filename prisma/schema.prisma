@@ -3540,11 +3540,20 @@ model StaffMember {
   // Service the person works in: whose head gives an opinion on their leave (docs/adr/0020).
   departmentId   String?    @map("department_id") @db.Uuid
   notes          String?
+  // Staff file (docs/adr/0021): number given by the employer, and how to reach the person.
+  matricule                String? @db.VarChar(40)
+  phone                    String? @db.VarChar(30)
+  emergencyContactName     String? @map("emergency_contact_name") @db.VarChar(150)
+  emergencyContactPhone    String? @map("emergency_contact_phone") @db.VarChar(30)
+  emergencyContactRelation String? @map("emergency_contact_relation") @db.VarChar(60)
   createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz
   updatedAt      DateTime   @updatedAt @map("updated_at") @db.Timestamptz
 
   leaveRequests LeaveRequest[]
   leaveBalances LeaveBalance[]
+  contracts     StaffContract[]
+  credentials   StaffCredential[]
+  documents     StaffDocument[]
 
   @@index([tenantId])
   @@map("staff_members")
@@ -5019,5 +5028,116 @@ model RmaAssignment {
 
   @@index([tenantId, effectiveFrom])
   @@map("rma_assignments")
+  @@schema("tenant_template")
+}
+
+// -- Staff file (docs/adr/0021) --
+
+enum StaffContractKind {
+  permanent
+  fixed_term
+  civil_servant
+  state_contract
+  temporary
+  internship
+  volunteer
+
+  @@schema("tenant_template")
+}
+
+// One line per contract or posting; the history is the list of lines.
+model StaffContract {
+  id            String            @id @default(uuid()) @db.Uuid
+  tenantId      String            @map("tenant_id") @db.Uuid
+  staffMemberId String            @map("staff_member_id") @db.Uuid
+  kind          StaffContractKind
+  position      String            @db.VarChar(120)
+  startDate     DateTime          @map("start_date") @db.Date
+  // Null: no end date.
+  endDate       DateTime?         @map("end_date") @db.Date
+  reference     String?           @db.VarChar(80)
+  notes         String?           @db.VarChar(500)
+  createdById   String            @map("created_by_id") @db.Uuid
+  createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime          @updatedAt @map("updated_at") @db.Timestamptz
+
+  staffMember StaffMember @relation(fields: [staffMemberId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, endDate])
+  @@index([staffMemberId])
+  @@map("staff_contracts")
+  @@schema("tenant_template")
+}
+
+enum StaffCredentialKind {
+  diploma
+  order_registration
+  practice_licence
+  training
+
+  @@schema("tenant_template")
+}
+
+// A diploma, a registration with a professional order, a licence to practise or a training.
+model StaffCredential {
+  id            String              @id @default(uuid()) @db.Uuid
+  tenantId      String              @map("tenant_id") @db.Uuid
+  staffMemberId String              @map("staff_member_id") @db.Uuid
+  kind          StaffCredentialKind
+  title         String              @db.VarChar(150)
+  issuer        String?             @db.VarChar(150)
+  reference     String?             @db.VarChar(80)
+  issuedOn      DateTime?           @map("issued_on") @db.Date
+  // Null: does not expire.
+  expiresOn     DateTime?           @map("expires_on") @db.Date
+  // Someone checked the original. Cleared whenever the line is edited.
+  verifiedById  String?             @map("verified_by_id") @db.Uuid
+  verifiedAt    DateTime?           @map("verified_at") @db.Timestamptz
+  createdById   String              @map("created_by_id") @db.Uuid
+  createdAt     DateTime            @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime            @updatedAt @map("updated_at") @db.Timestamptz
+
+  staffMember StaffMember @relation(fields: [staffMemberId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, expiresOn])
+  @@index([staffMemberId])
+  @@map("staff_credentials")
+  @@schema("tenant_template")
+}
+
+enum StaffDocumentCategory {
+  contract
+  diploma
+  order_registration
+  identity
+  medical_fitness
+  other
+
+  @@schema("tenant_template")
+}
+
+// A file of the staff file, stored like a patient document (docs/adr/0011): in the database,
+// read only through its content route, withdrawn rather than deleted.
+model StaffDocument {
+  id            String                @id @default(uuid()) @db.Uuid
+  tenantId      String                @map("tenant_id") @db.Uuid
+  staffMemberId String                @map("staff_member_id") @db.Uuid
+  title         String                @db.VarChar(150)
+  category      StaffDocumentCategory
+  fileName      String                @map("file_name") @db.VarChar(255)
+  mimeType      String                @map("mime_type") @db.VarChar(40)
+  sizeBytes     Int                   @map("size_bytes")
+  sha256        String                @db.VarChar(64)
+  content       Bytes
+  uploadedById  String                @map("uploaded_by_id") @db.Uuid
+  removedAt     DateTime?             @map("removed_at") @db.Timestamptz
+  removedById   String?               @map("removed_by_id") @db.Uuid
+  removeReason  String?               @map("remove_reason") @db.VarChar(255)
+  createdAt     DateTime              @default(now()) @map("created_at") @db.Timestamptz
+
+  staffMember StaffMember @relation(fields: [staffMemberId], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, staffMemberId])
+  @@map("staff_documents")
   @@schema("tenant_template")
 }

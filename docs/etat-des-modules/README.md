@@ -159,6 +159,10 @@ Légende : ✅ complet · ⚠️ partiel ou limité · ❌ manquant
   décision, soldes annuels avec report, calendrier ; le planning suit les congés accordés.
   Testé unitairement (`lib/hr/leave.test.ts`).
 - ⚠️ Congés : jours fériés non connus, pas de demi-journée, pas de pièce jointe.
+- Dossiers du personnel : coordonnées, contrats, diplômes et autorisations vérifiés sur
+  l'original, documents, échéances à 60 jours. Testé unitairement (`lib/hr/staff-file.test.ts`).
+- ⚠️ Dossiers : pas de rappel automatique d'échéance ; une autorisation expirée ne bloque pas le
+  planning.
 
 ### Messagerie — ⚠️
 - Conversations à deux et de groupe, non-lus, notifications.

@@ -1,6 +1,8 @@
 import type { LucideIcon } from "lucide-react";
 import {
   LayoutDashboard,
+  FolderOpen,
+  AlarmClock,
   Palmtree,
   ClipboardCheck,
   Scale,
@@ -219,6 +221,19 @@ export const NAV_ITEMS: NavItem[] = [
       { name: "nav_leave_mine", href: "/leave?tab=mine", icon: CalendarCheck },
       { name: "nav_leave_requests", href: "/leave?tab=requests", icon: ClipboardCheck, permission: { module: "MODULE_HR", action: "read" } },
       { name: "nav_leave_balances", href: "/leave?tab=balances", icon: Scale, permission: { module: "MODULE_HR", action: "read" } },
+    ],
+  },
+  {
+    // Staff files (docs/adr/0021): no `module`, since everyone may read their own file.
+    name: "staff_files",
+    href: "/staff-files",
+    icon: IdCard,
+    module: null,
+    group: "administrative",
+    children: [
+      { name: "nav_staff_file_mine", href: "/staff-files?tab=mine", icon: IdCard },
+      { name: "nav_staff_file_all", href: "/staff-files?tab=all", icon: FolderOpen, permission: { module: "MODULE_HR", action: "read" } },
+      { name: "nav_staff_file_deadlines", href: "/staff-files?tab=deadlines", icon: AlarmClock, permission: { module: "MODULE_HR", action: "read" } },
     ],
   },
   {

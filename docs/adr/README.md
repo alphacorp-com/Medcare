@@ -28,3 +28,4 @@ vrai arbitrage. Le numéro suit le dernier de la liste.
 | [0018](0018-lit-a-nettoyer-apres-le-depart-du-patient.md) | Un lit que le patient quitte passe « à nettoyer » avant de redevenir disponible |
 | [0019](0019-triage-suggere-plancher-news2-partiel.md) | Le triage suggéré est un plancher calculé sur un score NEWS2 partiel, jamais appliqué seul |
 | [0020](0020-conges-du-personnel-types-de-l-etablissement-avis-et-decision.md) | Les congés se demandent sur le registre du personnel, avec des types fixés par l'établissement, un avis consultatif et une décision |
+| [0021](0021-dossier-du-personnel-lisible-par-l-agent-tenu-par-les-rh.md) | Le dossier du personnel est lisible par l'agent, tenu par les RH, et ses titres se vérifient sur l'original |
