@@ -7,6 +7,7 @@ import { loadHivResultAccess, redactConfidentialExams } from "@/lib/hiv/confiden
 import { listExams } from "@/lib/exams/exam-list";
 import { parsePagination } from "@/lib/pagination";
 import type { ExamUrgency } from "@prisma/client";
+import { parseExternalOrigin } from "@/lib/exams/external";
 import { chargePrescribedExams, examNeedsPrepayment, isPaymentGateActive } from "@/lib/billing/paymentGate";
 
 const PATIENT_SELECT = { id: true, firstName: true, lastName: true, ipp: true, gender: true } as const;
@@ -58,6 +59,7 @@ export async function POST(req: Request) {
 
   try {
     const body = await req.json();
+    const { external } = body as { external?: unknown };
     const { patientId, stayId, pregnancyId, panelCode, examLabel, urgency, notes } = body as {
       patientId?: string;
       stayId?: string;
@@ -96,6 +98,11 @@ export async function POST(req: Request) {
     if (stayId && !stay) {
       return NextResponse.json({ error: "Stay not found" }, { status: 404 });
     }
+    // An exam asked by a prescriber outside the facility (lib/exams/external).
+    const origin = parseExternalOrigin(external, Boolean(stayId));
+    if (!origin.ok) {
+      return NextResponse.json({ error: origin.error, code: origin.error }, { status: 400 });
+    }
     const resolvedUrgency = urgency ?? "routine";
     const gateActive = await isPaymentGateActive(session.user.tenantId);
 
@@ -106,6 +113,7 @@ export async function POST(req: Request) {
         stayId: stay?.id ?? null,
         pregnancyId: pregnancyId || null,
         prescriberId: session.user.id,
+        ...(origin.value ?? {}),
         type: "biology",
         examCode: panel?.code ?? `EX-${Date.now().toString().slice(-6)}-${Math.floor(Math.random() * 1000).toString().padStart(3, "0")}`,
         examLabel: panel?.nameFr ?? examLabel!.trim(),

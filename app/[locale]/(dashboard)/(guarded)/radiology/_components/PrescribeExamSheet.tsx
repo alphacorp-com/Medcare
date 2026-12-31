@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter } from "@/components/ui/sheet";
 import { AlertTriangle, Loader2 } from "lucide-react";
 import { PatientSearchAutocomplete } from "@/components/shared/patient-search-autocomplete";
+import { EMPTY_EXTERNAL_ORIGIN, ExternalOriginFields, externalOriginBody, useExternalOriginError } from "@/components/exams/external-origin-fields";
 import { fetchExamCatalog, CUSTOM_EXAM_CODE, ExamCatalogItem } from "@/lib/exam-catalog/client";
 import { findContrastAllergyMatches } from "@/lib/radiology/contrast";
 import { ActiveStay, ExamUrgency, NewExamForm } from "../types";
@@ -35,6 +36,8 @@ export function PrescribeExamSheet({
   const [exams, setExams] = useState<ExamCatalogItem[]>([]);
   const [form, setForm] = useState<NewExamForm>(EMPTY_FORM);
   const [activeStays, setActiveStays] = useState<ActiveStay[]>([]);
+  const [external, setExternal] = useState(EMPTY_EXTERNAL_ORIGIN);
+  const externalError = useExternalOriginError();
   const [patientAllergies, setPatientAllergies] = useState<string[]>([]);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -56,6 +59,7 @@ export function PrescribeExamSheet({
     setForm({ ...EMPTY_FORM, examCode: exams[0]?.code ?? CUSTOM_EXAM_CODE });
     setActiveStays([]);
     setPatientAllergies([]);
+    setExternal(EMPTY_EXTERNAL_ORIGIN);
     setError(null);
   };
 
@@ -105,7 +109,9 @@ export function PrescribeExamSheet({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           patientId: form.patientId,
-          stayId: form.stayId || undefined,
+          // An external exam is never tied to a stay.
+          stayId: external.enabled ? undefined : form.stayId || undefined,
+          external: externalOriginBody(external),
           examCode: form.examCode,
           examLabel: form.examCode === CUSTOM_EXAM_CODE ? form.examLabel : undefined,
           urgency: form.urgency,
@@ -115,7 +121,7 @@ export function PrescribeExamSheet({
 
       if (!res.ok) {
         const payload = await res.json().catch(() => ({}));
-        setError(payload?.error || t("prescribe_error"));
+        setError(externalError(payload?.code) ?? (payload?.error || t("prescribe_error")));
         return;
       }
 
@@ -150,7 +156,9 @@ export function PrescribeExamSheet({
               <PatientSearchAutocomplete className="h-9 text-xs" onSelect={handlePatientSelect} />
             </div>
 
-            {activeStays.length > 0 && (
+            <ExternalOriginFields value={external} onChange={setExternal} />
+
+            {activeStays.length > 0 && !external.enabled && (
               <div>
                 <Label>{t("link_to_stay")}</Label>
                 <select

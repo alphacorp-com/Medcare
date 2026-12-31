@@ -23,3 +23,4 @@ vrai arbitrage. Le numéro suit le dernier de la liste.
 | [0013](0013-references-et-ambulances.md) | Une référence est attachée au séjour ; l'ambulance a son registre et son carnet de courses |
 | [0014](0014-exports-anonymises-catalogue-fixe-deux-niveaux.md) | Les données sortent par un catalogue fixe d'exports, agrégés ou pseudonymisés |
 | [0015](0015-carte-patient-qr-code-ipp-seul.md) | La carte patient porte un QR code qui ne contient que l'IPP, et n'ouvre aucun droit |
+| [0016](0016-examens-externes-prescripteur-exterieur.md) | Un examen externe est une demande sans séjour qui porte le nom du prescripteur extérieur |

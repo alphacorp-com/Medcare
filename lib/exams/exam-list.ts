@@ -1,6 +1,7 @@
 import type { ExamType, Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import type { PagedResponse, Pagination } from "@/lib/pagination";
+import { externalPrescriberLabel } from "@/lib/exams/external";
 
 // Paged, filtered exam worklists for the laboratory and radiology pages. The workflow
 // states shown in the UI aren't stored: they're derived from the request status and its
@@ -47,11 +48,13 @@ export const EXAM_LIST_DOMAINS = {
 
 export type ExamListDomain = keyof typeof EXAM_LIST_DOMAINS;
 const CRITICAL: Prisma.ExamRequestWhereInput = { results: { some: { isCritical: true } } };
+// Asked by a prescriber outside the facility (lib/exams/external).
+const EXTERNAL: Prisma.ExamRequestWhereInput = { externalPrescriber: { not: null } };
 
 export interface ExamListQuery {
   tenantId: string | null;
   domain: ExamListDomain;
-  // A state of the domain, "critical", or null for everything. Anything else is ignored.
+  // A state of the domain, "critical", "external", or null for everything. Anything else is ignored.
   filter: string | null;
   search: string | null;
   pagination: Pagination;
@@ -67,12 +70,14 @@ function searchWhere(search: string | null): Prisma.ExamRequestWhereInput {
       { patient: { firstName: { contains: q, mode: "insensitive" } } },
       { patient: { lastName: { contains: q, mode: "insensitive" } } },
       { patient: { ipp: { contains: q, mode: "insensitive" } } },
+      { externalPrescriber: { contains: q, mode: "insensitive" } },
     ],
   };
 }
 
 export function filterWhere(domain: ExamListDomain, filter: string | null): Prisma.ExamRequestWhereInput {
   if (filter === "critical") return CRITICAL;
+  if (filter === "external") return EXTERNAL;
   const states: StateWhere = EXAM_LIST_DOMAINS[domain].states;
   return filter && Object.hasOwn(states, filter) ? states[filter] : {};
 }
@@ -98,6 +103,7 @@ export async function listExams({ tenantId, domain, filter, search, pagination }
     prisma.examRequest.count({ where }),
     ...stateNames.map((state) => prisma.examRequest.count({ where: { AND: [scope, filterWhere(domain, state)] } })),
     prisma.examRequest.count({ where: { AND: [scope, CRITICAL] } }),
+    prisma.examRequest.count({ where: { AND: [scope, EXTERNAL] } }),
   ]);
 
   // Prescriber names for this page only, in one query (the page used to fetch the whole
@@ -110,9 +116,10 @@ export async function listExams({ tenantId, domain, filter, search, pagination }
 
   const counts: Record<string, number> = Object.fromEntries(stateNames.map((state, i) => [state, counters[i]]));
   counts.critical = counters[stateNames.length];
+  counts.external = counters[stateNames.length + 1];
 
   const response: PagedResponse<(typeof exams)[number] & { prescriberName: string | null }, Record<string, number>> = {
-    data: exams.map((exam) => ({ ...exam, prescriberName: prescriberNames.get(exam.prescriberId) ?? null })),
+    data: exams.map((exam) => ({ ...exam, prescriberName: externalPrescriberLabel(exam) ?? prescriberNames.get(exam.prescriberId) ?? null })),
     total,
     page: pagination.page,
     pageSize: pagination.pageSize,

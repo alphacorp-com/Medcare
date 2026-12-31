@@ -64,6 +64,17 @@ En attente de paiement ──(paiement à la caisse)──► Prélèvement en a
 En consultation, le médecin prescrit depuis l'écran de consultation (voir
 [Admissions](../admissions/README.md#mener-la-consultation)).
 
+### Enregistrer un examen externe
+Pour un patient adressé par un médecin d'un autre établissement, qui vient pour cet examen seul :
+1. Enregistrez le patient s'il ne l'est pas (Gestion des Patients).
+2. **Prescrire un examen** → choisissez le patient → cochez **Examen externe**.
+3. Saisissez le **prescripteur extérieur** (obligatoire) et son établissement.
+4. Le patient règle à la caisse ; l'examen suit ensuite le circuit habituel.
+
+L'examen porte le badge **Externe** ; le filtre **Externes** les regroupe. Le résultat imprimé
+nomme le prescripteur extérieur. Un examen externe ne se rattache pas à un séjour. Voir
+l'[ADR 0016](../../adr/0016-examens-externes-prescripteur-exterieur.md).
+
 ### Prélever
 Onglet *Prélèvement en attente* → examen → **Marquer comme Prélevé**. L'examen passe *En analyse*.
 

@@ -1300,6 +1300,10 @@ model ExamRequest {
   expectedDurationMinutes Int?              @map("expected_duration_minutes") @db.SmallInt
   accessionNumber         String?           @map("accession_number") @db.VarChar(32)
   safetyCheck             Json?             @map("safety_check")
+  // External exam (docs/adr/0016): the prescriber outside the facility who asked for it, and
+  // where from. Set together with a null stayId; prescriberId is then whoever recorded it.
+  externalPrescriber      String?           @map("external_prescriber") @db.VarChar(150)
+  externalFacility        String?           @map("external_facility") @db.VarChar(150)
   createdAt               DateTime          @default(now()) @map("created_at") @db.Timestamptz
 
   patient   Patient      @relation(fields: [patientId], references: [id])
