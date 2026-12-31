@@ -64,6 +64,7 @@ bloqués par un paiement : les soins passent d'abord, la facture est réglée en
     résultat validé ;
   - *Médicaments* : ordonnances, et sous chaque ligne le **relevé des doses** (données, refusées,
     non données) ;
+  - *Fiches* : fiches de spécialité remplies pendant ce séjour ;
   - *Documents* : fichiers joints pendant ce séjour (voir le module Patients).
 
 ### File de consultation (`/consultations`)
@@ -177,6 +178,19 @@ Un séjour non hospitalisé ne peut pas recevoir de lit par ce formulaire : util
 **Hospitaliser**. La caution garde le prix journalier de la salle de départ, même après un
 changement de salle.
 
+### Remplir une fiche de spécialité
+Fiche de séjour → onglet **Fiches** → **Ajouter une fiche** (ou, pendant la consultation, le bloc
+**Fiches**) :
+1. Choisissez le modèle. Les champs marqués * sont obligatoires.
+2. Remplissez et enregistrez. La fiche apparaît dans l'onglet, la chronologie et le dossier imprimé.
+
+Une fiche ne se modifie pas : **Annuler la fiche**, avec un motif, puis remplissez-en une autre.
+
+Les modèles sont définis par l'administrateur dans **Paramètres → Fiches de spécialité** : nom,
+service, puis les champs (texte, nombre avec unité et bornes, date, case à cocher, liste de choix).
+Modifier un modèle ne change pas les fiches déjà remplies. Un modèle ne se supprime pas : décochez
+« Proposée à la saisie ». Voir l'[ADR 0012](../../adr/0012-fiches-de-specialite-definies-par-l-etablissement.md).
+
 ### Relever une dose de médicament
 Fiche de séjour → onglet **Médicaments** → sous la ligne prescrite, **Enregistrer une dose** :
 1. Choisissez le résultat : **dose donnée**, **refusée par le patient** ou **non donnée**.
@@ -233,6 +247,7 @@ inclus).
 - L'écran d'arrivée d'un **rendez-vous** ne propose pas encore le choix de l'acte d'admission : un
   patient sur rendez-vous entre directement dans la file, sans paiement préalable.
 - Un changement de salle en cours d'hospitalisation ne change pas le prix journalier de la caution.
+- Les fiches de spécialité n'ont ni champs calculés ni champs conditionnels, et n'alimentent pas le RMA.
 - Le relevé des doses ne propose pas d'heures prévues ni d'alerte de retard : la fréquence d'une
   prescription est un texte libre.
 - Des séjours créés avant le 2026-10-25 ont pu recevoir un lit directement à l'admission : ils
@@ -246,6 +261,8 @@ inclus).
 | Liste des séjours | `GET /api/v1/stays` |
 | Créer un séjour | `POST /api/v1/patients/[id]/stays` |
 | Fiche, transfert, sortie, re-triage | `GET/PATCH /api/v1/stays/[id]` |
+| Modèles de fiche de spécialité | `GET/POST /api/v1/settings/specialty-forms`, `PATCH .../[id]` |
+| Remplir, lister, annuler une fiche | `GET/POST /api/v1/stays/[id]/forms`, `PATCH .../forms/[formId]` ; règles dans `lib/records/specialty-forms.ts` |
 | Relever une dose, annuler une saisie | `POST /api/v1/stays/[id]/administrations`, `PATCH .../administrations/[administrationId]` ; règles dans `lib/nursing/administration.ts` |
 | File de consultation | `GET /api/v1/consultations/queue` |
 | Prendre en charge / libérer | `POST /api/v1/stays/[id]/claim`, `/release` |

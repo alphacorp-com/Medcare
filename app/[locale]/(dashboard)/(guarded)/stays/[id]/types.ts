@@ -1,3 +1,4 @@
+import type { FormField, FormValues } from "@/lib/records/specialty-forms";
 import type { ResultParameter } from "@/lib/laboratory/results";
 import type { RadiologyReportData } from "@/lib/radiology/report";
 import type { RecordedDiagnosis } from "@/components/shared/diagnosis-list";
@@ -33,6 +34,16 @@ export type StayAdministration = {
   voidedAt: string | null;
   voidedById: string | null;
   voidReason: string | null;
+};
+
+// A specialty form filled on the stay (docs/adr/0012); voided ones are not sent here.
+export type StaySpecialtyForm = {
+  id: string;
+  templateName: string;
+  fields: FormField[];
+  values: FormValues;
+  authorId: string;
+  createdAt: string;
 };
 
 export type StayExamRequest = {
@@ -126,6 +137,7 @@ export type StayDetail = {
   prescriptions: StayPrescription[];
   // Latest first, voided entries included.
   medicationAdministrations: StayAdministration[];
+  specialtyForms: StaySpecialtyForm[];
   examRequests: StayExamRequest[];
 };
 

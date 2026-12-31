@@ -1243,7 +1243,8 @@
       "anatomicalZones": "Anatomical Zones",
       "vaccineAntigens": "Vaccine Antigens",
       "rma3Mapping": "RMA3: ICD-10 mapping",
-      "imagingDevices": "Imaging devices"
+      "imagingDevices": "Imaging devices",
+      "specialtyForms": "Specialty forms"
     },
     "csvImport": {
       "title": "Import CSV",
@@ -1825,7 +1826,63 @@
     "storekeeper_role_name": "Storekeeper",
     "role_templates_hint": "Start from a template (nothing is saved until the role is created):",
     "storekeeper_template": "Storekeeper template",
-    "storekeeper_template_note": "Logistics rights: read, create, update (receipts, transfers, losses, serving requests, inventories). The validate right (approving requests, validating inventories, invoices and payments) is not granted: add it only if the facility decides so."
+    "storekeeper_template_note": "Logistics rights: read, create, update (receipts, transfers, losses, serving requests, inventories). The validate right (approving requests, validating inventories, invoices and payments) is not granted: add it only if the facility decides so.",
+    "specialtyForms": {
+      "title": "Specialty forms",
+      "description": "Define the forms each service fills during a stay: ophthalmology, dental, physiotherapy…",
+      "new": "New form",
+      "new_title": "New form",
+      "edit_title": "Edit form",
+      "edit_description": "Forms already filled keep the fields they had; only the next ones follow this template.",
+      "empty": "No form defined.",
+      "load_error": "Could not load the forms.",
+      "name": "Name",
+      "department": "Service",
+      "all_departments": "All services",
+      "is_active": "Offered for entry",
+      "fields": "Fields",
+      "field_label": "Field label",
+      "field_type": "Field type",
+      "required": "Required",
+      "unit": "Unit (e.g. mmHg)",
+      "min": "Minimum",
+      "max": "Maximum",
+      "options_hint": "One choice per line (at least 2)",
+      "add_field": "Add a field",
+      "remove_field": "Remove field",
+      "move_up": "Move up",
+      "move_down": "Move down",
+      "history_hint": "A template is never deleted: untick “Offered for entry” to take it out of the choices.",
+      "field_count": "Fields",
+      "status": "Status",
+      "saved": "Form saved",
+      "types": {
+        "text": "Short text",
+        "long_text": "Long text",
+        "number": "Number",
+        "date": "Date",
+        "checkbox": "Checkbox",
+        "choice": "Choice list"
+      },
+      "errors": {
+        "save_failed": "Saving failed.",
+        "at_field": "Field no. {row}: {message}",
+        "invalid_name": "A name is required (2 to 120 characters).",
+        "invalid_department": "Unknown service.",
+        "fields_required": "Add at least one field.",
+        "too_many_fields": "Too many fields (40 at most).",
+        "duplicate_field": "Two fields carry the same identifier.",
+        "invalid_field": "Invalid field.",
+        "invalid_label": "A label is required (120 characters at most).",
+        "duplicate_label": "This label is already used in the form.",
+        "invalid_type": "Unknown field type.",
+        "invalid_bounds": "Invalid bounds: the minimum must be below the maximum.",
+        "invalid_unit": "Unit too long (20 characters at most).",
+        "invalid_options": "Invalid choice list: 2 to 30 choices, all different.",
+        "name_taken": "A form already has this name.",
+        "template_not_found": "Form not found."
+      }
+    }
   },
   "surgery": {
     "postpone": "Postpone",
@@ -3326,7 +3383,9 @@
     "mar_error_invalid_notes": "Note too long.",
     "mar_error_reason_required": "A reason is required (at least 3 characters).",
     "mar_error_already_voided": "This entry is already voided.",
-    "mar_error_administration_not_found": "Entry not found."
+    "mar_error_administration_not_found": "Entry not found.",
+    "timeline_form": "Specialty form",
+    "timeline_form_hint": "See the Forms tab"
   },
   "roles": {
     "admin": "System Administrator",
@@ -3468,7 +3527,8 @@
       "dx_kind_secondary": "secondary",
       "dx_cause": "cause of death",
       "signature": "Signature / Stamp",
-      "administrations": "Doses administered"
+      "administrations": "Doses administered",
+      "form": "Form"
     },
     "invoice": "INVOICE",
     "billed_to": "Billed To",
@@ -3829,6 +3889,12 @@
         "upload": "Attached a document to the file",
         "remove": "Withdrew a document from the file",
         "confidential_read": "Opened a confidential document attached by someone else"
+      },
+      "specialty_form": {
+        "template_create": "Created a specialty form template",
+        "template_update": "Edited a specialty form template",
+        "entry_create": "Filled a specialty form",
+        "entry_void": "Voided a specialty form"
       }
     }
   },
@@ -5257,5 +5323,34 @@
     "error_already_removed": "This document is already withdrawn.",
     "error_confidential_document": "This document is confidential.",
     "error_document_not_found": "Document not found."
+  },
+  "specialtyForms": {
+    "tab": "Forms",
+    "add": "Add a form",
+    "add_title": "Fill a form",
+    "empty": "No form filled",
+    "template": "Template",
+    "choose_template": "Choose a template",
+    "no_template": "No form template is active. The administrator defines them in Settings → Specialty forms.",
+    "bounds": "between {min} and {max}",
+    "saved_toast": "Form saved",
+    "void": "Void form",
+    "void_title": "Void this form",
+    "void_hint": "The form stays visible, struck out, with your name and the reason.",
+    "void_reason": "Reason for voiding",
+    "voided": "Voided by {by}: {reason}",
+    "voided_toast": "Form voided",
+    "error_load": "Could not load the forms.",
+    "error_generic": "The operation failed.",
+    "error_stay_closed": "This stay is over: no more forms can be added to it.",
+    "error_invalid_template": "This template no longer exists or is no longer active.",
+    "error_field_required": "required field",
+    "error_invalid_value": "invalid value",
+    "error_out_of_bounds": "value out of bounds",
+    "error_unknown_field": "The template changed: reopen the window.",
+    "error_empty_form": "Fill at least one field.",
+    "error_reason_required": "A reason is required (at least 3 characters).",
+    "error_already_voided": "This form is already voided.",
+    "error_form_not_found": "Form not found."
   }
 }
