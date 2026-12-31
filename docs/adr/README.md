@@ -31,3 +31,4 @@ vrai arbitrage. Le numéro suit le dernier de la liste.
 | [0021](0021-dossier-du-personnel-lisible-par-l-agent-tenu-par-les-rh.md) | Le dossier du personnel est lisible par l'agent, tenu par les RH, et ses titres se vérifient sur l'original |
 | [0022](0022-temps-de-travail-compte-depuis-le-planning-par-semaines-entieres.md) | Le temps de travail est compté depuis le planning, par semaines entières, avec les règles de l'établissement |
 | [0023](0023-photo-d-identite-en-base-et-carte-du-personnel-a-qr-code.md) | Une photo d'identité par personne, conservée en base, et une carte du personnel à QR code |
+| [0024](0024-rapport-hebdomadaire-interne-sur-les-tableaux-du-rma.md) | Le rapport hebdomadaire est un document interne, calculé sur les tableaux du RMA, jamais envoyé à DHIS2 |

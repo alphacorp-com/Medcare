@@ -4,7 +4,9 @@ import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { requireTenantAdmin } from "@/lib/permissions";
 import { previousMonthPeriod } from "@/lib/dhis2/indicators";
-import { computeRma3Report } from "@/lib/reports/rma3";
+import { isMonthlyPeriod } from "@/lib/dhis2/rma3-export";
+import { computeRma3Report, computeWeeklyActivityReport } from "@/lib/reports/rma3";
+import { parseWeekPeriod } from "@/lib/reports/week";
 import { buildRma3Document } from "@/lib/reports/rma3-docx";
 import { recordAuditEvent, extractRequestMeta } from "@/lib/audit";
 
@@ -28,8 +30,11 @@ export async function GET(request: NextRequest) {
 
     const { searchParams } = new URL(request.url);
     const period = searchParams.get("period") ?? previousMonthPeriod();
-    if (!/^\d{6}$/.test(period)) {
-      return NextResponse.json({ error: "Invalid period format, expected YYYYMM" }, { status: 400 });
+    // A month ("YYYYMM"): the RMA. An ISO week ("YYYYWnn"): the internal weekly report, never sent
+    // to DHIS2 (docs/adr/0024). A week that has not started has nothing to report.
+    const week = parseWeekPeriod(period);
+    if (week ? week.start.getTime() > Date.now() : !isMonthlyPeriod(period)) {
+      return NextResponse.json({ error: "invalid_period" }, { status: 400 });
     }
 
     const tenant = await prisma.tenant.findUnique({
@@ -40,7 +45,8 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Tenant not found" }, { status: 404 });
     }
 
-    const data = await computeRma3Report(session.user.tenantId, period);
+    const data = week ? await computeWeeklyActivityReport(session.user.tenantId, period) : await computeRma3Report(session.user.tenantId, period);
+    if (!data) return NextResponse.json({ error: "invalid_period" }, { status: 400 });
     const buffer = await buildRma3Document(data, {
       generatedByName: session.user.name ?? session.user.email ?? "-",
       generatedByEmail: session.user.email ?? "-",
@@ -50,8 +56,8 @@ export async function GET(request: NextRequest) {
       tenantId: session.user.tenantId,
       actorId: session.user.id,
       actorType: "tenant_user",
-      action: "report.rma3_generate",
-      resourceType: "rma3_report",
+      action: week ? "report.weekly_generate" : "report.rma3_generate",
+      resourceType: week ? "weekly_activity_report" : "rma3_report",
       resourceId: period,
       payload: { period },
       ...extractRequestMeta(request.headers),
@@ -61,7 +67,7 @@ export async function GET(request: NextRequest) {
       status: 200,
       headers: {
         "Content-Type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        "Content-Disposition": `attachment; filename="RMA3_${tenant.slug}_${period}.docx"`,
+        "Content-Disposition": `attachment; filename="${week ? "Rapport_hebdomadaire" : "RMA3"}_${tenant.slug}_${period}.docx"`,
         "Cache-Control": "no-cache, no-store, must-revalidate",
       },
     });

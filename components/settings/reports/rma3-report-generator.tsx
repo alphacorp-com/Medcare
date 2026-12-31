@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { RmaNotice } from "@/components/rma/rma-notice";
+import { parseWeekPeriod, weekPeriodOf } from "@/lib/reports/week";
+import { cn } from "@/lib/utils";
 import { Loader2, Download, FileText } from "lucide-react";
 
 function previousMonthPeriod(now: Date = new Date()): string {
@@ -25,9 +27,21 @@ function toPeriod(inputValue: string): string {
   return inputValue.replace("-", "");
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+const toDay = (date: Date): string => date.toISOString().slice(0, 10);
+
 export function Rma3ReportGenerator() {
   const t = useTranslations("settings.reports");
-  const [period, setPeriod] = useState(() => previousMonthPeriod());
+  const format = useFormatter();
+  // "month": the RMA. "week": the internal weekly report, same tables over one ISO week.
+  const [scope, setScope] = useState<"month" | "week">("month");
+  const [month, setMonth] = useState(() => previousMonthPeriod());
+  // Any day of the wanted week; a day of last week by default.
+  const [weekDay, setWeekDay] = useState(() => toDay(new Date(Date.now() - 7 * DAY_MS)));
+  const weekPeriod = weekPeriodOf(new Date(`${weekDay}T00:00:00Z`));
+  const week = parseWeekPeriod(weekPeriod);
+  const period = scope === "week" ? weekPeriod : month;
+  const formatDay = (date: Date) => format.dateTime(date, { dateStyle: "long", timeZone: "UTC" });
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -40,14 +54,14 @@ export function Rma3ReportGenerator() {
       const res = await fetch(`/api/v1/settings/reports/rma3?period=${period}`);
       if (!res.ok) {
         const payload = await res.json().catch(() => ({}));
-        setError(payload?.error ?? t("generate_error"));
+        setError(payload?.error === "invalid_period" ? t("invalid_period") : payload?.error ?? t("generate_error"));
         return;
       }
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `RMA3_${period}.docx`;
+      link.download = `${scope === "week" ? "Rapport_hebdomadaire" : "RMA3"}_${period}.docx`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -70,22 +84,60 @@ export function Rma3ReportGenerator() {
           </div>
         </div>
 
-        <RmaNotice period={period} />
+        <div className="inline-flex rounded border border-slate-300 p-0.5 text-xs" role="group" aria-label={t("scope_label")}>
+          {(["month", "week"] as const).map((value) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={scope === value}
+              onClick={() => {
+                setScope(value);
+                setError(null);
+              }}
+              className={cn("rounded px-3 py-1 font-medium", scope === value ? "bg-blue-600 text-white" : "text-slate-600 hover:bg-slate-100")}
+            >
+              {t(`scope_${value}`)}
+            </button>
+          ))}
+        </div>
+
+        {scope === "month" ? <RmaNotice period={month} /> : <p className="rounded border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">{t("week_notice")}</p>}
 
         <div className="flex items-end gap-3 flex-wrap">
-          <div className="flex flex-col gap-1">
-            <label htmlFor="rma3-period" className="text-xs font-medium text-slate-700">
-              {t("period_label")}
-            </label>
-            <input
-              id="rma3-period"
-              type="month"
-              value={toInputValue(period)}
-              max={maxInputValue}
-              onChange={(e) => setPeriod(toPeriod(e.target.value))}
-              className="h-9 rounded border border-slate-300 px-3 text-sm"
-            />
-          </div>
+          {scope === "month" ? (
+            <div className="flex flex-col gap-1">
+              <label htmlFor="rma3-period" className="text-xs font-medium text-slate-700">
+                {t("period_label")}
+              </label>
+              <input
+                id="rma3-period"
+                type="month"
+                value={toInputValue(month)}
+                max={maxInputValue}
+                onChange={(e) => e.target.value && setMonth(toPeriod(e.target.value))}
+                className="h-9 rounded border border-slate-300 px-3 text-sm"
+              />
+            </div>
+          ) : (
+            <div className="flex flex-col gap-1">
+              <label htmlFor="report-week-day" className="text-xs font-medium text-slate-700">
+                {t("week_day_label")}
+              </label>
+              <input
+                id="report-week-day"
+                type="date"
+                value={weekDay}
+                max={toDay(new Date())}
+                onChange={(e) => e.target.value && setWeekDay(e.target.value)}
+                className="h-9 rounded border border-slate-300 px-3 text-sm"
+              />
+              {week && (
+                <span className="text-[11px] text-slate-500">
+                  {t("week_range", { week: Number(weekPeriod.slice(5)), year: weekPeriod.slice(0, 4), from: formatDay(week.start), to: formatDay(new Date(week.end.getTime() - DAY_MS)) })}
+                </span>
+              )}
+            </div>
+          )}
           <Button onClick={handleGenerate} disabled={isGenerating} className="h-9 text-xs">
             {isGenerating ? (
               <Loader2 className="h-3 w-3 animate-spin mr-2" />

@@ -1,5 +1,6 @@
 import prisma from "@/lib/prisma";
-import { computeMonthlyIndicators, periodToDateRange, Dhis2Period } from "@/lib/dhis2/indicators";
+import { computeIndicators, periodToDateRange, Dhis2Period } from "@/lib/dhis2/indicators";
+import { parseWeekPeriod, type WeekRange } from "@/lib/reports/week";
 import { Dhis2MetricKey, Dhis2MetricValue } from "@/lib/dhis2/types";
 import { computeCauseTables, type Rma3CauseTable } from "@/lib/reports/rma3-rubrics";
 import { computeMorbidityTables, type Rma3MorbidityTable } from "@/lib/reports/rma3-morbidity";
@@ -13,7 +14,7 @@ import { computeProgramTables } from "@/lib/reports/rma3-programs-data";
 import { computeBillingIncome, computeComplementTables } from "@/lib/reports/rma3-complements-data";
 import { buildIncomeTable } from "@/lib/reports/rma3-income";
 import type { ActivityTable } from "@/lib/reports/rma3-activity";
-import { loadIdentification, loadManualForm } from "@/lib/rma3-manual/data";
+import { loadIdentification, loadManualForm, type Rma3ManualForm } from "@/lib/rma3-manual/data";
 import { buildManualReport, type Rma3ManualReport } from "@/lib/rma3-manual/report";
 import type { Rma3IdentificationSettings } from "@/lib/rma3-manual/input";
 import type { Rma3HivReport } from "@/lib/hiv/rma3-hiv";
@@ -61,7 +62,11 @@ export interface Rma3TbSection {
 }
 
 export interface Rma3ReportData {
+  // "YYYYMM", or an ISO week "YYYYWnn" for the internal weekly report.
   period: Dhis2Period;
+  // Set for the weekly report only: its days. That report has neither the stock tables nor the
+  // monthly form, which only exist by month (docs/adr/0024).
+  week?: WeekRange;
   identification: Rma3Identification;
   facilityActivity: Rma3KeyValueRow[];
   maternalHealth: Rma3KeyValueRow[];
@@ -145,8 +150,7 @@ function malariaBucket(c: { isPregnantAtDiagnosis: boolean; diagnosedAt: Date; p
   return bandOrPregnant(ageBand(RMA3_AGE_SCHEMES.under5, c.patient.birthDate, c.diagnosedAt), c.isPregnantAtDiagnosis);
 }
 
-async function computeMalariaSection(tenantId: string, period: Dhis2Period): Promise<Rma3MalariaRow[]> {
-  const { start, end } = periodToDateRange(period);
+async function computeMalariaSection(tenantId: string, start: Date, end: Date): Promise<Rma3MalariaRow[]> {
   const cases = await prisma.malariaCase.findMany({
     where: { tenantId, diagnosedAt: { gte: start, lt: end } },
     select: {
@@ -211,9 +215,7 @@ function emptyTbRow(label: string): Rma3TbRow {
   return { label, age0to4: 0, age5to14: 0, age15Plus: 0, total: 0 };
 }
 
-async function computeTuberculosisSection(tenantId: string, period: Dhis2Period): Promise<Rma3TbSection> {
-  const { start, end } = periodToDateRange(period);
-
+async function computeTuberculosisSection(tenantId: string, start: Date, end: Date): Promise<Rma3TbSection> {
   const [notified, resolved] = await Promise.all([
     prisma.tbCase.findMany({
       where: { tenantId, notificationDate: { gte: start, lt: end } },
@@ -249,21 +251,34 @@ async function computeTuberculosisSection(tenantId: string, period: Dhis2Period)
   return { notifications, outcomes };
 }
 
-export async function computeRma3Report(tenantId: string, period: Dhis2Period): Promise<Rma3ReportData> {
-  const { start, end } = periodToDateRange(period);
+export function computeRma3Report(tenantId: string, period: Dhis2Period): Promise<Rma3ReportData> {
+  return computeReport(tenantId, period, periodToDateRange(period), null);
+}
+
+const NO_MANUAL_FORM = { values: {}, status: "draft", validatedAt: null } satisfies Pick<Rma3ManualForm, "values" | "status" | "validatedAt">;
+
+// The activity of one ISO week ("YYYYWnn") in the layout of the RMA 3, for the facility's own use:
+// never sent to DHIS2, whose RMA data set is monthly. Null when the week does not exist.
+export async function computeWeeklyActivityReport(tenantId: string, period: string): Promise<Rma3ReportData | null> {
+  const week = parseWeekPeriod(period);
+  return week ? computeReport(tenantId, period, week, week) : null;
+}
+
+async function computeReport(tenantId: string, period: string, { start, end }: { start: Date; end: Date }, week: WeekRange | null): Promise<Rma3ReportData> {
   const hivReport = computeHivReport(tenantId, start, end);
   // IV.3-013 needs the ART active file of the HIV report.
   const activityTables = hivReport.then((report) => computeActivityTables(tenantId, start, end, report.tbHivOnArtPatientIds));
   const [rawMetrics, identification, epiSections, malaria, tuberculosis, bedCount, causes, morbidity, stockReport, hiv, activity, motherChild, coded, programs, complements, income, manualForm] = await Promise.all([
-    computeMonthlyIndicators(tenantId, period),
+    computeIndicators(tenantId, start, end),
     computeIdentificationSection(tenantId),
     computeEpiSections(tenantId, start, end),
-    computeMalariaSection(tenantId, period),
-    computeTuberculosisSection(tenantId, period),
+    computeMalariaSection(tenantId, start, end),
+    computeTuberculosisSection(tenantId, start, end),
     prisma.bed.count({ where: { tenantId, isActive: true } }),
     computeCauseTables(tenantId, start, end),
     computeMorbidityTables(tenantId, start, end),
-    computeStockReport(tenantId, period),
+    // Stock (opening / closing, average monthly consumption) and the monthly form exist by month only.
+    week ? null : computeStockReport(tenantId, period),
     hivReport,
     activityTables,
     computeMotherChildTables(tenantId, start, end),
@@ -271,7 +286,7 @@ export async function computeRma3Report(tenantId: string, period: Dhis2Period): 
     computeProgramTables(tenantId, start, end),
     computeComplementTables(tenantId, start, end),
     computeBillingIncome(tenantId, start, end),
-    loadManualForm(tenantId, period),
+    week ? NO_MANUAL_FORM : loadManualForm(tenantId, period),
   ]);
 
   const metrics = pickMetrics(rawMetrics);
@@ -279,6 +294,7 @@ export async function computeRma3Report(tenantId: string, period: Dhis2Period): 
 
   return {
     period,
+    ...(week ? { week } : {}),
     identification,
     facilityActivity: buildFacilityActivityRows(metrics, bedCount),
     maternalHealth: buildMaternalHealthRows(metrics),
