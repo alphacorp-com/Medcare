@@ -584,7 +584,10 @@
     "nav_logistics_stock": "Stock",
     "nav_logistics_purchasing": "Purchasing",
     "nav_logistics_finance": "Finance",
-    "nav_logistics_setup": "Equipment and settings"
+    "nav_logistics_setup": "Equipment and settings",
+    "analytics": "Data and trends",
+    "nav_analytics_trends": "Trends",
+    "nav_analytics_exports": "Anonymised exports"
   },
   "licensing": {
     "tenant_inactive_title": "Tenant Inactive",
@@ -3707,7 +3710,15 @@
       "effectiveFrom": "From month",
       "period": "Month",
       "order": "Order",
-      "label": "Label"
+      "label": "Label",
+      "dataset": "Dataset",
+      "level": "Level of detail",
+      "from": "From month",
+      "to": "To month",
+      "rowCount": "Rows",
+      "suppressedCells": "Hidden cells",
+      "excludedSensitive": "Sensitive diagnoses left out",
+      "sensitiveIncluded": "Sensitive diagnoses included"
     },
     "details": {
       "changed": "{field}: {from} → {to}",
@@ -3895,6 +3906,9 @@
         "template_update": "Edited a specialty form template",
         "entry_create": "Filled a specialty form",
         "entry_void": "Voided a specialty form"
+      },
+      "analytics": {
+        "export": "Exported anonymised data"
       }
     }
   },
@@ -5352,5 +5366,134 @@
     "error_reason_required": "A reason is required (at least 3 characters).",
     "error_already_voided": "This form is already voided.",
     "error_form_not_found": "Form not found."
+  },
+  "analytics": {
+    "module_title": "Data and trends",
+    "title": "Data and trends",
+    "subtitle": "The facility's monthly series, and anonymised exports to share with a partner.",
+    "no_access": "You do not have access to data and trends.",
+    "tab_trends": "Trends",
+    "tab_exports": "Exports",
+    "span": "Period shown",
+    "span_months": "Last {count} months",
+    "empty": "No data over this period.",
+    "show_table": "Show the figures",
+    "month": "Month",
+    "evolution": "Trend",
+    "total": "Total",
+    "diagnosis": "Diagnosis",
+    "article": "Article",
+    "stays_title": "Stays opened",
+    "stays_hint": "Number of stays opened each month, by type.",
+    "billing_title": "Amounts billed",
+    "billing_hint": "Split between payers, exemptions and patients. Total over the period: {total} XAF. Cancelled invoices and drafts excluded.",
+    "diagnoses_title": "Most frequent diagnoses",
+    "diagnoses_hint": "Principal diagnoses recorded (ICD-10). HIV, hepatitis and STI codes only appear with the matching right.",
+    "consumption_title": "Most consumed articles",
+    "consumption_hint": "Quantities dispensed, given as vaccines or consumed. Losses, transfers and corrections excluded.",
+    "stay_types": {
+      "emergency": "Emergency",
+      "scheduled": "Scheduled",
+      "day_care": "Day care",
+      "outpatient": "Outpatient"
+    },
+    "billing_parts": {
+      "payer_amount": "Payers' share",
+      "exemption_amount": "Exemptions",
+      "patient_amount": "Patients' share"
+    },
+    "dataset": "Dataset",
+    "level": "Level of detail",
+    "from": "From month",
+    "to": "To month",
+    "period_hint": "Whole months only, 24 months at most. The current month is incomplete.",
+    "export": "Export as CSV",
+    "audit_hint": "Every export is written to the activity log: author, dataset, period and number of rows.",
+    "export_done": "{count, plural, =0 {Export done: no row over this period} one {Export done: # row} other {Export done: # rows}}",
+    "export_suppressed": "{count, plural, one {# cell of fewer than 5 patients was hidden} other {# cells of fewer than 5 patients were hidden}}",
+    "export_excluded": "{count, plural, one {# sensitive diagnosis was left out} other {# sensitive diagnoses were left out}}",
+    "detailed_warning": "This file holds one row per event. Patients are replaced by a pseudonym, but a rare diagnosis in a small town can still point at someone. Hand it only to a partner bound by a contract, never publish it.",
+    "detailed_confirm": "Export the detailed rows? The file is pseudonymised, not anonymous: hand it only to a partner bound by a confidentiality contract.",
+    "sensitive_detailed": "HIV, hepatitis and STI diagnoses are never part of a detailed export.",
+    "sensitive_aggregated_included": "You hold the HIV right: HIV, hepatitis and STI diagnoses are in this file, as counts.",
+    "sensitive_aggregated_excluded": "Without the HIV right, HIV, hepatitis and STI diagnoses are left out of this file.",
+    "dictionary_title": "What the file contains",
+    "dictionary_hint": "Column names and coded values are in English and do not change, so a partner's tools keep reading them.",
+    "column": "Column",
+    "meaning": "Meaning",
+    "datasets": {
+      "activity": {
+        "name": "Activity (stays)",
+        "description": "Stays opened: type, outcome, department, length."
+      },
+      "morbidity": {
+        "name": "Morbidity (diagnoses)",
+        "description": "ICD-10 coded diagnoses, at consultation, discharge and death."
+      },
+      "billing": {
+        "name": "Acts and revenue",
+        "description": "Billed lines by kind of act, with the payer's, exemption and patient's shares."
+      },
+      "consumption": {
+        "name": "Article consumption",
+        "description": "Stock movements by article: receipts, issues, losses, transfers."
+      }
+    },
+    "levels": {
+      "aggregated": {
+        "name": "Aggregated",
+        "personal": "Counts by month, age band and sex. Any cell of fewer than 5 patients is hidden. Shareable.",
+        "articles": "One total per month, article and movement type."
+      },
+      "detailed": {
+        "name": "Detailed",
+        "personal": "One row per event, the patient replaced by a stable pseudonym. For a partner under contract.",
+        "articles": "One row per stock movement. No patient data."
+      }
+    },
+    "columns": {
+      "month": "Month of the event (YYYY-MM), never the day.",
+      "stay_type": "Stay type: emergency, scheduled, day_care, outpatient.",
+      "age_band": "Age band at the date of the event: 0-11m, 1-4y, 5-14y, 15-24y, 25-49y, 50-64y, 65y+.",
+      "sex": "Sex: M, F, or U when not recorded.",
+      "stays": "Number of stays. \"<5\": the cell describes fewer than 5 patients and is hidden.",
+      "patient_pseudonym": "Pseudonym of the patient, the same from one export to the next. Does not lead back to the patient.",
+      "stay_pseudonym": "Pseudonym of the stay, to link the diagnoses and invoices of one stay.",
+      "outcome": "State of the stay: in_progress, discharged, transferred, deceased, pre_admission.",
+      "department": "Department of hospitalisation, otherwise the department that saw the patient.",
+      "length_of_stay_days": "Length of stay in whole days; empty while the stay is open.",
+      "icd10_code": "ICD-10 code of the diagnosis.",
+      "icd10_label": "Label of the code in the facility's catalogue.",
+      "diagnoses": "Number of diagnoses. \"<5\": the cell describes fewer than 5 patients and is hidden.",
+      "context": "When the diagnosis was made: consultation, discharge, death.",
+      "kind": "principal or secondary.",
+      "new_case": "yes for a new case, no for a known one.",
+      "suspected": "yes when the diagnosis is only suspected.",
+      "act_kind": "Kind of act: consultation, hospitalization, exam, surgery, pharmacy_dispensation, antenatal_visit, delivery, other.",
+      "lines": "Number of billed lines. \"<5\": the cell describes fewer than 5 patients; its amounts are then empty.",
+      "amount": "Amount billed, in XAF.",
+      "payer_amount": "Share covered by a payer, in XAF.",
+      "exemption_amount": "Share covered by an exemption, in XAF.",
+      "patient_amount": "Share left to the patient, in XAF.",
+      "article": "Name of the article.",
+      "category": "Category of the article.",
+      "article_type": "Type of article.",
+      "unit": "Unit of count.",
+      "movement_type": "Movement type: receipt, dispensing, vaccination, consumption, expired, damaged, lost, adjustment, transfer_out, transfer_in, opening_balance.",
+      "movements": "Number of movements.",
+      "quantity": "Quantity, negative when the article leaves the stock."
+    },
+    "errors": {
+      "generic": "The operation failed. Try again.",
+      "invalid_dataset": "Unknown dataset.",
+      "invalid_level": "Unknown level of detail.",
+      "invalid_period": "Invalid period: the first month must not be after the last.",
+      "period_too_long": "The period cannot exceed 24 months.",
+      "period_in_future": "The period cannot go beyond the current month.",
+      "invalid_months": "Invalid display span.",
+      "export_too_large": "Too much data over this period. Choose a shorter one.",
+      "too_many_exports": "Limit of 10 exports per hour reached. Try again later.",
+      "pseudonym_key_unreadable": "The pseudonymisation key cannot be read: the server secret has probably changed. Contact the administrator before any detailed export."
+    }
   }
 }

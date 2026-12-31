@@ -31,6 +31,13 @@ export async function recordAuditEvent(event: AuditEventInput): Promise<void> {
   }
 }
 
+// Same row, but a failed write throws. For the rare action that must not happen untraced:
+// data leaving the facility (analytics exports). Everywhere else use recordAuditEvent, so an
+// audit failure never breaks the care it describes.
+export async function recordAuditEventOrThrow(event: AuditEventInput): Promise<void> {
+  await prisma.auditLog.create({ data: toAuditRow(event) });
+}
+
 function toAuditRow(event: AuditEventInput): Prisma.AuditLogCreateManyInput {
   const { resourceId, payload } = auditResource(event.resourceId, event.payload);
   return {

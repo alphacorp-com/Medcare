@@ -22,6 +22,7 @@ export const ASSIGNABLE_MODULE_IDS = [
   // Sub-modules (lib/sub-modules.ts): not in MODULE_CATALOG.
   "MODULE_HIV",
   "MODULE_RMA3",
+  "MODULE_ANALYTICS",
 ] as const;
 
 export function useAssignableModules(): Array<{ id: string; name: string }> {
@@ -38,6 +39,7 @@ export function useAssignableModules(): Array<{ id: string; name: string }> {
   const tmat = useTranslations("maternity");
   const tdp = useTranslations("diseasePrograms");
   const trma3 = useTranslations("rma3Entry");
+  const tan = useTranslations("analytics");
 
   const names: Record<(typeof ASSIGNABLE_MODULE_IDS)[number], string> = {
     MODULE_CORE_PATIENT: tp("module_title"),
@@ -54,6 +56,7 @@ export function useAssignableModules(): Array<{ id: string; name: string }> {
     MODULE_DISEASE_PROGRAMS: tdp("module_title"),
     MODULE_HIV: tdp("hiv.module_title"),
     MODULE_RMA3: trma3("module_title"),
+    MODULE_ANALYTICS: tan("module_title"),
   };
 
   return ASSIGNABLE_MODULE_IDS.map((id) => ({ id, name: names[id] }));

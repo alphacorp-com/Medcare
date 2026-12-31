@@ -33,6 +33,7 @@ const MODULE_LABELS: Record<string, { en: string; fr: string }> = {
   MODULE_DISEASE_PROGRAMS: { en: "Disease Programs", fr: "Programmes de santé" },
   MODULE_HIV: { en: "HIV, PMTCT, hepatitis and STI", fr: "VIH, PTME, hépatites et IST" },
   MODULE_RMA3: { en: "RMA3 monthly form", fr: "Formulaire mensuel RMA3" },
+  MODULE_ANALYTICS: { en: "Data and trends", fr: "Données et tendances" },
 };
 
 const ACTION_PHRASES: Record<ModuleAction, { en: string; fr: string }> = {

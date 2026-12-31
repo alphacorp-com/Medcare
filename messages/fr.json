@@ -584,7 +584,10 @@
     "nav_logistics_stock": "Stock",
     "nav_logistics_purchasing": "Achats",
     "nav_logistics_finance": "Finances",
-    "nav_logistics_setup": "Équipements et réglages"
+    "nav_logistics_setup": "Équipements et réglages",
+    "analytics": "Données et tendances",
+    "nav_analytics_trends": "Tendances",
+    "nav_analytics_exports": "Exports anonymisés"
   },
   "licensing": {
     "tenant_inactive_title": "Tenant Inactif",
@@ -3708,7 +3711,15 @@
       "effectiveFrom": "À partir du mois",
       "period": "Mois",
       "order": "Ordre",
-      "label": "Libellé"
+      "label": "Libellé",
+      "dataset": "Jeu de données",
+      "level": "Niveau de détail",
+      "from": "Du mois",
+      "to": "Au mois",
+      "rowCount": "Lignes",
+      "suppressedCells": "Cases masquées",
+      "excludedSensitive": "Diagnostics sensibles écartés",
+      "sensitiveIncluded": "Diagnostics sensibles inclus"
     },
     "details": {
       "changed": "{field} : {from} → {to}",
@@ -3896,6 +3907,9 @@
         "template_update": "A modifié un modèle de fiche de spécialité",
         "entry_create": "A rempli une fiche de spécialité",
         "entry_void": "A annulé une fiche de spécialité"
+      },
+      "analytics": {
+        "export": "A exporté des données anonymisées"
       }
     }
   },
@@ -5353,5 +5367,134 @@
     "error_reason_required": "Le motif est obligatoire (3 caractères au moins).",
     "error_already_voided": "Cette fiche est déjà annulée.",
     "error_form_not_found": "Fiche introuvable."
+  },
+  "analytics": {
+    "module_title": "Données et tendances",
+    "title": "Données et tendances",
+    "subtitle": "Les séries mensuelles de l'établissement, et des exports anonymisés à partager avec un partenaire.",
+    "no_access": "Vous n'avez pas accès aux données et tendances.",
+    "tab_trends": "Tendances",
+    "tab_exports": "Exports",
+    "span": "Période affichée",
+    "span_months": "{count} derniers mois",
+    "empty": "Aucune donnée sur cette période.",
+    "show_table": "Voir les chiffres",
+    "month": "Mois",
+    "evolution": "Évolution",
+    "total": "Total",
+    "diagnosis": "Diagnostic",
+    "article": "Article",
+    "stays_title": "Séjours ouverts",
+    "stays_hint": "Nombre de séjours ouverts chaque mois, par type.",
+    "billing_title": "Montants facturés",
+    "billing_hint": "Répartition entre organismes, gratuités et patients. Total de la période : {total} XAF. Factures annulées et brouillons exclus.",
+    "diagnoses_title": "Diagnostics les plus fréquents",
+    "diagnoses_hint": "Diagnostics principaux enregistrés (CIM-10). Les codes VIH, hépatites et IST n'apparaissent qu'avec le droit correspondant.",
+    "consumption_title": "Articles les plus consommés",
+    "consumption_hint": "Quantités délivrées, administrées en vaccination ou consommées. Pertes, transferts et corrections exclus.",
+    "stay_types": {
+      "emergency": "Urgence",
+      "scheduled": "Programmé",
+      "day_care": "Hôpital de jour",
+      "outpatient": "Ambulatoire"
+    },
+    "billing_parts": {
+      "payer_amount": "Part des organismes",
+      "exemption_amount": "Gratuités",
+      "patient_amount": "Part des patients"
+    },
+    "dataset": "Jeu de données",
+    "level": "Niveau de détail",
+    "from": "Du mois",
+    "to": "Au mois",
+    "period_hint": "Mois entiers uniquement, 24 mois au plus. Le mois en cours est incomplet.",
+    "export": "Exporter en CSV",
+    "audit_hint": "Chaque export est inscrit au journal d'activité : auteur, jeu de données, période et nombre de lignes.",
+    "export_done": "{count, plural, =0 {Export terminé : aucune ligne sur cette période} one {Export terminé : # ligne} other {Export terminé : # lignes}}",
+    "export_suppressed": "{count, plural, one {# case de moins de 5 patients a été masquée} other {# cases de moins de 5 patients ont été masquées}}",
+    "export_excluded": "{count, plural, one {# diagnostic sensible a été écarté} other {# diagnostics sensibles ont été écartés}}",
+    "detailed_warning": "Ce fichier contient une ligne par évènement. Les patients y sont remplacés par un pseudonyme, mais un diagnostic rare dans une petite localité peut encore désigner quelqu'un. À remettre uniquement à un partenaire lié par un contrat, jamais à publier.",
+    "detailed_confirm": "Exporter les lignes détaillées ? Le fichier est pseudonymisé, pas anonyme : ne le remettez qu'à un partenaire lié par un contrat de confidentialité.",
+    "sensitive_detailed": "Les diagnostics VIH, hépatites et IST ne figurent jamais dans un export détaillé.",
+    "sensitive_aggregated_included": "Vous avez le droit VIH : les diagnostics VIH, hépatites et IST figurent dans ce fichier, en comptages.",
+    "sensitive_aggregated_excluded": "Sans le droit VIH, les diagnostics VIH, hépatites et IST sont écartés de ce fichier.",
+    "dictionary_title": "Contenu du fichier",
+    "dictionary_hint": "Les noms de colonnes et les valeurs codées sont en anglais et ne changent pas, pour que les outils d'un partenaire continuent de les lire.",
+    "column": "Colonne",
+    "meaning": "Signification",
+    "datasets": {
+      "activity": {
+        "name": "Activité (séjours)",
+        "description": "Les séjours ouverts : type, issue, service, durée."
+      },
+      "morbidity": {
+        "name": "Morbidité (diagnostics)",
+        "description": "Les diagnostics codés en CIM-10, à la consultation, à la sortie et au décès."
+      },
+      "billing": {
+        "name": "Actes et recettes",
+        "description": "Les lignes facturées par nature d'acte, avec la part de l'organisme, des gratuités et du patient."
+      },
+      "consumption": {
+        "name": "Consommation des articles",
+        "description": "Les mouvements de stock par article : réceptions, délivrances, pertes, transferts."
+      }
+    },
+    "levels": {
+      "aggregated": {
+        "name": "Agrégé",
+        "personal": "Des comptages par mois, tranche d'âge et sexe. Toute case de moins de 5 patients est masquée. Partageable.",
+        "articles": "Un total par mois, article et type de mouvement."
+      },
+      "detailed": {
+        "name": "Détaillé",
+        "personal": "Une ligne par évènement, le patient remplacé par un pseudonyme stable. Pour un partenaire sous contrat.",
+        "articles": "Une ligne par mouvement de stock. Aucune donnée de patient."
+      }
+    },
+    "columns": {
+      "month": "Mois de l'évènement (AAAA-MM), jamais le jour.",
+      "stay_type": "Type de séjour : emergency (urgence), scheduled (programmé), day_care (hôpital de jour), outpatient (ambulatoire).",
+      "age_band": "Tranche d'âge à la date de l'évènement : 0-11m, 1-4y, 5-14y, 15-24y, 25-49y, 50-64y, 65y+.",
+      "sex": "Sexe : M, F, ou U s'il n'est pas renseigné.",
+      "stays": "Nombre de séjours. « <5 » : la case décrit moins de 5 patients et est masquée.",
+      "patient_pseudonym": "Pseudonyme du patient, identique d'un export à l'autre. Ne permet pas de retrouver le patient.",
+      "stay_pseudonym": "Pseudonyme du séjour, pour relier diagnostics et factures d'un même séjour.",
+      "outcome": "État du séjour : in_progress, discharged (sorti), transferred (transféré), deceased (décédé), pre_admission.",
+      "department": "Service d'hospitalisation, sinon service de prise en charge.",
+      "length_of_stay_days": "Durée du séjour en jours entiers ; vide si le séjour est encore ouvert.",
+      "icd10_code": "Code CIM-10 du diagnostic.",
+      "icd10_label": "Libellé du code dans le catalogue de l'établissement.",
+      "diagnoses": "Nombre de diagnostics. « <5 » : la case décrit moins de 5 patients et est masquée.",
+      "context": "Moment du diagnostic : consultation, discharge (sortie), death (décès).",
+      "kind": "principal ou secondary (secondaire).",
+      "new_case": "yes pour un nouveau cas, no pour un cas déjà connu.",
+      "suspected": "yes si le diagnostic est seulement suspecté.",
+      "act_kind": "Nature de l'acte : consultation, hospitalization, exam, surgery, pharmacy_dispensation, antenatal_visit, delivery, other.",
+      "lines": "Nombre de lignes facturées. « <5 » : la case décrit moins de 5 patients ; ses montants sont alors vides.",
+      "amount": "Montant facturé, en XAF.",
+      "payer_amount": "Part prise en charge par un organisme, en XAF.",
+      "exemption_amount": "Part couverte par une gratuité, en XAF.",
+      "patient_amount": "Part restant au patient, en XAF.",
+      "article": "Nom de l'article.",
+      "category": "Catégorie de l'article.",
+      "article_type": "Type d'article.",
+      "unit": "Unité de compte.",
+      "movement_type": "Type de mouvement : receipt, dispensing, vaccination, consumption, expired, damaged, lost, adjustment, transfer_out, transfer_in, opening_balance.",
+      "movements": "Nombre de mouvements.",
+      "quantity": "Quantité, négative quand l'article sort du stock."
+    },
+    "errors": {
+      "generic": "L'opération a échoué. Réessayez.",
+      "invalid_dataset": "Jeu de données inconnu.",
+      "invalid_level": "Niveau de détail inconnu.",
+      "invalid_period": "Période invalide : choisissez un mois de début antérieur ou égal au mois de fin.",
+      "period_too_long": "La période ne peut pas dépasser 24 mois.",
+      "period_in_future": "La période ne peut pas dépasser le mois en cours.",
+      "invalid_months": "Durée d'affichage invalide.",
+      "export_too_large": "Trop de données sur cette période. Choisissez une période plus courte.",
+      "too_many_exports": "Limite de 10 exports par heure atteinte. Réessayez plus tard.",
+      "pseudonym_key_unreadable": "La clé de pseudonymisation est illisible : le secret du serveur a sans doute changé. Contactez l'administrateur avant tout export détaillé."
+    }
   }
 }
