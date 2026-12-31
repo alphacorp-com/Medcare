@@ -904,7 +904,14 @@
     "latest_vitals": "Dernières Constantes",
     "duplicate_reason_nss": "Même NSS",
     "duplicate_reason_name_birth_date": "Même nom et date de naissance",
-    "duplicate_reason_phone": "Même téléphone"
+    "duplicate_reason_phone": "Même téléphone",
+    "card": "Carte patient",
+    "scan_card": "Scanner une carte patient (ou saisir l'IPP + Entrée)",
+    "card_unreadable": "Ce code n'est pas une carte patient.",
+    "card_unknown": "Aucun patient de cet établissement ne porte ce numéro.",
+    "too_many_lookups": "Trop de lectures en une minute. Patientez un instant.",
+    "card_lookup_failed": "La recherche a échoué. Réessayez.",
+    "card_unavailable": "Le numéro de ce patient ne peut pas être mis sur une carte."
   },
   "record": {
     "new_medical_record": "Nouveau Dossier Médical",
@@ -3600,7 +3607,11 @@
     "amount_paid": "Montant payé",
     "balance_remaining": "Solde restant",
     "paid_in_full": "PAYÉ INTÉGRALEMENT",
-    "signature": "Signature / Cachet"
+    "signature": "Signature / Cachet",
+    "patient_card": "Carte patient",
+    "card_ipp": "N° de dossier (IPP)",
+    "card_birth_date": "Né(e) le · sexe",
+    "card_footer": "Présentez cette carte à l'accueil. Elle ne contient aucune donnée médicale."
   },
   "notifications": {
     "title": "Notifications",
@@ -5272,10 +5283,6 @@
     },
     "scan": {
       "field": "Scanner un code (lecteur ou saisie + Entrée)",
-      "camera": "Lire avec la caméra",
-      "camera_hint": "Placez le code dans le cadre, bien éclairé. La lecture se fait toute seule.",
-      "camera_unsupported": "Ce navigateur ne sait pas lire les codes-barres avec la caméra. Utilisez Chrome sur Android, ou un lecteur USB/Bluetooth (il fonctionne partout).",
-      "camera_denied": "Accès à la caméra refusé ou impossible. Autorisez la caméra pour ce site, ou utilisez un lecteur.",
       "check_lot": "Code lu sans séparateurs GS1 : vérifiez le numéro de lot (le lecteur les a peut-être supprimés, voir « Tester mon lecteur »).",
       "unknown_code": "Code inconnu : {code}. Demandez à une personne habilitée de l'associer à un article.",
       "inactive_article": "« {name} » est désactivé.",
@@ -5645,5 +5652,11 @@
       "too_many_exports": "Limite de 10 exports par heure atteinte. Réessayez plus tard.",
       "pseudonym_key_unreadable": "La clé de pseudonymisation est illisible : le secret du serveur a sans doute changé. Contactez l'administrateur avant tout export détaillé."
     }
+  },
+  "scan": {
+    "camera": "Lire avec la caméra",
+    "camera_hint": "Placez le code dans le cadre, bien éclairé. La lecture se fait toute seule.",
+    "camera_unsupported": "Ce navigateur ne sait pas lire les codes-barres avec la caméra. Utilisez Chrome sur Android, ou un lecteur USB/Bluetooth (il fonctionne partout).",
+    "camera_denied": "Accès à la caméra refusé ou impossible. Autorisez la caméra pour ce site, ou utilisez un lecteur."
   }
 }

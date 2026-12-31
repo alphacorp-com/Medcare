@@ -13,6 +13,9 @@ import { useSession } from "next-auth/react";
 import { PDFPreviewModal } from "@/components/templates/PDFPreviewModal";
 import { usePdfBranding } from "@/components/templates/usePdfBranding";
 import type { PatientFileData } from "@/components/templates/PatientFileTemplate";
+import { toast } from "sonner";
+import type { PatientCardData } from "@/components/templates/PatientCardTemplate";
+import { cardPayload } from "@/lib/patients/card";
 import { EMPTY_VITALS } from "@/components/shared/vitals-fields";
 import { notifyBillingGenerated } from "@/lib/billing/client";
 
@@ -135,6 +138,7 @@ export default function PatientDetailPage() {
   const [activeTbCaseId, setActiveTbCaseId] = useState<string | null>(null);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [pdfData, setPdfData] = useState<PatientFileData | null>(null);
+  const [cardData, setCardData] = useState<PatientCardData | null>(null);
 
   // Form States
   const [editForm, setEditForm] = useState<EditPatientForm>({
@@ -280,6 +284,23 @@ export default function PatientDetailPage() {
     };
     setPdfData(data);
     setIsPreviewOpen(true);
+  };
+
+  // The card to print and hand to the patient: identity and a QR code of the patient number.
+  const handlePrintCard = () => {
+    if (!patient) return;
+    const qrText = cardPayload(patient.ipp);
+    if (!qrText) {
+      toast.error(t("card_unavailable"));
+      return;
+    }
+    setCardData({
+      fullName: `${patient.firstName} ${patient.lastName}`,
+      ipp: patient.ipp,
+      birthDate: format(new Date(patient.birthDate), "dd/MM/yyyy"),
+      gender: patient.gender,
+      qrText,
+    });
   };
 
   const handleSaveEdit = async () => {
@@ -507,6 +528,7 @@ export default function PatientDetailPage() {
         <PatientDetailHeader
           patient={patient}
           onExport={handleExportFile}
+          onPrintCard={handlePrintCard}
           onEdit={() => {
             setEditForm({
               firstName: patient.firstName, lastName: patient.lastName, birthDate: patient.birthDate, gender: patient.gender,
@@ -606,6 +628,14 @@ export default function PatientDetailPage() {
       <PDFPreviewModal
         isOpen={isPreviewOpen} onClose={() => setIsPreviewOpen(false)}
         templateId="patient_files" data={pdfData}
+        facility={pdfFacility}
+        settings={pdfSettings}
+      />
+
+      <PDFPreviewModal
+        isOpen={cardData !== null} onClose={() => setCardData(null)}
+        templateId="patient_card" data={cardData ?? undefined}
+        fileName={cardData ? `carte-patient-${cardData.ipp.replace(/[^A-Za-z0-9-]/g, "_")}` : undefined}
         facility={pdfFacility}
         settings={pdfSettings}
       />

@@ -44,6 +44,7 @@ Légende : ✅ complet · ⚠️ partiel ou limité · ❌ manquant
 - Fiche patient avec 11 onglets, tous branchés sur de vraies données : séjours avec noms du
   service, du lit et du médecin ; résultats de laboratoire et de radiologie consultables.
 - Impression du dossier et de la liste.
+- Carte patient à QR code (l'IPP seul) et lecture de la carte à l'accueil.
 - ❌ Pas de fusion de deux dossiers en doublon.
 
 ### Rendez-vous — ⚠️
