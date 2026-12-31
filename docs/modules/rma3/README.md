@@ -100,6 +100,15 @@ Paramètres → **Rapport RMA3** → choisissez le mois (le mois précédent par
 document **Word**. Chaque génération est tracée : le rapport contient des données de santé
 (VIH, hépatites…).
 
+### Générer le rapport hebdomadaire interne (administrateur)
+Même page → **Semaine (interne)** → choisissez un jour de la semaine voulue (la semaine précédente
+par défaut) → téléchargez le document **Word**.
+
+- Il reprend les tableaux du RMA 3 sur une semaine, du lundi au dimanche.
+- C'est un document **interne**, pour la direction : il n'est ni le rapport officiel, ni envoyé à DHIS2.
+- Les **stocks** et le **formulaire mensuel** n'y figurent pas : ils sont tenus au mois.
+- Chaque génération est tracée.
+
 Les tableaux VIH du document Word sont condensés ; le détail complet par âge et par sexe est dans
 Programmes de santé → VIH / Hépatites.
 

@@ -26,6 +26,14 @@ const FRENCH_MONTHS = [
   "juillet", "août", "septembre", "octobre", "novembre", "décembre",
 ];
 
+const formatDayFr = (date: Date): string => `${date.getUTCDate()} ${FRENCH_MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+
+// "semaine 52 de 2026, du lundi 21 décembre 2026 au dimanche 27 décembre 2026".
+function formatWeekFr(period: string, week: { start: Date; end: Date }): string {
+  const sunday = new Date(week.end.getTime() - 24 * 60 * 60 * 1000);
+  return `semaine ${Number(period.slice(5))} de ${period.slice(0, 4)}, du lundi ${formatDayFr(week.start)} au dimanche ${formatDayFr(sunday)}`;
+}
+
 function formatPeriodFr(period: string): string {
   const year = period.slice(0, 4);
   const month = Number(period.slice(4, 6));
@@ -66,6 +74,13 @@ const INCLUDED_SECTIONS = [
 const EXCLUDED_SECTIONS = [
   "Registre / stock des médicaments antituberculeux",
   "V.7 Médicaments traceurs non encore classés « traceur » dans l'inventaire (seuls les articles classés sont produits)",
+];
+
+// Kept by month only, so absent from the weekly report (docs/adr/0024).
+const MONTHLY_ONLY_SECTIONS = ["Formulaire mensuel saisi", "V.7, III.5"];
+const WEEKLY_EXCLUDED_SECTIONS = [
+  "Gestion des stocks (stock début / fin, CMM, jours de rupture) : tenue au mois, voir le rapport mensuel",
+  "Formulaire mensuel (communauté, supervisions, recettes hors facturation, dépenses) : saisi au mois",
 ];
 
 function cell(text: string, opts?: { bold?: boolean; shaded?: boolean }): TableCell {
@@ -523,12 +538,12 @@ export async function buildRma3Document(
     new Paragraph({
       alignment: AlignmentType.CENTER,
       spacing: { before: 200, after: 100 },
-      children: [new TextRun({ text: "RAPPORT MENSUEL D'ACTIVITÉS - RMA 3", bold: true, size: 32 })],
+      children: [new TextRun({ text: data.week ? "RAPPORT HEBDOMADAIRE D'ACTIVITÉS - DOCUMENT INTERNE" : "RAPPORT MENSUEL D'ACTIVITÉS - RMA 3", bold: true, size: 32 })],
     }),
     new Paragraph({
       alignment: AlignmentType.CENTER,
       spacing: { after: 200 },
-      children: [new TextRun({ text: `Mois : ${formatPeriodFr(data.period)}`, bold: true })],
+      children: [new TextRun({ text: data.week ? `Période : ${formatWeekFr(data.period, data.week)}` : `Mois : ${formatPeriodFr(data.period)}`, bold: true })],
     }),
     new Table({
       width: { size: 100, type: WidthType.PERCENTAGE },
@@ -549,10 +564,15 @@ export async function buildRma3Document(
                     new TextRun({
                       bold: true,
                       italics: true,
-                      text:
-                        "Document généré automatiquement par MedCare à partir des données de l'établissement — " +
-                        "brouillon de travail à vérifier et compléter avant toute soumission officielle au MINSANTE. " +
-                        "Contient des données de santé sensibles (VIH, hépatites) : à ne transmettre qu'aux destinataires habilités.",
+                      text: data.week
+                        ? "Document interne généré par MedCare : l'activité d'une semaine, présentée selon les tableaux du RMA 3. " +
+                          "Ce n'est pas le rapport officiel : le RMA est mensuel, et ce document n'est ni transmis au MINSANTE ni envoyé à DHIS2. " +
+                          "Dans les tableaux, « du mois » se lit « de la semaine ». Les stocks et le formulaire mensuel, tenus au mois, n'y figurent pas. " +
+                          "Les jours sont comptés en temps universel (UTC), comme pour le RMA. " +
+                          "Contient des données de santé sensibles (VIH, hépatites) : à ne transmettre qu'aux destinataires habilités."
+                        : "Document généré automatiquement par MedCare à partir des données de l'établissement — " +
+                          "brouillon de travail à vérifier et compléter avant toute soumission officielle au MINSANTE. " +
+                          "Contient des données de santé sensibles (VIH, hépatites) : à ne transmettre qu'aux destinataires habilités.",
                     }),
                   ],
                 }),
@@ -640,10 +660,10 @@ export async function buildRma3Document(
           }),
         ]
       : []),
-    ...manualSections(data.manual),
+    ...(data.week ? [] : manualSections(data.manual)),
     sectionHeading("Portée de ce document généré automatiquement"),
     new Paragraph({ children: [new TextRun({ bold: true, text: "Sections incluses (données réelles calculées) :" })] }),
-    ...INCLUDED_SECTIONS.map((s) => new Paragraph({ bullet: { level: 0 }, children: [new TextRun({ text: s })] })),
+    ...INCLUDED_SECTIONS.filter((s) => !data.week || !MONTHLY_ONLY_SECTIONS.some((prefix) => s.startsWith(prefix))).map((s) => new Paragraph({ bullet: { level: 0 }, children: [new TextRun({ text: s })] })),
     new Paragraph({
       spacing: { before: 200 },
       children: [
@@ -653,7 +673,7 @@ export async function buildRma3Document(
         }),
       ],
     }),
-    ...EXCLUDED_SECTIONS.map((s) => new Paragraph({ bullet: { level: 0 }, children: [new TextRun({ text: s })] })),
+    ...(data.week ? WEEKLY_EXCLUDED_SECTIONS : EXCLUDED_SECTIONS).map((s) => new Paragraph({ bullet: { level: 0 }, children: [new TextRun({ text: s })] })),
     new Paragraph({
       spacing: { before: 300 },
       children: [

@@ -20,8 +20,14 @@ export function previousMonthPeriod(now: Date = new Date()): Dhis2Period {
   return `${prev.getUTCFullYear()}${String(prev.getUTCMonth() + 1).padStart(2, "0")}`;
 }
 
-export async function computeMonthlyIndicators(tenantId: string, period: Dhis2Period): Promise<Dhis2MetricValue[]> {
+export function computeMonthlyIndicators(tenantId: string, period: Dhis2Period): Promise<Dhis2MetricValue[]> {
   const { start, end } = periodToDateRange(period);
+  return computeIndicators(tenantId, start, end);
+}
+
+// The same counts over any range of days (start included, end excluded): a month, or a week for
+// the internal weekly report.
+export async function computeIndicators(tenantId: string, start: Date, end: Date): Promise<Dhis2MetricValue[]> {
   const admissionDate = { gte: start, lt: end };
 
   const [

@@ -1508,6 +1508,13 @@
       "title": "Monthly Activity Report (RMA3)",
       "description": "Generates a pre-filled Word document from the facility's real data, mirroring the official MINSANTE RMA3 form. This document is a working draft to review before any official submission.",
       "period_label": "Report month",
+      "scope_label": "Report period",
+      "scope_month": "Month (RMA)",
+      "scope_week": "Week (internal)",
+      "week_day_label": "Any day of the wanted week",
+      "week_range": "Week {week} of {year}: Monday {from} to Sunday {to}",
+      "week_notice": "Internal weekly report: the week's activity in the RMA 3 tables, for the management. It is not the official report and nothing is sent to DHIS2. Stock and the monthly form are not in it.",
+      "invalid_period": "Invalid period, or one that has not started.",
       "generate_button": "Generate report (.docx)",
       "generating": "Generating…",
       "generate_error": "Failed to generate the RMA3 report.",
@@ -3979,7 +3986,8 @@
         "document_templates_updated": "Updated the document templates"
       },
       "report": {
-        "rma3_generate": "Generated the RMA3 report"
+        "rma3_generate": "Generated the RMA3 report",
+        "weekly_generate": "Generated the weekly activity report"
       },
       "inventory_item": {
         "create": "Created a stock article",

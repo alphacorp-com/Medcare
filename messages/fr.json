@@ -1509,6 +1509,13 @@
       "title": "Rapport Mensuel d'Activités (RMA3)",
       "description": "Génère un document Word pré-rempli à partir des données réelles de l'établissement, calqué sur le formulaire officiel RMA3 du MINSANTE. Ce document est un brouillon de travail à vérifier avant toute soumission officielle.",
       "period_label": "Mois du rapport",
+      "scope_label": "Période du rapport",
+      "scope_month": "Mois (RMA)",
+      "scope_week": "Semaine (interne)",
+      "week_day_label": "Un jour de la semaine voulue",
+      "week_range": "Semaine {week} de {year} : du lundi {from} au dimanche {to}",
+      "week_notice": "Rapport hebdomadaire interne : l'activité de la semaine dans les tableaux du RMA 3, pour la direction. Ce n'est pas le rapport officiel et rien n'est envoyé à DHIS2. Les stocks et le formulaire mensuel n'y figurent pas.",
+      "invalid_period": "Période invalide ou pas encore commencée.",
       "generate_button": "Générer le rapport (.docx)",
       "generating": "Génération en cours…",
       "generate_error": "Échec de la génération du rapport RMA3.",
@@ -3980,7 +3987,8 @@
         "document_templates_updated": "A modifié les modèles de documents"
       },
       "report": {
-        "rma3_generate": "A généré le rapport RMA3"
+        "rma3_generate": "A généré le rapport RMA3",
+        "weekly_generate": "A généré le rapport hebdomadaire d'activités"
       },
       "inventory_item": {
         "create": "A créé un article de stock",
