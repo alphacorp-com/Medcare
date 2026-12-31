@@ -35,6 +35,7 @@ Un guide par interface de MedCare. Chaque guide suit la même structure :
 | [Planning du personnel](planning/README.md) | Planning | `MODULE_PLANNING` |
 | [Congés du personnel](conges/README.md) | Congés | aucune pour soi ; `MODULE_HR` |
 | [Dossiers du personnel](dossier-du-personnel/README.md) | Dossiers du personnel | aucune pour soi ; `MODULE_HR` |
+| [Temps de travail](temps-de-travail/README.md) | Temps de travail | aucune pour soi ; `MODULE_HR` ; administrateur |
 | [RMA3 et rapports](rma3/README.md) | RMA3 ; Paramètres → Rapports | `MODULE_RMA3` ; administrateur |
 | [Données et tendances](donnees-et-tendances/README.md) | Données et tendances | `MODULE_ANALYTICS` (+ `MODULE_HIV`) |
 | [Messagerie et notifications](messagerie/README.md) | Messages, cloche de notifications | — |

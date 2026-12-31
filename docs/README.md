@@ -42,6 +42,7 @@ administrateurs techniques.
   [Planning du personnel](modules/planning/README.md) ·
   [Congés du personnel](modules/conges/README.md) ·
   [Dossiers du personnel](modules/dossier-du-personnel/README.md) ·
+  [Temps de travail](modules/temps-de-travail/README.md) ·
   [Messagerie et notifications](modules/messagerie/README.md) ·
   [RMA3 et rapports](modules/rma3/README.md) ·
   [Données et tendances](modules/donnees-et-tendances/README.md)

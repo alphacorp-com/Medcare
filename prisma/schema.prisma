@@ -3546,6 +3546,9 @@ model StaffMember {
   emergencyContactName     String? @map("emergency_contact_name") @db.VarChar(150)
   emergencyContactPhone    String? @map("emergency_contact_phone") @db.VarChar(30)
   emergencyContactRelation String? @map("emergency_contact_relation") @db.VarChar(60)
+  // Weekly working time of this person, in minutes, when it differs from the facility's
+  // (part-time). Null: the facility's (docs/adr/0022).
+  weeklyMinutes            Int?    @map("weekly_minutes")
   createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz
   updatedAt      DateTime   @updatedAt @map("updated_at") @db.Timestamptz
 
@@ -5139,5 +5142,77 @@ model StaffDocument {
 
   @@index([tenantId, staffMemberId])
   @@map("staff_documents")
+  @@schema("tenant_template")
+}
+
+// -- Working time (docs/adr/0022) --
+
+enum WeekendDays {
+  sunday
+  saturday_sunday
+
+  @@schema("tenant_template")
+}
+
+// How the facility counts working time. One line per facility; nothing is counted before it
+// exists, since no legal value is assumed.
+model WorkTimeSettings {
+  id               String      @id @default(uuid()) @db.Uuid
+  tenantId         String      @unique @map("tenant_id") @db.Uuid
+  weeklyMinutes    Int         @map("weekly_minutes")
+  // Night window, in minutes from midnight; it may span midnight (start > end).
+  nightStartMinute Int         @map("night_start_minute")
+  nightEndMinute   Int         @map("night_end_minute")
+  weekendDays      WeekendDays @default(sunday) @map("weekend_days")
+  // A Monday: overtime accrues to the hours counter from that week on.
+  counterStartDate DateTime    @map("counter_start_date") @db.Date
+  updatedById      String      @map("updated_by_id") @db.Uuid
+  createdAt        DateTime    @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime    @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("work_time_settings")
+  @@schema("tenant_template")
+}
+
+model PublicHoliday {
+  id          String   @id @default(uuid()) @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid
+  date        DateTime @db.Date
+  name        String   @db.VarChar(80)
+  createdById String   @map("created_by_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@unique([tenantId, date])
+  @@map("public_holidays")
+  @@schema("tenant_template")
+}
+
+enum TimeAdjustmentKind {
+  recovery
+  payment
+  correction
+
+  @@schema("tenant_template")
+}
+
+// A movement of someone's hours counter other than overtime itself: rest taken in return,
+// overtime paid, or a signed correction. Cancelled rather than deleted.
+model TimeAdjustment {
+  id            String             @id @default(uuid()) @db.Uuid
+  tenantId      String             @map("tenant_id") @db.Uuid
+  // The account the planning is kept for (Schedule.userId).
+  userId        String             @map("user_id") @db.Uuid
+  kind          TimeAdjustmentKind
+  // Positive for a recovery or a payment; signed for a correction.
+  minutes       Int
+  date          DateTime           @db.Date
+  note          String?            @db.VarChar(300)
+  createdById   String             @map("created_by_id") @db.Uuid
+  createdAt     DateTime           @default(now()) @map("created_at") @db.Timestamptz
+  cancelledById String?            @map("cancelled_by_id") @db.Uuid
+  cancelledAt   DateTime?          @map("cancelled_at") @db.Timestamptz
+
+  @@index([tenantId, userId])
+  @@map("time_adjustments")
   @@schema("tenant_template")
 }

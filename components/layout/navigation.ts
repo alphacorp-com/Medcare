@@ -1,6 +1,8 @@
 import type { LucideIcon } from "lucide-react";
 import {
   LayoutDashboard,
+  Hourglass,
+  Sigma,
   FolderOpen,
   AlarmClock,
   Palmtree,
@@ -234,6 +236,18 @@ export const NAV_ITEMS: NavItem[] = [
       { name: "nav_staff_file_mine", href: "/staff-files?tab=mine", icon: IdCard },
       { name: "nav_staff_file_all", href: "/staff-files?tab=all", icon: FolderOpen, permission: { module: "MODULE_HR", action: "read" } },
       { name: "nav_staff_file_deadlines", href: "/staff-files?tab=deadlines", icon: AlarmClock, permission: { module: "MODULE_HR", action: "read" } },
+    ],
+  },
+  {
+    // Working time (docs/adr/0022): no `module`, since everyone may read their own hours.
+    name: "working_time",
+    href: "/working-time",
+    icon: Hourglass,
+    module: null,
+    group: "administrative",
+    children: [
+      { name: "nav_working_time_mine", href: "/working-time?tab=mine", icon: Hourglass },
+      { name: "nav_working_time_team", href: "/working-time?tab=team", icon: Sigma, permission: { module: "MODULE_HR", action: "read" } },
     ],
   },
   {

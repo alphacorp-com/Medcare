@@ -29,3 +29,4 @@ vrai arbitrage. Le numéro suit le dernier de la liste.
 | [0019](0019-triage-suggere-plancher-news2-partiel.md) | Le triage suggéré est un plancher calculé sur un score NEWS2 partiel, jamais appliqué seul |
 | [0020](0020-conges-du-personnel-types-de-l-etablissement-avis-et-decision.md) | Les congés se demandent sur le registre du personnel, avec des types fixés par l'établissement, un avis consultatif et une décision |
 | [0021](0021-dossier-du-personnel-lisible-par-l-agent-tenu-par-les-rh.md) | Le dossier du personnel est lisible par l'agent, tenu par les RH, et ses titres se vérifient sur l'original |
+| [0022](0022-temps-de-travail-compte-depuis-le-planning-par-semaines-entieres.md) | Le temps de travail est compté depuis le planning, par semaines entières, avec les règles de l'établissement |
