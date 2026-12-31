@@ -40,6 +40,7 @@ administrateurs techniques.
   [Facturation](modules/facturation/README.md) ·
   [Tiers payant](modules/tiers-payant/README.md) ·
   [Planning du personnel](modules/planning/README.md) ·
+  [Congés du personnel](modules/conges/README.md) ·
   [Messagerie et notifications](modules/messagerie/README.md) ·
   [RMA3 et rapports](modules/rma3/README.md) ·
   [Données et tendances](modules/donnees-et-tendances/README.md)

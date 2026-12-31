@@ -3537,12 +3537,131 @@ model StaffMember {
   // Left the facility (other than retirement): no longer counted.
   leftAt         DateTime?  @map("left_at") @db.Date
   tenantUserId   String?    @map("tenant_user_id") @db.Uuid
+  // Service the person works in: whose head gives an opinion on their leave (docs/adr/0020).
+  departmentId   String?    @map("department_id") @db.Uuid
   notes          String?
   createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz
   updatedAt      DateTime   @updatedAt @map("updated_at") @db.Timestamptz
 
+  leaveRequests LeaveRequest[]
+  leaveBalances LeaveBalance[]
+
   @@index([tenantId])
   @@map("staff_members")
+  @@schema("tenant_template")
+}
+
+// -- Staff leave (docs/adr/0020) --
+
+// How the days of a leave are counted: every day, or every day but Sundays ("jours ouvrables").
+enum LeaveDayCount {
+  calendar
+  working_days
+
+  @@schema("tenant_template")
+}
+
+enum LeaveRequestStatus {
+  pending
+  approved
+  rejected
+  cancelled
+
+  @@schema("tenant_template")
+}
+
+enum LeaveOpinion {
+  favourable
+  unfavourable
+
+  @@schema("tenant_template")
+}
+
+// A kind of leave the facility grants. Entitlements differ between employers and statuses,
+// so nothing is hard-coded: the facility sets them.
+model LeaveType {
+  id               String        @id @default(uuid()) @db.Uuid
+  tenantId         String        @map("tenant_id") @db.Uuid
+  name             String        @db.VarChar(80)
+  // Days granted per year; null: no quota (sick leave, unpaid leave…).
+  annualDays       Int?          @map("annual_days")
+  dayCount         LeaveDayCount @default(calendar) @map("day_count")
+  // Unused days that may be carried to the next year, at most.
+  carryOverMaxDays Int           @default(0) @map("carry_over_max_days")
+  requiresDocument Boolean       @default(false) @map("requires_document")
+  // The type itself reveals something private (sickness): shown as a plain absence to
+  // everyone but the person, and those who decide.
+  confidential     Boolean       @default(false)
+  isActive         Boolean       @default(true) @map("is_active")
+  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+
+  requests LeaveRequest[]
+  balances LeaveBalance[]
+
+  @@unique([tenantId, name])
+  @@map("leave_types")
+  @@schema("tenant_template")
+}
+
+// Optional override of a person's entitlement for one year, and the days carried over from
+// the year before. Without a row the type's annualDays applies. Days taken are never stored:
+// they are always counted from the requests.
+model LeaveBalance {
+  id            String   @id @default(uuid()) @db.Uuid
+  tenantId      String   @map("tenant_id") @db.Uuid
+  staffMemberId String   @map("staff_member_id") @db.Uuid
+  leaveTypeId   String   @map("leave_type_id") @db.Uuid
+  year          Int
+  entitledDays  Int      @map("entitled_days")
+  carriedDays   Int      @default(0) @map("carried_days")
+  updatedById   String   @map("updated_by_id") @db.Uuid
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  staffMember StaffMember @relation(fields: [staffMemberId], references: [id], onDelete: Cascade)
+  leaveType   LeaveType   @relation(fields: [leaveTypeId], references: [id])
+
+  @@unique([staffMemberId, leaveTypeId, year])
+  @@index([tenantId, year])
+  @@map("leave_balances")
+  @@schema("tenant_template")
+}
+
+model LeaveRequest {
+  id              String             @id @default(uuid()) @db.Uuid
+  tenantId        String             @map("tenant_id") @db.Uuid
+  staffMemberId   String             @map("staff_member_id") @db.Uuid
+  leaveTypeId     String             @map("leave_type_id") @db.Uuid
+  startDate       DateTime           @map("start_date") @db.Date
+  endDate         DateTime           @map("end_date") @db.Date
+  // Counted when the request was made, with the rule the type had then.
+  days            Int
+  dayCount        LeaveDayCount      @map("day_count")
+  reason          String?            @db.VarChar(500)
+  status          LeaveRequestStatus @default(pending)
+  // The person themself, or whoever filed it for them.
+  requestedById   String             @map("requested_by_id") @db.Uuid
+  // Advisory opinion of the head of the person's service: it never blocks the decision.
+  headOpinion     LeaveOpinion?      @map("head_opinion")
+  headOpinionNote String?            @map("head_opinion_note") @db.VarChar(300)
+  headOpinionById String?            @map("head_opinion_by_id") @db.Uuid
+  headOpinionAt   DateTime?          @map("head_opinion_at") @db.Timestamptz
+  decidedById     String?            @map("decided_by_id") @db.Uuid
+  decidedAt       DateTime?          @map("decided_at") @db.Timestamptz
+  decisionNote    String?            @map("decision_note") @db.VarChar(300)
+  documentReceived Boolean           @default(false) @map("document_received")
+  cancelledById   String?            @map("cancelled_by_id") @db.Uuid
+  cancelledAt     DateTime?          @map("cancelled_at") @db.Timestamptz
+  createdAt       DateTime           @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime           @updatedAt @map("updated_at") @db.Timestamptz
+
+  staffMember StaffMember @relation(fields: [staffMemberId], references: [id])
+  leaveType   LeaveType   @relation(fields: [leaveTypeId], references: [id])
+
+  @@index([tenantId, status])
+  @@index([tenantId, startDate, endDate])
+  @@index([staffMemberId, startDate])
+  @@map("leave_requests")
   @@schema("tenant_template")
 }
 

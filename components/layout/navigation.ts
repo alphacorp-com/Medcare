@@ -1,6 +1,9 @@
 import type { LucideIcon } from "lucide-react";
 import {
   LayoutDashboard,
+  Palmtree,
+  ClipboardCheck,
+  Scale,
   Users,
   Bed,
   Pill,
@@ -202,6 +205,20 @@ export const NAV_ITEMS: NavItem[] = [
     children: [
       { name: "nav_rosters", href: "/planning?tab=roster", icon: CalendarRange },
       { name: "nav_departments", href: "/planning?tab=departments", icon: Building2 },
+    ],
+  },
+  {
+    // Staff leave (docs/adr/0020): no `module`, since everyone may ask for their own leave.
+    // The page shows the other tabs according to the rights the server returns.
+    name: "leave",
+    href: "/leave",
+    icon: Palmtree,
+    module: null,
+    group: "administrative",
+    children: [
+      { name: "nav_leave_mine", href: "/leave?tab=mine", icon: CalendarCheck },
+      { name: "nav_leave_requests", href: "/leave?tab=requests", icon: ClipboardCheck, permission: { module: "MODULE_HR", action: "read" } },
+      { name: "nav_leave_balances", href: "/leave?tab=balances", icon: Scale, permission: { module: "MODULE_HR", action: "read" } },
     ],
   },
   {

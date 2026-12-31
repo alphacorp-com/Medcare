@@ -80,6 +80,7 @@ const KNOWN_CODES = new Set([
   "invalid_retirementDate",
   "invalid_leftAt",
   "invalid_user",
+  "invalid_department",
   "lab_needs_presumptive",
   "result_needs_test",
   "second_line_needs_rr",

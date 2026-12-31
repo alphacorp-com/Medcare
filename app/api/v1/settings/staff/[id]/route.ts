@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { recordAuditEvent, extractRequestMeta } from "@/lib/audit";
 import { parseStaffMember } from "@/lib/hr/input";
-import { staffGuard, userInTenant } from "@/lib/hr/route-auth";
+import { departmentInTenant, staffGuard, userInTenant } from "@/lib/hr/route-auth";
 
 // PATCH /api/v1/settings/staff/[id] — any field; a departure is recorded with leftAt (the
 // history of the register is kept: no deletion).
@@ -15,6 +15,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   const parsed = parseStaffMember(await request.json().catch(() => null), { partial: true });
   if (!parsed.ok) return NextResponse.json({ error: parsed.error, code: parsed.error }, { status: 400 });
   if (!(await userInTenant(guard.tenantId, parsed.value.tenantUserId))) return NextResponse.json({ error: "invalid_user", code: "invalid_user" }, { status: 400 });
+  if (!(await departmentInTenant(guard.tenantId, parsed.value.departmentId))) return NextResponse.json({ error: "invalid_department", code: "invalid_department" }, { status: 400 });
   const member = await prisma.staffMember.update({ where: { id }, data: parsed.value });
   await recordAuditEvent({
     tenantId: guard.tenantId,

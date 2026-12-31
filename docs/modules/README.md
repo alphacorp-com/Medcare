@@ -33,6 +33,7 @@ Un guide par interface de MedCare. Chaque guide suit la même structure :
 | [Facturation](facturation/README.md) | Facturation → Factures / Grille tarifaire | `MODULE_BILLING` |
 | [Tiers payant](tiers-payant/README.md) | Facturation → Créances et bordereaux ; fiche patient → Tiers payant | `MODULE_BILLING` |
 | [Planning du personnel](planning/README.md) | Planning | `MODULE_PLANNING` |
+| [Congés du personnel](conges/README.md) | Congés | aucune pour soi ; `MODULE_HR` |
 | [RMA3 et rapports](rma3/README.md) | RMA3 ; Paramètres → Rapports | `MODULE_RMA3` ; administrateur |
 | [Données et tendances](donnees-et-tendances/README.md) | Données et tendances | `MODULE_ANALYTICS` (+ `MODULE_HIV`) |
 | [Messagerie et notifications](messagerie/README.md) | Messages, cloche de notifications | — |

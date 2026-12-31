@@ -20,6 +20,7 @@ export interface StaffMemberInput {
   retirementDate: Date | null;
   leftAt: Date | null;
   tenantUserId: string | null;
+  departmentId: string | null;
   notes: string | null;
 }
 
@@ -67,6 +68,12 @@ export function parseStaffMember(body: unknown, { partial }: { partial: boolean 
     if (id === undefined || id === null || id === "") value.tenantUserId = null;
     else if (typeof id !== "string" || !UUID.test(id)) return fail("invalid_user");
     else value.tenantUserId = id;
+  }
+  if (b.departmentId !== undefined || !partial) {
+    const id = b.departmentId;
+    if (id === undefined || id === null || id === "") value.departmentId = null;
+    else if (typeof id !== "string" || !UUID.test(id)) return fail("invalid_department");
+    else value.departmentId = id;
   }
   if (b.notes !== undefined || !partial) {
     const notes = b.notes;

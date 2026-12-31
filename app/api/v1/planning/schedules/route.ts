@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/prisma";
-import { findScheduleConflicts } from "@/lib/planning/conflicts";
+import { findScheduleConflicts, isOnGrantedLeave } from "@/lib/planning/conflicts";
 import { shiftTimeRange } from "@/lib/planning/shifts";
 import { requireModulePermission, requireTenantAdmin } from "@/lib/permissions";
 import { Prisma, type ShiftType } from "@prisma/client";
@@ -72,6 +72,11 @@ export async function POST(req: Request) {
     }
 
     const scheduleDate = toDateOnly(date);
+
+    // Not a conflict that `force` can override: the leave has to be cancelled first.
+    if (session.user.tenantId && (await isOnGrantedLeave(session.user.tenantId, userId, scheduleDate))) {
+      return NextResponse.json({ error: "This person is on leave that day", code: "on_leave" }, { status: 409 });
+    }
 
     if (!force) {
       const conflicts = await findScheduleConflicts(userId, scheduleDate);
