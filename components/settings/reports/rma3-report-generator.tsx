@@ -83,8 +83,8 @@ export function Rma3ReportGenerator() {
         <div className="flex items-start gap-3">
           <FileText className="h-6 w-6 text-blue-600 shrink-0 mt-0.5" />
           <div>
-            <h2 className="text-lg font-bold text-slate-900">{t("title")}</h2>
-            <p className="text-xs text-slate-500 mt-1">{t("description")}</p>
+            <h2 className="text-lg font-bold text-slate-900">{t(scope === "mape" ? "mape_title" : "title")}</h2>
+            <p className="text-xs text-slate-500 mt-1">{t(scope === "mape" ? "mape_description" : "description")}</p>
           </div>
         </div>
 
@@ -155,11 +155,14 @@ export function Rma3ReportGenerator() {
         {error && <p className="text-xs text-red-600">{error}</p>}
       </div>
 
-      <div className="bg-white rounded-2xl md:rounded border border-slate-200 shadow-sm p-4 md:p-6 space-y-2">
-        <h3 className="text-sm font-bold text-slate-900">{t("coverage_title")}</h3>
-        <p className="text-xs text-slate-600">{t("coverage_included")}</p>
-        <p className="text-xs text-slate-500">{t("coverage_excluded")}</p>
-      </div>
+      {/* The coverage card describes the RMA tables: the surveillance sheet has its own notice. */}
+      {scope !== "mape" && (
+        <div className="bg-white rounded-2xl md:rounded border border-slate-200 shadow-sm p-4 md:p-6 space-y-2">
+          <h3 className="text-sm font-bold text-slate-900">{t("coverage_title")}</h3>
+          <p className="text-xs text-slate-600">{t("coverage_included")}</p>
+          <p className="text-xs text-slate-500">{t("coverage_excluded")}</p>
+        </div>
+      )}
     </div>
   );
 }
