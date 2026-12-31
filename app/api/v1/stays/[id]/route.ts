@@ -8,6 +8,7 @@ import { loadHivResultAccess, redactConfidentialExams } from "@/lib/hiv/confiden
 import prisma from "@/lib/prisma";
 import { notesForViewer } from "@/lib/records/confidential-note-access";
 import { StayStatus, type TriageAcuity } from "@prisma/client";
+import { isStayOpen } from "@/lib/nursing/administration";
 import { isVitalEmergency, regularizeHospitalizationCharge, removeUnpaidCharge } from "@/lib/billing/paymentGate";
 import { completeAppointmentForStay } from "@/lib/scheduling/appointments";
 import { parseDiagnosisInput } from "@/lib/diagnoses/diagnosis-input";
@@ -267,6 +268,11 @@ export async function PATCH(
         { error: "Stay not found", success: false },
         { status: 404 }
       );
+    }
+    // A closed stay is read-only: without this, a death could be turned back into a plain
+    // discharge (or the stay reopened) while the patient record stays marked deceased.
+    if (!isStayOpen(existingStay.status)) {
+      return NextResponse.json({ error: "Stay is closed", code: "stay_closed", success: false }, { status: 409 });
     }
 
     // ── Resolve the target bed/department and whether the currently-assigned
