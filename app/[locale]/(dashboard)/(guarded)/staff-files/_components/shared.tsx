@@ -22,6 +22,8 @@ export type StaffFile = {
     id: string; fullName: string; cadre: string; inPost: boolean; hiredAt: string | null; leftAt: string | null; hasAccount: boolean;
     departmentName: string | null; matricule: string | null; phone: string | null; emergencyContactName: string | null;
     emergencyContactPhone: string | null; emergencyContactRelation: string | null;
+    // Fingerprint of the identity photo, null without one (docs/adr/0023).
+    photoVersion: string | null;
   };
   contracts: Contract[];
   credentials: Credential[];
@@ -44,6 +46,7 @@ const KNOWN_ERRORS = new Set([
   "forbidden", "own_file", "not_found", "already_verified", "already_removed", "document_removed", "invalid_phone", "invalid_contact",
   "invalid_matricule", "invalid_kind", "invalid_position", "invalid_dates", "invalid_reference", "invalid_notes", "invalid_title",
   "invalid_issuer", "invalid_category", "file_required", "file_too_large", "unsupported_type", "reason_required", "module_inactive",
+  "card_unreadable", "card_unknown", "too_many_lookups",
 ]);
 
 export function useFileError() {

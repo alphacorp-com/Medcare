@@ -3682,7 +3682,10 @@
     "patient_card": "Patient card",
     "card_ipp": "Record number (IPP)",
     "card_birth_date": "Born · sex",
-    "card_footer": "Show this card at the reception desk. It holds no medical data."
+    "card_footer": "Show this card at the reception desk. It holds no medical data.",
+    "staff_card": "Staff card",
+    "card_matricule": "Staff number",
+    "staff_card_footer": "Service card. It grants no access by itself."
   },
   "notifications": {
     "title": "Notifications",
@@ -4046,7 +4049,13 @@
         "time_adjustment_recorded": "Recorded a movement on an hours counter",
         "time_adjustment_cancelled": "Cancelled a movement of an hours counter",
         "weekly_hours_set": "Set a staff member's weekly time",
-        "working_time_exported": "Exported working time for the payroll"
+        "working_time_exported": "Exported working time for the payroll",
+        "staff_photo_set": "Saved a staff member's photo",
+        "staff_photo_removed": "Removed a staff member's photo"
+      },
+      "patient_photo": {
+        "set": "Saved a patient's photo",
+        "removed": "Removed a patient's photo"
       }
     }
   },
@@ -6052,8 +6061,15 @@
       "file_too_large": "File too large (4 MB at most).",
       "unsupported_type": "Only PDF, JPEG and PNG files are accepted.",
       "reason_required": "Give a reason (3 characters at least).",
-      "module_inactive": "The Planning module is not active for this facility."
-    }
+      "module_inactive": "The Planning module is not active for this facility.",
+      "card_unreadable": "This code is not a staff card.",
+      "card_unknown": "No file matches this card.",
+      "too_many_lookups": "Too many scans in one minute. Wait a moment."
+    },
+    "card": "Card",
+    "card_unavailable": "This staff member's card cannot be prepared.",
+    "card_photo_failed": "The photo could not be loaded: the card is prepared without it.",
+    "scan_card": "Scan a staff card"
   },
   "workingTime": {
     "title": "Working time",
@@ -6153,6 +6169,24 @@
       "invalid_note": "Note too long (300 characters at most).",
       "note_required": "A correction must be explained.",
       "module_inactive": "The Planning module is not active for this facility."
+    }
+  },
+  "photo": {
+    "add": "Add a photo",
+    "replace": "Change the photo",
+    "remove": "Remove the photo",
+    "confirm_remove": "Remove this photo?",
+    "saved": "Photo saved.",
+    "removed": "Photo removed.",
+    "alt": "Photo of {name}",
+    "errors": {
+      "file_required": "Choose an image.",
+      "file_too_large": "This image is too large.",
+      "unsupported_type": "Only JPEG and PNG images are accepted.",
+      "unreadable": "This image could not be read. Try another one.",
+      "no_photo": "This person has no photo.",
+      "forbidden": "You are not allowed to change this photo.",
+      "generic": "The operation failed. Try again."
     }
   }
 }

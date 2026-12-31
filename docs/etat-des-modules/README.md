@@ -45,6 +45,7 @@ Légende : ✅ complet · ⚠️ partiel ou limité · ❌ manquant
   service, du lit et du médecin ; résultats de laboratoire et de radiologie consultables.
 - Impression du dossier et de la liste.
 - Carte patient à QR code (l'IPP seul) et lecture de la carte à l'accueil.
+- Photo d'identité du patient sur sa fiche.
 - ❌ Pas de fusion de deux dossiers en doublon.
 
 ### Rendez-vous — ⚠️
@@ -163,6 +164,8 @@ Légende : ✅ complet · ⚠️ partiel ou limité · ❌ manquant
   l'original, documents, échéances à 60 jours. Testé unitairement (`lib/hr/staff-file.test.ts`).
 - ⚠️ Dossiers : pas de rappel automatique d'échéance ; une autorisation expirée ne bloque pas le
   planning.
+- Photo d'identité de l'agent et carte du personnel à QR code, lue depuis la liste des dossiers.
+  La carte n'est ni un badge d'accès ni un moyen de pointage.
 - Temps de travail : heures, nuit, week-end, fériés et heures supplémentaires comptés depuis le
   planning ; compteur d'heures (récupérations, heures payées, corrections) ; export CSV pour la
   paie. Testé unitairement (`lib/hr/working-time.test.ts`).

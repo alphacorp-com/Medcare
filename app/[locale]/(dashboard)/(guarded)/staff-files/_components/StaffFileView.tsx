@@ -4,11 +4,16 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { BadgeCheck, FileText, ImageIcon, Pencil, Plus, Trash2 } from "lucide-react";
+import { BadgeCheck, FileText, IdCard, ImageIcon, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api-client";
 import { STAFF_CADRES_BY_CODE } from "@/lib/hr/cadres";
+import { staffCardPayload } from "@/lib/hr/staff-card";
 import { jsonInit } from "@/components/programs/form-bits";
+import { IdentityPhoto, photoDataUrl } from "@/components/shared/identity-photo";
+import { PDFPreviewModal } from "@/components/templates/PDFPreviewModal";
+import type { StaffCardData } from "@/components/templates/StaffCardTemplate";
+import { usePdfBranding } from "@/components/templates/usePdfBranding";
 import { ContactDialog, ContractDialog, CredentialDialog, RemoveDocumentDialog, UploadDialog } from "./FileDialogs";
 import { DeadlineBadge, FILE_KEYS, useDay, useFileError, type Contract, type Credential, type StaffDocument, type StaffFile } from "./shared";
 
@@ -43,6 +48,9 @@ export function StaffFileView({ file }: { file: StaffFile }) {
   const fileError = useFileError();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState<Open | null>(null);
+  const [cardData, setCardData] = useState<StaffCardData | null>(null);
+  const [preparingCard, setPreparingCard] = useState(false);
+  const { facility: pdfFacility, settings: pdfSettings } = usePdfBranding();
   const { staff, rights } = file;
   const deadlineOf = (id: string) => file.deadlines.find((deadline) => deadline.id === id);
   const refresh = () => { for (const key of [[FILE_KEYS.file, staff.id], [FILE_KEYS.me], [FILE_KEYS.list]]) queryClient.invalidateQueries({ queryKey: key }); };
@@ -58,15 +66,37 @@ export function StaffFileView({ file }: { file: StaffFile }) {
     <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => setOpen(target)}><Plus className="mr-1 h-3 w-3" /> {label}</Button>
   );
   const iconButton = "text-slate-400 hover:text-blue-600 disabled:opacity-40";
+  const cadreLabel = STAFF_CADRES_BY_CODE.get(staff.cadre)?.label ?? staff.cadre;
+
+  // The card to print and hand to the person: identity, photo and a QR code of the file's
+  // identifier. Without a photo, or when it cannot be loaded, the card is printed without it.
+  const printCard = async () => {
+    const qrText = staffCardPayload(staff.id);
+    if (!qrText) return void toast.error(t("card_unavailable"));
+    setPreparingCard(true);
+    let photo: string | null = null;
+    if (staff.photoVersion) {
+      photo = await photoDataUrl(`${base}/photo?v=${staff.photoVersion}`).catch(() => null);
+      if (!photo) toast.warning(t("card_photo_failed"));
+    }
+    const today = new Date().toISOString().slice(0, 10);
+    const contract = file.contracts.find((c) => c.startDate <= today && (!c.endDate || c.endDate >= today));
+    setCardData({ fullName: staff.fullName, role: contract?.position ?? cadreLabel, department: staff.departmentName, matricule: staff.matricule, qrText, photo });
+    setPreparingCard(false);
+  };
 
   return (
     <div className="space-y-3">
-      <div>
-        <div className="text-sm font-semibold text-slate-900">{staff.fullName}</div>
-        <div className="text-xs text-slate-500">
-          {[STAFF_CADRES_BY_CODE.get(staff.cadre)?.label ?? staff.cadre, staff.departmentName, staff.leftAt ? t("left_on", { date: day(staff.leftAt) }) : null].filter(Boolean).join(" · ")}
+      <div className="flex items-start gap-3">
+        <IdentityPhoto url={`${base}/photo`} version={staff.photoVersion} name={staff.fullName} editable={rights.manage} onChanged={refresh} />
+        <div className="min-w-0 flex-1">
+          <div className="text-sm font-semibold text-slate-900">{staff.fullName}</div>
+          <div className="text-xs text-slate-500">
+            {[cadreLabel, staff.departmentName, staff.leftAt ? t("left_on", { date: day(staff.leftAt) }) : null].filter(Boolean).join(" · ")}
+          </div>
+          {file.deadlines.length > 0 && <div className="mt-1.5 flex flex-wrap gap-1.5">{file.deadlines.map((deadline) => <DeadlineBadge key={deadline.id} deadline={deadline} withLabel />)}</div>}
         </div>
-        {file.deadlines.length > 0 && <div className="mt-1.5 flex flex-wrap gap-1.5">{file.deadlines.map((deadline) => <DeadlineBadge key={deadline.id} deadline={deadline} withLabel />)}</div>}
+        <Button size="sm" variant="outline" className="h-7 shrink-0 text-xs" disabled={preparingCard} onClick={() => void printCard()}><IdCard className="mr-1 h-3 w-3" /> {t("card")}</Button>
       </div>
 
       <Section title={t("section_contact")} action={rights.editContact && <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => setOpen({ kind: "contact" })}><Pencil className="mr-1 h-3 w-3" /> {t("edit")}</Button>}>
@@ -174,6 +204,12 @@ export function StaffFileView({ file }: { file: StaffFile }) {
       {open?.kind === "credential" && <CredentialDialog staffId={staff.id} credential={open.credential} onClose={() => setOpen(null)} />}
       {open?.kind === "upload" && <UploadDialog staffId={staff.id} onClose={() => setOpen(null)} />}
       {open?.kind === "remove" && <RemoveDocumentDialog staffId={staff.id} document={open.document} onClose={() => setOpen(null)} />}
+      <PDFPreviewModal
+        isOpen={cardData !== null} onClose={() => setCardData(null)}
+        templateId="staff_card" data={cardData ?? undefined}
+        fileName={`carte-personnel-${(staff.matricule ?? staff.id.slice(0, 8)).replace(/[^A-Za-z0-9-]/g, "_")}`}
+        facility={pdfFacility} settings={pdfSettings}
+      />
     </div>
   );
 }

@@ -20,6 +20,8 @@ export type PatientDetail = {
   allergies: string[];
   chronicConditions: string[];
   isDeceased: boolean;
+  // Fingerprint of the identity photo, null without one (docs/adr/0023).
+  photoVersion: string | null;
 };
 
 export type EditPatientForm = {

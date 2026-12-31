@@ -30,3 +30,4 @@ vrai arbitrage. Le numéro suit le dernier de la liste.
 | [0020](0020-conges-du-personnel-types-de-l-etablissement-avis-et-decision.md) | Les congés se demandent sur le registre du personnel, avec des types fixés par l'établissement, un avis consultatif et une décision |
 | [0021](0021-dossier-du-personnel-lisible-par-l-agent-tenu-par-les-rh.md) | Le dossier du personnel est lisible par l'agent, tenu par les RH, et ses titres se vérifient sur l'original |
 | [0022](0022-temps-de-travail-compte-depuis-le-planning-par-semaines-entieres.md) | Le temps de travail est compté depuis le planning, par semaines entières, avec les règles de l'établissement |
+| [0023](0023-photo-d-identite-en-base-et-carte-du-personnel-a-qr-code.md) | Une photo d'identité par personne, conservée en base, et une carte du personnel à QR code |

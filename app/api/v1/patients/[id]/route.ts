@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { requireModulePermission } from "@/lib/permissions";
 import { loadHivResultAccess, redactConfidentialExams } from "@/lib/hiv/confidential-results";
 import prisma from "@/lib/prisma";
+import { photoVersionOf } from "@/lib/photos-http";
 
 // ── GET /api/v1/patients/:id ──────────────────────────────────────────────────
 // Returns full patient record with stays, prescriptions and exam requests.
@@ -47,7 +48,8 @@ export async function GET(
     }
 
     const access = session.user.tenantId ? await loadHivResultAccess(session, session.user.tenantId) : { canSee: true, confidentialCodes: new Set<string>() };
-    return NextResponse.json({ data: { ...patient, examRequests: redactConfidentialExams(patient.examRequests, access) }, success: true });
+    const photoVersion = session.user.tenantId ? await photoVersionOf({ tenantId: session.user.tenantId, subjectType: "patient", subjectId: patient.id }) : null;
+    return NextResponse.json({ data: { ...patient, photoVersion, examRequests: redactConfidentialExams(patient.examRequests, access) }, success: true });
   } catch (error) {
     console.error("[GET /api/v1/patients/:id]", error);
     return NextResponse.json(

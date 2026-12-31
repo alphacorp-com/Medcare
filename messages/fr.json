@@ -3683,7 +3683,10 @@
     "patient_card": "Carte patient",
     "card_ipp": "N° de dossier (IPP)",
     "card_birth_date": "Né(e) le · sexe",
-    "card_footer": "Présentez cette carte à l'accueil. Elle ne contient aucune donnée médicale."
+    "card_footer": "Présentez cette carte à l'accueil. Elle ne contient aucune donnée médicale.",
+    "staff_card": "Carte professionnelle",
+    "card_matricule": "Matricule",
+    "staff_card_footer": "Carte de service. Elle ne donne aucun accès par elle-même."
   },
   "notifications": {
     "title": "Notifications",
@@ -4047,7 +4050,13 @@
         "time_adjustment_recorded": "A enregistré un mouvement sur un compteur d'heures",
         "time_adjustment_cancelled": "A annulé un mouvement d'un compteur d'heures",
         "weekly_hours_set": "A fixé le temps hebdomadaire d'un agent",
-        "working_time_exported": "A exporté le temps de travail pour la paie"
+        "working_time_exported": "A exporté le temps de travail pour la paie",
+        "staff_photo_set": "A enregistré la photo d'un agent",
+        "staff_photo_removed": "A retiré la photo d'un agent"
+      },
+      "patient_photo": {
+        "set": "A enregistré la photo d'un patient",
+        "removed": "A retiré la photo d'un patient"
       }
     }
   },
@@ -6053,8 +6062,15 @@
       "file_too_large": "Fichier trop volumineux (4 Mo au plus).",
       "unsupported_type": "Seuls les fichiers PDF, JPEG et PNG sont acceptés.",
       "reason_required": "Indiquez un motif (3 caractères au moins).",
-      "module_inactive": "Le module Planning n'est pas actif pour cet établissement."
-    }
+      "module_inactive": "Le module Planning n'est pas actif pour cet établissement.",
+      "card_unreadable": "Ce code n'est pas une carte du personnel.",
+      "card_unknown": "Aucun dossier ne correspond à cette carte.",
+      "too_many_lookups": "Trop de lectures en une minute. Patientez un instant."
+    },
+    "card": "Carte",
+    "card_unavailable": "La carte de cet agent ne peut pas être préparée.",
+    "card_photo_failed": "La photo n'a pas pu être chargée : la carte est préparée sans elle.",
+    "scan_card": "Scanner une carte du personnel"
   },
   "workingTime": {
     "title": "Temps de travail",
@@ -6154,6 +6170,24 @@
       "invalid_note": "Remarque trop longue (300 caractères au plus).",
       "note_required": "Une correction doit être motivée.",
       "module_inactive": "Le module Planning n'est pas actif pour cet établissement."
+    }
+  },
+  "photo": {
+    "add": "Ajouter une photo",
+    "replace": "Changer la photo",
+    "remove": "Retirer la photo",
+    "confirm_remove": "Retirer cette photo ?",
+    "saved": "Photo enregistrée.",
+    "removed": "Photo retirée.",
+    "alt": "Photo de {name}",
+    "errors": {
+      "file_required": "Choisissez une image.",
+      "file_too_large": "Cette image est trop lourde.",
+      "unsupported_type": "Seules les images JPEG et PNG sont acceptées.",
+      "unreadable": "Cette image n'a pas pu être lue. Essayez-en une autre.",
+      "no_photo": "Cette personne n'a pas de photo.",
+      "forbidden": "Vous n'avez pas le droit de modifier cette photo.",
+      "generic": "L'opération a échoué. Réessayez."
     }
   }
 }

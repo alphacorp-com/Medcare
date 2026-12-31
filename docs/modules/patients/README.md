@@ -102,6 +102,14 @@ pas : **Retirer**, avec un motif. Il reste listé, barré, et ne s'ouvre plus. D
 séjour, l'onglet Documents ne montre que les fichiers joints pendant ce séjour. Voir
 l'[ADR 0011](../../adr/0011-pieces-jointes-au-dossier-conservees-en-base.md).
 
+### Ajouter la photo du patient
+1. Sur la fiche, cliquez sur l'appareil photo au coin du portrait (droit de modification).
+2. Choisissez une image JPEG ou PNG ; sur téléphone, le navigateur propose l'appareil photo.
+3. L'image est recadrée en portrait et réduite avant l'envoi. La corbeille la retire.
+
+La photo aide à vérifier que la personne présente est bien celle du dossier. Une nouvelle photo
+remplace l'ancienne. Voir l'[ADR 0023](../../adr/0023-photo-d-identite-en-base-et-carte-du-personnel-a-qr-code.md).
+
 ### Remettre une carte au patient
 1. Sur la fiche, bouton **Carte patient** : l'aperçu montre une carte au format carte bancaire.
 2. Imprimez-la, découpez-la et remettez-la au patient. Elle se réimprime à tout moment.
@@ -137,6 +145,8 @@ tuberculose et suivi. Voir [Programmes de santé](../programmes-de-sante/README.
 - La carte patient n'est pas une pièce d'identité et ne contient que l'IPP (voir
   [ADR 0015](../../adr/0015-carte-patient-qr-code-ipp-seul.md)). Pas d'impression en lot. La
   lecture par caméra dépend du navigateur.
+- La photo est recadrée au centre, sans outil de recadrage ; elle ne figure ni sur la carte ni
+  dans le dossier imprimé ; l'ancienne photo n'est pas conservée.
 - Pas de fusion de deux dossiers créés en doublon : la détection n'intervient qu'à la création.
 - Une faute de frappe dans le nom (« Ngono » / « Ngonno ») ou une date de naissance mal saisie
   n'est pas détectée (pas de comparaison approchée).
@@ -153,6 +163,7 @@ tuberculose et suivi. Voir [Programmes de santé](../programmes-de-sante/README.
 | Liste, création | `GET/POST /api/v1/patients` |
 | Doublon probable | `GET /api/v1/patients/check-duplicate` |
 | Fiche, modification | `GET/PATCH /api/v1/patients/[id]` |
+| Photo d'identité : lecture, enregistrement, retrait | `GET/PUT/DELETE /api/v1/patients/[id]/photo` ; règles dans `lib/photos.ts` |
 | Documents joints : liste, dépôt | `GET/POST /api/v1/patients/[id]/documents` |
 | Documents joints : fichier, retrait | `GET .../documents/[documentId]/content`, `PATCH .../documents/[documentId]` ; règles dans `lib/records/documents.ts` |
 | Séjours (noms du service, du lit et du médecin résolus) | `GET/POST /api/v1/patients/[id]/stays` |

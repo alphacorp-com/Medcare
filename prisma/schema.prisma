@@ -545,6 +545,7 @@ model Patient {
 
   stays                Stay[]
   documents            PatientDocument[]
+  photo                IdentityPhoto?
   appointments         Appointment[]
   medicalRecords       MedicalRecord[]
   prescriptions        Prescription[]
@@ -3557,6 +3558,7 @@ model StaffMember {
   contracts     StaffContract[]
   credentials   StaffCredential[]
   documents     StaffDocument[]
+  photo         IdentityPhoto?
 
   @@index([tenantId])
   @@map("staff_members")
@@ -5214,5 +5216,31 @@ model TimeAdjustment {
 
   @@index([tenantId, userId])
   @@map("time_adjustments")
+  @@schema("tenant_template")
+}
+
+// -- Identity photos (docs/adr/0023) --
+
+// The identity photo of a patient or of a staff member: one per person, replaced in place,
+// stored in the database like the documents (docs/adr/0011) and read only through its route.
+model IdentityPhoto {
+  id            String   @id @default(uuid()) @db.Uuid
+  tenantId      String   @map("tenant_id") @db.Uuid
+  // Whose photo this is: exactly one of the two (CHECK in the migration).
+  patientId     String?  @unique @map("patient_id") @db.Uuid
+  staffMemberId String?  @unique @map("staff_member_id") @db.Uuid
+  // Detected from the file's content at upload.
+  mimeType      String   @map("mime_type") @db.VarChar(40)
+  sizeBytes     Int      @map("size_bytes")
+  sha256        String   @db.VarChar(64)
+  content       Bytes
+  uploadedById  String   @map("uploaded_by_id") @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  patient     Patient?     @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  staffMember StaffMember? @relation(fields: [staffMemberId], references: [id], onDelete: Cascade)
+
+  @@map("identity_photos")
   @@schema("tenant_template")
 }
