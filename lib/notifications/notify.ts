@@ -1,6 +1,7 @@
 import prisma from "@/lib/prisma";
 import type { ModuleAction } from "@/types/next-auth";
 import type { NotificationType } from "@prisma/client";
+import { SUB_MODULE_PARENT } from "@/lib/sub-modules";
 
 export interface NotifyModuleInput {
   tenantId: string | null;
@@ -35,7 +36,8 @@ export async function notifyModule(input: NotifyModuleInput): Promise<number> {
       where: {
         tenantId: input.tenantId,
         status: { in: ["active", "trial"] },
-        module: { code: input.moduleId },
+        // A sub-module has no licence of its own: its parent's applies (lib/sub-modules.ts).
+        module: { code: SUB_MODULE_PARENT[input.moduleId] ?? input.moduleId },
       },
       select: { id: true },
     });

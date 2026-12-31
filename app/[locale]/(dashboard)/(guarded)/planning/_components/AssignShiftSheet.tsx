@@ -57,7 +57,9 @@ export function AssignShiftSheet({
 
       if (res.status === 409) {
         const payload = await res.json();
-        setConflicts(payload.conflicts ?? []);
+        // A granted leave is not a conflict to force through.
+        if (payload.code === "on_leave") setError(t("on_leave"));
+        else setConflicts(payload.conflicts ?? []);
         return;
       }
       if (!res.ok) {

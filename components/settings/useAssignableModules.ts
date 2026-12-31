@@ -23,6 +23,7 @@ export const ASSIGNABLE_MODULE_IDS = [
   "MODULE_HIV",
   "MODULE_RMA3",
   "MODULE_ANALYTICS",
+  "MODULE_HR",
 ] as const;
 
 export function useAssignableModules(): Array<{ id: string; name: string }> {
@@ -40,6 +41,7 @@ export function useAssignableModules(): Array<{ id: string; name: string }> {
   const tdp = useTranslations("diseasePrograms");
   const trma3 = useTranslations("rma3Entry");
   const tan = useTranslations("analytics");
+  const tleave = useTranslations("leave");
 
   const names: Record<(typeof ASSIGNABLE_MODULE_IDS)[number], string> = {
     MODULE_CORE_PATIENT: tp("module_title"),
@@ -57,6 +59,7 @@ export function useAssignableModules(): Array<{ id: string; name: string }> {
     MODULE_HIV: tdp("hiv.module_title"),
     MODULE_RMA3: trma3("module_title"),
     MODULE_ANALYTICS: tan("module_title"),
+    MODULE_HR: tleave("module_title"),
   };
 
   return ASSIGNABLE_MODULE_IDS.map((id) => ({ id, name: names[id] }));

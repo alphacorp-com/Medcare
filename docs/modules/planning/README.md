@@ -56,8 +56,9 @@ Les services servent aussi aux admissions, aux lits et aux rendez-vous.
 
 ## Limites connues
 
-- Pas de circuit de demande et de validation des congés : une absence marque simplement des postes
-  existants.
+- Les congés ont leur propre module ([Congés du personnel](../conges/README.md)) : un congé
+  accordé marque les postes de la période *Absent* et interdit d'affecter l'agent ces jours-là.
+  « Déclarer une absence » reste un simple marquage de postes, sans demande ni solde.
 
 ## 🛠️ Repères techniques
 

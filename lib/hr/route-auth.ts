@@ -19,3 +19,9 @@ export async function userInTenant(tenantId: string, tenantUserId: string | null
   if (!tenantUserId) return true;
   return Boolean(await prisma.tenantUser.findFirst({ where: { id: tenantUserId, tenantId }, select: { id: true } }));
 }
+
+// The service a staff member is attached to must belong to the facility.
+export async function departmentInTenant(tenantId: string, departmentId: string | null | undefined): Promise<boolean> {
+  if (!departmentId) return true;
+  return Boolean(await prisma.department.findFirst({ where: { id: departmentId, tenantId }, select: { id: true } }));
+}

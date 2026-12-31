@@ -29,10 +29,13 @@ type Staff = {
   hiredAt: string | null;
   retirementDate: string | null;
   leftAt: string | null;
+  // Account the person signs in with (needed to ask for a leave) and service they work in.
+  tenantUserId: string | null;
+  departmentId: string | null;
   notes: string | null;
 };
 
-const EMPTY = { fullName: "", sex: "F", cadre: STAFF_CADRES[0].code, payer: "state", inPost: true, birthDate: "", hiredAt: "", retirementDate: "", leftAt: "", notes: "" };
+const EMPTY = { fullName: "", sex: "F", cadre: STAFF_CADRES[0].code, payer: "state", inPost: true, birthDate: "", hiredAt: "", retirementDate: "", leftAt: "", tenantUserId: "", departmentId: "", notes: "" };
 const day = (iso: string | null) => iso?.slice(0, 10) ?? "";
 
 export default function StaffPage() {
@@ -128,10 +131,12 @@ function StaffDialog({ member, onClose }: { member: Staff | null; onClose: () =>
   const apiError = useProgramError();
   const [form, setForm] = useState(
     member
-      ? { fullName: member.fullName, sex: member.sex, cadre: member.cadre, payer: member.payer, inPost: member.inPost, birthDate: day(member.birthDate), hiredAt: day(member.hiredAt), retirementDate: day(member.retirementDate), leftAt: day(member.leftAt), notes: member.notes ?? "" }
+      ? { fullName: member.fullName, sex: member.sex, cadre: member.cadre, payer: member.payer, inPost: member.inPost, birthDate: day(member.birthDate), hiredAt: day(member.hiredAt), retirementDate: day(member.retirementDate), leftAt: day(member.leftAt), tenantUserId: member.tenantUserId ?? "", departmentId: member.departmentId ?? "", notes: member.notes ?? "" }
       : EMPTY
   );
   const set = (patch: Partial<typeof form>) => setForm((f) => ({ ...f, ...patch }));
+  const users = useQuery({ queryKey: ["staff-users"], queryFn: () => apiFetch<{ id: string; fullName: string }[]>("/api/v1/users") });
+  const departments = useQuery({ queryKey: ["staff-departments"], queryFn: () => apiFetch<{ data: { id: string; name: string }[] }>("/api/v1/departments") });
   const save = useMutation({
     mutationFn: () => apiFetch(member ? `/api/v1/settings/staff/${member.id}` : "/api/v1/settings/staff", jsonInit(member ? "PATCH" : "POST", form)),
     onSuccess: () => {
@@ -168,6 +173,19 @@ function StaffDialog({ member, onClose }: { member: Staff | null; onClose: () =>
           <Field label={t("hired_at")}><Input type="date" value={form.hiredAt} onChange={(e) => set({ hiredAt: e.target.value })} className="h-8 text-xs" /></Field>
           <Field label={t("retirement_date")}><Input type="date" value={form.retirementDate} onChange={(e) => set({ retirementDate: e.target.value })} className="h-8 text-xs" /></Field>
           <Field label={t("left_at")}><Input type="date" value={form.leftAt} onChange={(e) => set({ leftAt: e.target.value })} className="h-8 text-xs" /></Field>
+          <Field label={t("department")}>
+            <select value={form.departmentId} onChange={(e) => set({ departmentId: e.target.value })} className={selectClass}>
+              <option value="">{t("none")}</option>
+              {(departments.data?.data ?? []).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+            </select>
+          </Field>
+          <Field label={t("user_account")}>
+            <select value={form.tenantUserId} onChange={(e) => set({ tenantUserId: e.target.value })} className={selectClass}>
+              <option value="">{t("none")}</option>
+              {(Array.isArray(users.data) ? users.data : []).map((u) => <option key={u.id} value={u.id}>{u.fullName}</option>)}
+            </select>
+          </Field>
+          <p className="sm:col-span-2 text-[10px] text-slate-400">{t("leave_hint")}</p>
           <div className="sm:col-span-2"><Check label={t("in_post")} checked={form.inPost} onChange={(v) => set({ inPost: v })} /></div>
           <p className="sm:col-span-2 text-[10px] text-slate-400">{t("hint")}</p>
         </div>

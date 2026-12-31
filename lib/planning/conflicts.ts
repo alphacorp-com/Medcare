@@ -26,3 +26,13 @@ export async function findScheduleConflicts(
 
   return existing.map((s) => ({ scheduleId: s.id, shiftType: s.shiftType, status: s.status }));
 }
+
+// A granted leave covering that day (docs/adr/0020). The person is found through the staff
+// record linked to their account; an account linked to no record is never "on leave".
+export async function isOnGrantedLeave(tenantId: string, userId: string, date: Date): Promise<boolean> {
+  const leave = await prisma.leaveRequest.findFirst({
+    where: { tenantId, status: "approved", startDate: { lte: date }, endDate: { gte: date }, staffMember: { tenantUserId: userId } },
+    select: { id: true },
+  });
+  return leave !== null;
+}

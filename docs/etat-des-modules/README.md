@@ -155,7 +155,10 @@ Légende : ✅ complet · ⚠️ partiel ou limité · ❌ manquant
 
 ### Planning — ✅
 - Postes avec conflits, absences sur les postes existants, remplacements, services.
-- ⚠️ Pas de modèle de congé : pas de demande ni de validation de congé.
+- Congés du personnel : types fixés par l'établissement, demande, avis du chef de service,
+  décision, soldes annuels avec report, calendrier ; le planning suit les congés accordés.
+  Testé unitairement (`lib/hr/leave.test.ts`).
+- ⚠️ Congés : jours fériés non connus, pas de demi-journée, pas de pièce jointe.
 
 ### Messagerie — ⚠️
 - Conversations à deux et de groupe, non-lus, notifications.
