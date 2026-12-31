@@ -5657,5 +5657,19 @@
     "camera_hint": "Hold the code in the frame, well lit. It is read automatically.",
     "camera_unsupported": "This browser cannot read barcodes with the camera. Use Chrome on Android, or a USB/Bluetooth reader (it works everywhere).",
     "camera_denied": "Camera access refused or impossible. Allow the camera for this site, or use a reader."
+  },
+  "externalExam": {
+    "toggle": "External exam",
+    "toggle_hint": "Patient sent by a prescriber of another facility, without admission or consultation here.",
+    "prescriber": "Outside prescriber",
+    "facility": "Facility of origin (optional)",
+    "badge": "External",
+    "filter": "External",
+    "errors": {
+      "invalid_external": "The outside prescriber's details are invalid.",
+      "external_prescriber_required": "Enter the outside prescriber's name.",
+      "external_too_long": "The prescriber's or the facility's name is too long (150 characters at most).",
+      "external_with_stay": "An external exam cannot be tied to a stay."
+    }
   }
 }

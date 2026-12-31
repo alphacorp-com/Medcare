@@ -9,22 +9,24 @@ import { cn } from "@/lib/utils";
 import { useEffect, useMemo, useState, Suspense } from "react";
 import { DEFAULT_PAGE_SIZE, PaginationBar } from "@/components/shared/pagination-bar";
 import { Search, AlertTriangle, Plus } from "lucide-react";
+import { ExternalBadge } from "@/components/exams/external-origin-fields";
 import { PrescribeExamSheet } from "./PrescribeExamSheet";
 import { ExamDetailSheet } from "./ExamDetailSheet";
 import { useSearchParams } from "next/navigation";
 import { useExamDetail, useExamWorklist } from "@/hooks/use-exam-worklist";
 import { deriveWorkflowState, LabExam, LabWorkflowState, UserRef } from "../types";
 
-const FILTERS: (LabWorkflowState | "All" | "critical")[] = [
-  "All", "awaiting_payment", "pending_sample", "in_analysis", "awaiting_validation", "critical",
+const FILTERS: (LabWorkflowState | "All" | "critical" | "external")[] = [
+  "All", "awaiting_payment", "pending_sample", "in_analysis", "awaiting_validation", "critical", "external",
 ];
 
 function LaboratoryPageContent() {
   const t = useTranslations('lab');
   const tc = useTranslations('common');
+  const tx = useTranslations('externalExam');
   const hasModule = useAppStore((state) => state.hasModule);
 
-  const [filter, setFilter] = useState<LabWorkflowState | "All" | "critical">("All");
+  const [filter, setFilter] = useState<LabWorkflowState | "All" | "critical" | "external">("All");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   // Initial filter/search/page/pageSize = INITIAL_EXAM_LIST_PARAMS (server prefetch in page.tsx).
@@ -172,7 +174,7 @@ function LaboratoryPageContent() {
                   onClick={() => changeFilter(f)}
                   className={cn("px-2 py-1 rounded text-[10px] uppercase font-bold sm:px-3", filter === f ? "bg-white shadow-sm text-slate-700" : "text-slate-500 hover:text-slate-700")}
                 >
-                  {f === "All" ? tc('all') : f === "critical" ? t('critical_results') : t(f)}
+                  {f === "All" ? tc('all') : f === "critical" ? t('critical_results') : f === "external" ? tx('filter') : t(f)}
                 </button>
               ))}
             </div>
@@ -204,6 +206,7 @@ function LaboratoryPageContent() {
                   <td className="px-4 py-2 font-medium text-slate-900">
                     <div className="flex items-center gap-2">
                        {exam.patient.firstName} {exam.patient.lastName} <span className="text-[10px] font-mono text-slate-400">({exam.patient.ipp})</span>
+                       <ExternalBadge exam={exam} />
                        {critical && <AlertTriangle className="h-3.5 w-3.5 text-red-500" />}
                     </div>
                   </td>

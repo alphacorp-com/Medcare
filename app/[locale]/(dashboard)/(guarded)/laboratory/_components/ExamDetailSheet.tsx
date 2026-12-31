@@ -1,5 +1,6 @@
 "use client";
 
+import { externalPrescriberLabel } from "@/lib/exams/external";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { isConfidentialResult } from "@/lib/hiv/confidential-flag";
@@ -55,7 +56,7 @@ export function ExamDetailSheet({
     orderId: exam.examCode,
     dateCollected: format(new Date(exam.requestedAt), "PPP p"),
     dateReported: exam.completedAt ? format(new Date(exam.completedAt), "PPP p") : "—",
-    requestingPhysician: userName(exam.prescriberId),
+    requestingPhysician: (externalPrescriberLabel({ externalPrescriber: exam.externalPrescriber ?? null, externalFacility: exam.externalFacility ?? null }) ?? userName(exam.prescriberId)),
     results: (latestResult?.resultData.parameters ?? []).map((p) => ({
       testName: p.name,
       result: p.value,
@@ -116,7 +117,7 @@ export function ExamDetailSheet({
                 </SheetTitle>
                 <SheetDescription className="text-xs mt-1">
                   <span className="font-mono">{t("exam_code")}: {exam.examCode}</span>
-                  {" • "}{t("prescribed_by", { name: userName(exam.prescriberId), date: format(new Date(exam.requestedAt), "PPP 'at' p") })}
+                  {" • "}{t("prescribed_by", { name: (externalPrescriberLabel({ externalPrescriber: exam.externalPrescriber ?? null, externalFacility: exam.externalFacility ?? null }) ?? userName(exam.prescriberId)), date: format(new Date(exam.requestedAt), "PPP 'at' p") })}
                 </SheetDescription>
               </div>
               {latestResult?.isCritical && (

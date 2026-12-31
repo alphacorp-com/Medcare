@@ -75,6 +75,7 @@ Légende : ✅ complet · ⚠️ partiel ou limité · ❌ manquant
 - Alimentation automatique des registres VIH (dépistages, charges virales).
 - Confidentialité des résultats VIH.
 - Impression du résultat.
+- Examens externes : patient adressé par un prescripteur extérieur, sans admission.
 
 ### Banque de sang — ✅
 - Donneurs, collectes mobiles, poches, qualification sur 4 tests, libération, service, transfusion,
@@ -85,6 +86,7 @@ Légende : ✅ complet · ⚠️ partiel ou limité · ❌ manquant
   (grossesse, fonction rénale, allergie au contraste) ; compte rendu structuré avec dose reçue ;
   validation / rejet (double lecture configurable) ; addenda ; notification ACR des résultats
   critiques et notification du prescripteur.
+- Examens externes : patient adressé par un prescripteur extérieur, sans admission.
 - Lien vers la visionneuse du PACS de l'établissement (adresse configurable).
 - ⚠️ Pas de stockage DICOM dans MedCare ni de liste de travail DICOM envoyée aux appareils.
 

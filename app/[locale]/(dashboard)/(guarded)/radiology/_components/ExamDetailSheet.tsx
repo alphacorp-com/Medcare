@@ -1,5 +1,6 @@
 "use client";
 
+import { externalPrescriberLabel } from "@/lib/exams/external";
 import { useCallback, useEffect, useState } from "react";
 import { safeExternalUrl } from "@/lib/safe-url";
 import { useTranslations } from "next-intl";
@@ -150,7 +151,7 @@ export function ExamDetailSheet({
                 </SheetTitle>
                 <SheetDescription className="text-xs mt-1">
                   <span className="font-mono">{t("exam_code")}: {exam.examCode}</span>
-                  {" • "}{t("prescribed_by", { name: userName(exam.prescriberId), date: format(new Date(exam.requestedAt), "PPP") })}
+                  {" • "}{t("prescribed_by", { name: (externalPrescriberLabel({ externalPrescriber: exam.externalPrescriber ?? null, externalFacility: exam.externalFacility ?? null }) ?? userName(exam.prescriberId)), date: format(new Date(exam.requestedAt), "PPP") })}
                   {exam.scheduledAt && <>{" • "}{t("scheduled_for", { date: format(new Date(exam.scheduledAt), "PPP 'at' p") })}</>}
                   {current?.device && <>{" • "}{current.device.code} · {current.device.label}</>}
                   {current?.accessionNumber && <>{" • "}<span className="font-mono">{t("accession_number")} {current.accessionNumber}</span></>}

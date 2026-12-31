@@ -53,6 +53,17 @@ En attente de paiement ─(paiement)─► En attente de planification ─Planif
 Autre » avec un libellé) → priorité (Routine, Urgent, STAT) → notes cliniques → **Soumettre la
 Demande**. En consultation, le médecin prescrit depuis l'écran de consultation.
 
+### Enregistrer un examen externe
+Pour un patient adressé par un médecin d'un autre établissement, qui vient pour cet examen seul :
+1. Enregistrez le patient s'il ne l'est pas (Gestion des Patients).
+2. **Nouvelle demande** → choisissez le patient → cochez **Examen externe**.
+3. Saisissez le **prescripteur extérieur** (obligatoire) et son établissement.
+4. Le patient règle à la caisse ; l'examen suit ensuite le circuit habituel.
+
+L'examen porte le badge **Externe** ; le filtre **Externes** les regroupe. Le résultat imprimé
+nomme le prescripteur extérieur. Un examen externe ne se rattache pas à un séjour. Voir
+l'[ADR 0016](../../adr/0016-examens-externes-prescripteur-exterieur.md).
+
 ### Planifier
 Examen *En attente de planification* → **Planifier l'Examen** → date et heure, **appareil / salle**
 (Paramètres → Appareils d'imagerie) et **durée prévue** (20 minutes par défaut). MedCare signale un
