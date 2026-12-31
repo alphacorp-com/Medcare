@@ -140,6 +140,9 @@ actif / inactif.
 
 ## Limites connues
 
+- **Vente directe à un client de passage** : la facture n'a pas de patient (« Client de
+  passage »). Elle n'a ni couverture ni gratuité, et un trop-perçu se rembourse mais ne se
+  transfère pas vers une autre facture. Voir l'[ADR 0017](../../adr/0017-vente-directe-en-pharmacie.md).
 - **Mobile Money** : Orange Money n'a jamais été validé de bout en bout (compte marchand réel
   nécessaire) ; MTN n'a été testé qu'en environnement de test. La confirmation relit toujours le
   statut auprès de l'opérateur (voir [Mobile Money](../../parametrage/mobile-money.md)).

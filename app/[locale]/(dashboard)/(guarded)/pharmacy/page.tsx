@@ -16,6 +16,7 @@ import { PharmacyHeader } from "./_components/PharmacyHeader";
 import { PrescriptionQueue } from "./_components/PrescriptionQueue";
 import { InventoryTab } from "./_components/InventoryTab";
 import { RxDetailSheet } from "./_components/RxDetailSheet";
+import { DirectSaleSheet } from "./_components/DirectSaleSheet";
 import { useUrlTab } from "@/hooks/use-url-tab";
 import { AddMedicationSheet, EditMedicationSheet, useInventoryReferences } from "./_components/InventorySheets";
 import { LossSheet, ReceiptSheet, StockDetailSheet, StockSheetsContext, TransferSheet } from "./_components/StockSheets";
@@ -43,6 +44,7 @@ const rxKeys = {
 function PharmacyPageContent() {
   const hasModule = useAppStore((state) => state.hasModule);
   const hasPermission = useAppStore((state) => state.hasPermission);
+  const [isDirectSaleOpen, setIsDirectSaleOpen] = useState(false);
   const t = useTranslations('pharmacy');
   const tc = useTranslations('common');
   const stockError = useStockErrorMessage();
@@ -259,6 +261,7 @@ function PharmacyPageContent() {
         onAddMedication={() => { setMedError(null); setIsAddMedOpen(true); }}
         onExportRx={handleExportRx}
         onExportInventory={handleExportInventory}
+        onDirectSale={hasPermission("MODULE_PHARMACY", "update") ? () => setIsDirectSaleOpen(true) : undefined}
         managedByLogistics={managedByLogistics}
       />
 
@@ -301,6 +304,7 @@ function PharmacyPageContent() {
       )}
 
       {/* Sheets / Modals */}
+      <DirectSaleSheet open={isDirectSaleOpen} onOpenChange={setIsDirectSaleOpen} inventory={inventory} onSold={() => { refreshPrescriptions(); fetchInventory(); }} />
       <RxDetailSheet
         rx={openRx}
         onClose={() => {

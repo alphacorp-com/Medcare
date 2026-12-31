@@ -1001,7 +1001,55 @@
     "cancel_rx_desc": "L'ordonnance ne pourra plus être délivrée. Les lignes de facture non payées sont retirées.",
     "cancel_rx_reason": "Motif (obligatoire)",
     "cancel_rx_confirm": "Annuler l'ordonnance",
-    "cancel_rx_done": "Ordonnance annulée."
+    "cancel_rx_done": "Ordonnance annulée.",
+    "direct_sale": {
+      "button": "Vente directe",
+      "title": "Vente directe",
+      "description": "Vendre des articles au comptoir, sans ordonnance saisie dans MedCare.",
+      "customer": "Client",
+      "customer_hint": "Laissez vide pour un client de passage : la vente est alors anonyme.",
+      "customer_patient": "La vente sera inscrite au dossier de ce patient.",
+      "walk_in": "Client de passage",
+      "basis": "Motif de la vente",
+      "basis_external_prescription": "Ordonnance externe",
+      "basis_no_prescription": "Sans ordonnance",
+      "external_prescriber": "Prescripteur de l'ordonnance",
+      "articles": "Articles",
+      "article": "Article",
+      "quantity": "Quantité",
+      "choose_article": "Choisir un article…",
+      "line_detail": "{price} XAF l'unité · {available} {unit} disponibles",
+      "add_line": "Ajouter un article",
+      "remove_line": "Retirer la ligne",
+      "no_sellable": "Aucun article vendable : il faut un prix de vente et du stock délivrable.",
+      "responsibility": "Vendre sans ordonnance saisie dans MedCare relève de la responsabilité du pharmacien. Le motif et le vendeur sont inscrits au journal d'audit.",
+      "total": "Total",
+      "submit": "Enregistrer la vente",
+      "success": "Vente enregistrée : {total} XAF à régler à la caisse. Délivrez ensuite depuis « À dispenser ».",
+      "success_unbilled": "Vente enregistrée. La facturation n'est pas active : délivrez depuis « À dispenser ».",
+      "badge": "Vente directe",
+      "on_prescription_of": "ordonnance de {name}",
+      "sold_by": "vendu par {name}",
+      "errors": {
+        "unknown": "La vente n'a pas pu être enregistrée. Réessayez.",
+        "invalid_body": "La vente est invalide.",
+        "invalid_patient": "Le patient choisi est invalide.",
+        "invalid_basis": "Choisissez le motif de la vente.",
+        "external_prescriber_required": "Indiquez le prescripteur de l'ordonnance externe.",
+        "external_prescriber_too_long": "Le nom du prescripteur est trop long (150 caractères au plus).",
+        "no_lines": "Ajoutez au moins un article.",
+        "too_many_lines": "Une vente compte 30 articles au plus.",
+        "invalid_line": "Une ligne ne désigne pas un article valide.",
+        "invalid_quantity": "Chaque quantité doit être un nombre entier d'au moins 1.",
+        "duplicate_article": "Le même article figure sur deux lignes.",
+        "patient_not_found": "Ce patient n'existe pas dans l'établissement.",
+        "article_not_found": "Un article n'existe plus ou a été désactivé.",
+        "article_not_sellable": "Un article ne se vend pas au comptoir (vaccin, réactif ou fourniture).",
+        "price_missing": "Un article n'a pas de prix de vente.",
+        "insufficient_stock": "Le stock délivrable est insuffisant pour un article.",
+        "billing_failed": "La facture n'a pas pu être créée : la vente a été annulée."
+      }
+    }
   },
   "settings": {
     "validate_permission": "Valider",
@@ -2936,7 +2984,8 @@
     "payment_status_successful": "Réussi",
     "payment_status_failed": "Échoué",
     "payment_status_cancelled": "Annulé",
-    "close": "Fermer"
+    "close": "Fermer",
+    "walk_in_customer": "Client de passage (vente directe)"
   },
   "lab": {
     "awaiting_validation_by_doctor": "En attente de validation par le médecin biologiste",
@@ -3936,6 +3985,9 @@
       },
       "analytics": {
         "export": "A exporté des données anonymisées"
+      },
+      "pharmacy": {
+        "direct_sale": "A enregistré une vente directe en pharmacie"
       }
     }
   },

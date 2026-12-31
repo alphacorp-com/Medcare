@@ -30,7 +30,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   });
   if (!invoice) return NextResponse.json({ error: "Invoice not found" }, { status: 404 });
 
-  const coverageOptions = await prisma.patientCoverage.findMany({
+  // An anonymous direct sale has no patient, hence no coverage to offer.
+  const coverageOptions = !invoice.patientId ? [] : await prisma.patientCoverage.findMany({
     where: { tenantId: guard.tenantId, patientId: invoice.patientId },
     include: {
       policy: { select: { memberNumber: true, holderName: true, endedAt: true, agreement: { select: { name: true, requiresAuthorization: true, payer: { select: { name: true } } } } } },
@@ -85,6 +86,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       let coverageId = "coverageId" in body ? (body.coverageId as string | null) : invoice.coverageId;
       if (coverageId !== null && !isUuid(coverageId)) return coverageError("invalid_coverage");
       if (coverageId) {
+        if (!invoice.patientId) return coverageError("invalid_coverage");
         const coverage = await prisma.patientCoverage.findFirst({ where: { id: coverageId, tenantId: guard.tenantId, patientId: invoice.patientId }, select: { id: true } });
         if (!coverage) return coverageError("invalid_coverage");
         coverageId = coverage.id;

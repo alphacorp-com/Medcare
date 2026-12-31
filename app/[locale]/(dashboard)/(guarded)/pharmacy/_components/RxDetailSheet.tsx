@@ -55,9 +55,13 @@ export function RxDetailSheet({
   const [isCancelling, setIsCancelling] = useState(false);
 
   if (!rx) return null;
+  // A direct sale has no patient (anonymous customer) and no prescriber: nothing to print as
+  // a prescription.
+  const isDirectSale = rx.kind === "direct_sale";
+  const customerName = rx.patientName ?? t('direct_sale.walk_in');
 
   const pdfPrescriptionData = {
-    patientName: rx.patientName,
+    patientName: customerName,
     patientAge: "",
     patientGender: "",
     date: format(new Date(rx.date), "PPP"),
@@ -75,7 +79,7 @@ export function RxDetailSheet({
 
   // Patient sheet: the same lines, as the prescriber wrote them (MedicationGuideTemplate).
   const pdfGuideData: MedicationGuideData = {
-    patientName: rx.patientName,
+    patientName: customerName,
     prescriber: rx.prescriber,
     date: pdfPrescriptionData.date,
     medications: pdfPrescriptionData.medications,
@@ -111,11 +115,16 @@ export function RxDetailSheet({
           <div className="bg-white p-3 rounded border border-slate-200 shadow-sm flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="h-10 w-10 bg-slate-100 rounded-full flex items-center justify-center text-slate-500 font-bold">
-                {rx.patientName.charAt(0)}
+                {customerName.charAt(0)}
               </div>
               <div>
-                <div className="text-sm font-bold text-slate-900">{rx.patientName}</div>
-                <div className="text-[10px] font-mono text-slate-500">{tc('ipp')}: {rx.ipp}</div>
+                <div className="text-sm font-bold text-slate-900">{customerName}</div>
+                {rx.ipp && <div className="text-[10px] font-mono text-slate-500">{tc('ipp')}: {rx.ipp}</div>}
+                {isDirectSale && (
+                  <div className="text-[10px] text-violet-800">
+                    {t('direct_sale.badge')} — {rx.externalPrescriber ? t('direct_sale.on_prescription_of', { name: rx.externalPrescriber }) : t('direct_sale.basis_no_prescription')} · {t('direct_sale.sold_by', { name: rx.prescriber })}
+                  </div>
+                )}
               </div>
             </div>
             {rx.patientId && (
@@ -205,12 +214,16 @@ export function RxDetailSheet({
           </div>
 
           <div className="flex gap-2">
-            <Button variant="outline" className="text-xs h-8" onClick={() => setPrintTemplate("prescriptions")}>
-              <Printer className="mr-2 h-3.5 w-3.5" /> {tc('print')}
-            </Button>
-            <Button variant="outline" className="text-xs h-8" onClick={() => setPrintTemplate("medications")}>
-              <FileText className="mr-2 h-3.5 w-3.5" /> {t('patient_sheet')}
-            </Button>
+            {!isDirectSale && (
+              <>
+                <Button variant="outline" className="text-xs h-8" onClick={() => setPrintTemplate("prescriptions")}>
+                  <Printer className="mr-2 h-3.5 w-3.5" /> {tc('print')}
+                </Button>
+                <Button variant="outline" className="text-xs h-8" onClick={() => setPrintTemplate("medications")}>
+                  <FileText className="mr-2 h-3.5 w-3.5" /> {t('patient_sheet')}
+                </Button>
+              </>
+            )}
             {rx.status === 'Pending Queue' && (
               <>
                 <Button

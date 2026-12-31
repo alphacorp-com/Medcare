@@ -14,8 +14,9 @@ export type PaymentStatus = "pending" | "successful" | "failed" | "cancelled";
 
 export type InvoiceListItem = {
   id: string;
-  patientName: string;
-  ipp: string;
+  // Null: direct pharmacy sale to an anonymous customer (docs/adr/0017).
+  patientName: string | null;
+  ipp: string | null;
   stayNumber: string | null;
   status: BillingInvoiceStatus;
   subtotal: number;
@@ -81,7 +82,7 @@ export type Payment = {
 
 export type InvoiceDetail = {
   id: string;
-  patientId: string;
+  patientId: string | null;
   stayId: string | null;
   status: BillingInvoiceStatus;
   subtotal: string | number;
@@ -112,7 +113,8 @@ export type InvoiceDetail = {
   refunds: PatientRefund[];
   creditsIn: { id: string; amount: string | number; refundedAt: string; invoiceId: string }[];
   transferTargets: { id: string; createdAt: string; stayNumber: string | null; due: number }[];
-  patient: { id: string; firstName: string; lastName: string; ipp: string };
+  // Null: direct pharmacy sale to an anonymous customer (docs/adr/0017).
+  patient: { id: string; firstName: string; lastName: string; ipp: string } | null;
   stay: { id: string; stayNumber: string; admissionDate: string; dischargeDate: string | null } | null;
   lines: InvoiceLine[];
   payments: Payment[];

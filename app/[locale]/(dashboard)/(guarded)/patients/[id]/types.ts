@@ -115,6 +115,9 @@ export type PrescriptionRow = {
   prescribedAt: string;
   items: PrescriptionItem[] | unknown;
   prescriberId: string;
+  // "direct_sale": bought over the pharmacy counter, prescriberId is then the seller.
+  kind?: "prescribed" | "direct_sale";
+  externalPrescriber?: string | null;
   drugDispensings?: { id: string; dispensedAt: string }[];
 };
 

@@ -28,8 +28,9 @@ function todayRange() {
   return { gte: startOfDay(now), lte: endOfDay(now) };
 }
 
-function patientName(patient: { firstName: string; lastName: string }): string {
-  return `${patient.lastName} ${patient.firstName}`;
+// No patient: a direct pharmacy sale to an anonymous customer (docs/adr/0017).
+function patientName(patient: { firstName: string; lastName: string } | null): string {
+  return patient ? `${patient.lastName} ${patient.firstName}` : "—";
 }
 
 // Matches the laboratory module (GET /api/v1/laboratory lists biology only), so every
@@ -312,7 +313,7 @@ async function pharmacyPendingRx({ tenantId }: LoaderContext): Promise<ListWidge
     items: prescriptions.map((p) => ({
       id: p.id,
       title: patientName(p.patient),
-      subtitle: `#${p.patient.ipp}`,
+      subtitle: p.patient ? `#${p.patient.ipp}` : undefined,
       timestamp: p.prescribedAt.toISOString(),
       badge: { key: `rx_${p.status}`, tone: p.status === "validated" ? "success" : "warning" },
       href: `/pharmacy?rx=${p.id}`,
@@ -345,7 +346,7 @@ async function unpaidInvoicesList({ tenantId }: LoaderContext): Promise<ListWidg
     items: invoices.map((i) => ({
       id: i.id,
       title: patientName(i.patient),
-      subtitle: `#${i.patient.ipp}`,
+      subtitle: i.patient ? `#${i.patient.ipp}` : undefined,
       timestamp: i.createdAt.toISOString(),
       amount: { currency: i.currency, value: Number(i.patientAmount) - Number(i.paidAmount) },
       badge: { key: `invoice_${i.status}`, tone: i.status === "partially_paid" ? "warning" : "default" },

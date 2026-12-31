@@ -1000,7 +1000,55 @@
     "cancel_rx_desc": "The prescription can no longer be dispensed. Unpaid invoice lines are removed.",
     "cancel_rx_reason": "Reason (required)",
     "cancel_rx_confirm": "Cancel the prescription",
-    "cancel_rx_done": "Prescription cancelled."
+    "cancel_rx_done": "Prescription cancelled.",
+    "direct_sale": {
+      "button": "Direct sale",
+      "title": "Direct sale",
+      "description": "Sell articles over the counter, without a prescription entered in MedCare.",
+      "customer": "Customer",
+      "customer_hint": "Leave empty for a walk-in customer: the sale is then anonymous.",
+      "customer_patient": "The sale will be recorded in this patient's file.",
+      "walk_in": "Walk-in customer",
+      "basis": "Reason for the sale",
+      "basis_external_prescription": "Outside prescription",
+      "basis_no_prescription": "No prescription",
+      "external_prescriber": "Prescriber of the prescription",
+      "articles": "Articles",
+      "article": "Article",
+      "quantity": "Quantity",
+      "choose_article": "Choose an article…",
+      "line_detail": "{price} XAF per unit · {available} {unit} available",
+      "add_line": "Add an article",
+      "remove_line": "Remove the line",
+      "no_sellable": "No article can be sold: a sale price and dispensable stock are needed.",
+      "responsibility": "Selling without a prescription entered in MedCare is the pharmacist's responsibility. The reason and the seller are written to the audit log.",
+      "total": "Total",
+      "submit": "Record the sale",
+      "success": "Sale recorded: {total} XAF to pay at the cashier. Then dispense from \"To dispense\".",
+      "success_unbilled": "Sale recorded. Billing is not active: dispense from \"To dispense\".",
+      "badge": "Direct sale",
+      "on_prescription_of": "prescription of {name}",
+      "sold_by": "sold by {name}",
+      "errors": {
+        "unknown": "The sale could not be recorded. Try again.",
+        "invalid_body": "The sale is invalid.",
+        "invalid_patient": "The chosen patient is invalid.",
+        "invalid_basis": "Choose the reason for the sale.",
+        "external_prescriber_required": "Enter the prescriber of the outside prescription.",
+        "external_prescriber_too_long": "The prescriber's name is too long (150 characters at most).",
+        "no_lines": "Add at least one article.",
+        "too_many_lines": "A sale holds 30 articles at most.",
+        "invalid_line": "A line does not name a valid article.",
+        "invalid_quantity": "Each quantity must be a whole number of at least 1.",
+        "duplicate_article": "The same article is on two lines.",
+        "patient_not_found": "This patient does not exist in the facility.",
+        "article_not_found": "An article no longer exists or was deactivated.",
+        "article_not_sellable": "An article is not sold over the counter (vaccine, reagent or supply).",
+        "price_missing": "An article has no sale price.",
+        "insufficient_stock": "The dispensable stock is not enough for an article.",
+        "billing_failed": "The invoice could not be created: the sale was cancelled."
+      }
+    }
   },
   "settings": {
     "validate_permission": "Validate",
@@ -2935,7 +2983,8 @@
     "payment_status_successful": "Successful",
     "payment_status_failed": "Failed",
     "payment_status_cancelled": "Cancelled",
-    "close": "Close"
+    "close": "Close",
+    "walk_in_customer": "Walk-in customer (direct sale)"
   },
   "lab": {
     "awaiting_validation_by_doctor": "Awaiting validation by the clinical biologist",
@@ -3935,6 +3984,9 @@
       },
       "analytics": {
         "export": "Exported anonymised data"
+      },
+      "pharmacy": {
+        "direct_sale": "Recorded a direct pharmacy sale"
       }
     }
   },

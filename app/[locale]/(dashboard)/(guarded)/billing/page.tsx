@@ -194,9 +194,9 @@ function BillingPageContent() {
                         >
                           <td className="p-4 font-medium text-slate-900">
                             <div className="flex items-center gap-2 text-sm">
-                              <span>{invoice.patientName}</span>
+                              <span>{invoice.patientName ?? t("walk_in_customer")}</span>
                             </div>
-                            <div className="text-xs text-slate-500 font-mono mt-0.5">{invoice.ipp}</div>
+                            {invoice.ipp && <div className="text-xs text-slate-500 font-mono mt-0.5">{invoice.ipp}</div>}
                           </td>
                           <td className="p-4 font-mono text-xs text-slate-600">{invoice.stayNumber || t("outpatient")}</td>
                           <td className="p-4 text-sm text-slate-500">{format(new Date(invoice.createdAt), "MMM dd, yyyy")}</td>

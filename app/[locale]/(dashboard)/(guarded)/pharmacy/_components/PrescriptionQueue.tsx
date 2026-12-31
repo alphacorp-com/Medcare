@@ -97,8 +97,9 @@ export function PrescriptionQueue({
                   <td className="px-3 py-2 font-mono text-slate-600 sm:px-4">{rx.id.slice(0, 8)}</td>
                   <td className="px-3 py-2 font-medium text-slate-900 sm:px-4">
                     <div className="flex items-center gap-2">
-                      <span className="truncate max-w-[12rem]">{rx.patientName}</span>
-                      <span className="text-[10px] font-mono text-slate-400">({rx.ipp})</span>
+                      <span className="truncate max-w-[12rem]">{rx.patientName ?? t('direct_sale.walk_in')}</span>
+                      {rx.ipp && <span className="text-[10px] font-mono text-slate-400">({rx.ipp})</span>}
+                      {rx.kind === "direct_sale" && <span className="rounded bg-violet-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-violet-800">{t('direct_sale.badge')}</span>}
                     </div>
                   </td>
                   <td className="px-3 py-2 text-slate-600 sm:px-4">{rx.prescriber}</td>

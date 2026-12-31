@@ -329,7 +329,12 @@ export function PatientTabs({
                         <div className="font-mono text-[10px] text-slate-400 mt-0.5">{rx.id.slice(0, 8)}</div>
                       </td>
                       <td className="px-4 py-3 text-slate-900 font-medium">{describePrescription(rx.items)}</td>
-                      <td className="px-4 py-3 text-slate-600">{rx.prescriberId}</td>
+                      <td className="px-4 py-3 text-slate-600">
+                        {rx.kind === "direct_sale"
+                          ? <span className="rounded bg-violet-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-violet-800">{trx('direct_sale.badge')}</span>
+                          : rx.prescriberId}
+                        {rx.kind === "direct_sale" && rx.externalPrescriber && <div className="mt-0.5 text-[10px] text-slate-500">{trx('direct_sale.on_prescription_of', { name: rx.externalPrescriber })}</div>}
+                      </td>
                       <td className="px-4 py-3">
                          <span className={cn("px-2 py-0.5 rounded text-[10px] uppercase font-semibold",
                           rx.status === 'validated' ? "bg-blue-100 text-blue-700" :

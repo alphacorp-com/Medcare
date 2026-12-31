@@ -54,12 +54,13 @@ export async function computeComplementTables(tenantId: string, start: Date, end
     const byId = new Map(ironArticles.map((a) => [a.id, a]));
     const byName = new Map(ironArticles.map((a) => [a.name.toLowerCase(), a]));
     const prescriptions = await prisma.prescription.findMany({
-      where: { tenantId, prescribedAt: month },
+      // Prescriptions written here only: a direct pharmacy sale is not one.
+      where: { tenantId, prescribedAt: month, kind: "prescribed" },
       select: { patientId: true, prescribedAt: true, items: true, patient: person },
     });
     ironPrescriptions = prescriptions
       .filter((p) => parseStoredLines(p.items).some((line) => resolveLineArticle(line, byId, byName)))
-      .map((p) => ({ patientId: p.patientId, at: p.prescribedAt, patient: p.patient }));
+      .flatMap((p) => (p.patientId && p.patient ? [{ patientId: p.patientId, at: p.prescribedAt, patient: p.patient }] : []));
   }
 
   return buildComplementTables({

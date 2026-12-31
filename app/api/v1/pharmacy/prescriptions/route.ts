@@ -164,7 +164,10 @@ export async function GET(req: Request) {
 
       return {
         id: rx.id,
-        patientName: `${rx.patient.firstName} ${rx.patient.lastName}`,
+        // Null for a direct sale to an anonymous customer.
+        patientName: rx.patient ? `${rx.patient.firstName} ${rx.patient.lastName}` : null,
+        kind: rx.kind,
+        externalPrescriber: rx.externalPrescriber,
         prescriber: doctorMap.get(rx.prescriberId) || `ID: ${rx.prescriberId}`,
         date: rx.prescribedAt,
         status: rx.status === 'pending' ? 'Pending Queue' : rx.status === 'validated' ? 'Validated' : rx.status === 'dispensed' ? 'Dispensed' : 'Cancelled',
@@ -173,7 +176,7 @@ export async function GET(req: Request) {
         notes: rx.notes,
         items: itemsList.length || 0,
         itemsData: enrichedItems,
-        ipp: rx.patient.ipp,
+        ipp: rx.patient?.ipp ?? null,
         totalCost,
         invoiceId: invoice?.id ?? null,
         invoiceStatus: invoice?.status ?? null,

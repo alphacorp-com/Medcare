@@ -23,3 +23,4 @@ vrai arbitrage. Le numéro suit le dernier de la liste.
 | [0013](0013-references-et-ambulances.md) | Une référence est attachée au séjour ; l'ambulance a son registre et son carnet de courses |
 | [0014](0014-exports-anonymises-catalogue-fixe-deux-niveaux.md) | Les données sortent par un catalogue fixe d'exports, agrégés ou pseudonymisés |
 | [0015](0015-carte-patient-qr-code-ipp-seul.md) | La carte patient porte un QR code qui ne contient que l'IPP, et n'ouvre aucun droit |
+| [0017](0017-vente-directe-en-pharmacie.md) | Une vente directe en pharmacie est une ordonnance « vente directe », avec ou sans patient |

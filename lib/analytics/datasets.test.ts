@@ -185,6 +185,18 @@ describe("export tables: amounts", () => {
     assert.deepEqual(table.rows, [["2026-05", "consultation", "25-49y", "F", 5, 25000, 15000, 2500, 7500]]);
   });
 
+  it("an anonymous direct sale has an unknown age and sex, one customer per sale", () => {
+    const anonymous = (n: number) => billingRow(n, { patientId: `anonymous-sale:${n}`, birthDate: null, gender: null, stayId: null, sourceType: "pharmacy_dispensation", payerAmount: 0, exemptionAmount: 0 });
+    const aggregated = buildExportTable({ dataset: "billing", rows: range(5).map(anonymous) }, "aggregated", context());
+    assert.deepEqual(aggregated.rows, [["2026-05", "pharmacy_dispensation", "unknown", "unknown", 5, 25000, 0, 0, 25000]]);
+    const detailed = buildExportTable({ dataset: "billing", rows: [anonymous(1), anonymous(2)] }, "detailed", context());
+    assert.deepEqual(column(detailed, "age_band"), ["unknown", "unknown"]);
+    assert.deepEqual(column(detailed, "sex"), ["unknown", "unknown"]);
+    assert.equal(new Set(column(detailed, "patient_pseudonym")).size, 2);
+    // Four anonymous sales are four customers: still a small cell.
+    assert.equal(buildExportTable({ dataset: "billing", rows: range(4).map(anonymous) }, "aggregated", context()).suppressedCells, 1);
+  });
+
   it("does not drift on decimals", () => {
     const rows = range(5).map((n) => billingRow(n, { amount: 0.1, payerAmount: 0, exemptionAmount: 0 }));
     const table = buildExportTable({ dataset: "billing", rows }, "aggregated", context());
