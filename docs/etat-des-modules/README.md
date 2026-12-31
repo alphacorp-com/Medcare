@@ -165,7 +165,7 @@ Légende : ✅ complet · ⚠️ partiel ou limité · ❌ manquant
 - Séries mensuelles sur 12 ou 24 mois : séjours, montants facturés, diagnostics et articles les
   plus fréquents.
 - Exports CSV de quatre jeux de données, agrégés (cases de moins de 5 patients masquées) ou
-  détaillés (pseudonymes), tracés au journal d'audit. Voir l'[ADR 0013](../adr/0013-exports-anonymises-catalogue-fixe-deux-niveaux.md).
+  détaillés (pseudonymes), tracés au journal d'audit. Voir l'[ADR 0014](../adr/0014-exports-anonymises-catalogue-fixe-deux-niveaux.md).
 - Règles d'anonymisation testées unitairement (`lib/analytics/*.test.ts`).
 - ⚠️ Écran et routes **jamais essayés sur une base réelle** ni dans un navigateur à la livraison.
 - ⚠️ Liste des codes CIM-10 sensibles à faire valider par un clinicien.

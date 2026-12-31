@@ -1,4 +1,4 @@
-// De-identification rules of the data exports (docs/adr/0013). Pure, unit-tested in
+// De-identification rules of the data exports (docs/adr/0014). Pure, unit-tested in
 // anonymize.test.ts. Nothing here reads the database.
 //
 // What these rules do and do not guarantee:

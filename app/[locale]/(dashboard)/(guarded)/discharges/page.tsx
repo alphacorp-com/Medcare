@@ -17,6 +17,7 @@ import { usePdfBranding } from "@/components/templates/usePdfBranding";
 import type { MedicalRecordData } from "@/components/templates/MedicalRecordTemplate";
 import { hospitalizedDays } from "@/lib/billing/hospitalizedDays";
 import { DischargeSheet, dischargePayload } from "../stays/[id]/_components/DischargeSheet";
+import { useReferralErrorMessage } from "@/components/transport/referral-fields";
 import { buildMedicalRecord } from "../stays/[id]/_components/buildMedicalRecord";
 import type { StayDetail } from "../stays/[id]/types";
 
@@ -45,6 +46,7 @@ const fmt = (date: string | null) => (date ? format(new Date(date), "dd/MM/yyyy 
 export default function DischargesPage() {
   const t = useTranslations("discharges");
   const diagnosisError = useDiagnosisErrorMessage();
+  const referralError = useReferralErrorMessage();
   const ta = useTranslations("admissions");
   const tm = useTranslations("documents.medicalRecord");
   const tc = useTranslations("common");
@@ -144,7 +146,7 @@ export default function DischargesPage() {
         body: JSON.stringify(dischargePayload(formData)),
       });
       const json = await res.json();
-      if (!res.ok || !json.success) throw new Error(diagnosisError(json) ?? json.error ?? ta("error_save"));
+      if (!res.ok || !json.success) throw new Error(diagnosisError(json) ?? referralError(json) ?? json.error ?? ta("error_save"));
       toast.success(t("discharged_toast"));
       if (json.billing?.actualDays) toast.info(t("regularized_toast", { days: json.billing.actualDays }));
       const stayId = dischargeTarget.id;

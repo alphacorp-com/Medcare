@@ -93,7 +93,7 @@ les tendances, *Validation* pour les exports. N'accordez la validation qu'aux pe
 
 | Sujet | Fichier |
 |---|---|
-| Décision d'architecture | [ADR 0013](../../adr/0013-exports-anonymises-catalogue-fixe-deux-niveaux.md) |
+| Décision d'architecture | [ADR 0014](../../adr/0014-exports-anonymises-catalogue-fixe-deux-niveaux.md) |
 | Colonnes exportables | `lib/analytics/catalog.ts` |
 | Pseudonyme, tranches d'âge, codes sensibles, petites cases | `lib/analytics/anonymize.ts` |
 | Construction des fichiers | `lib/analytics/datasets.ts` |

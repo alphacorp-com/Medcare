@@ -2,7 +2,7 @@
 //
 // Every export and every series is cut by whole calendar months of the facility's time zone,
 // never by free dates: two exports over overlapping periods then contain the very same monthly
-// cells, so subtracting one from the other reveals nothing more (docs/adr/0013).
+// cells, so subtracting one from the other reveals nothing more (docs/adr/0014).
 
 import { FACILITY_TIME_ZONE } from "@/lib/maternity/input";
 

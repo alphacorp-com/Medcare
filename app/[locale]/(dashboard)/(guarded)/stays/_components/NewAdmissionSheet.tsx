@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { ReferredFromFields } from "@/components/transport/referral-fields";
 import { useRouter } from "@/i18n/routing";
 import { Button } from "@/components/ui/button";
 import {
@@ -150,6 +151,8 @@ export function NewAdmissionSheet({
               placeholder="Patient reports chest pain..."
             />
           </div>
+
+          <ReferredFromFields facility={form.referredFromFacility} reason={form.referredFromReason} onChange={onUpdateForm} />
 
           {/* Vital signs */}
           <VitalsFields value={form.vitals} onChange={(next) => onUpdateForm("vitals", next)} />

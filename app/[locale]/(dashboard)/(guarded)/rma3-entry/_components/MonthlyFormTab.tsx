@@ -39,6 +39,8 @@ function groupByBreakdown(indicators: readonly Rma3ManualIndicator[]) {
   }, []);
 }
 
+const AMBULANCE_DOWN_DAYS = "VI.4-004";
+
 export function MonthlyFormTab() {
   const t = useTranslations("rma3Entry");
   const confirm = useConfirm();
@@ -58,6 +60,9 @@ export function MonthlyFormTab() {
   const queryKey = ["rma3-entry", period];
   const query = useQuery({ queryKey, queryFn: () => apiFetch<{ data: Form }>(`/api/v1/rma3-entry/${period}`) });
   const form = query.data?.data;
+  // Days without a working ambulance, counted from the ambulances' dated states (docs/adr/0013):
+  // a proposal for VI.4-004, never written without the user's click.
+  const downDays = useQuery({ queryKey: ["ambulance-down-days", period], queryFn: () => apiFetch<{ data: { days: number | null } }>(`/api/v1/ambulances/down-days?period=${period}`), retry: false }).data?.data.days ?? null;
   const locked = form?.status === "validated";
   const canEdit = hasPermission("MODULE_RMA3", "update") && !locked;
   const canValidate = hasPermission("MODULE_RMA3", "validate");
@@ -233,6 +238,12 @@ export function MonthlyFormTab() {
                         <tr key={indicator.code}>
                           <td className="sticky left-0 z-10 bg-white px-2 py-1">
                             <span className="font-mono text-[10px] text-slate-400">{indicator.code}</span> {indicator.label}
+                            {indicator.code === AMBULANCE_DOWN_DAYS && downDays !== null && (
+                              <div className="text-[10px] text-slate-500">
+                                {t("ambulance_proposal", { days: downDays })}
+                                {canEdit && columns[0] && <button type="button" className="ml-2 font-semibold text-blue-700 hover:underline" onClick={() => edit(indicator.code, columns[0].key, String(downDays))}>{t("ambulance_proposal_use")}</button>}
+                              </div>
+                            )}
                           </td>
                           {columns.map((c) => (
                             <td key={c.key} className="px-2 py-1">{renderCell(indicator, c.key)}</td>

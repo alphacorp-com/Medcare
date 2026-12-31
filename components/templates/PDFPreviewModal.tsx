@@ -10,6 +10,7 @@ import { pdf, type DocumentProps } from "@react-pdf/renderer";
 
 import { InvoiceTemplate } from './InvoiceTemplate';
 import { ClaimTemplate } from './ClaimTemplate';
+import { ReferralTemplate, type ReferralSlipData } from './ReferralTemplate';
 import { PrescriptionTemplate, type PrescriptionData } from './PrescriptionTemplate';
 import { LabResultTemplate, type LabResultData } from './LabResultTemplate';
 import { PatientListTemplate, type PatientListData } from './PatientListTemplate';
@@ -221,6 +222,9 @@ export function PDFPreviewModal({ isOpen, onClose, templateId, facility, setting
             labels={labels}
           />
         );
+      case 'referral_slip':
+        // Always built from a real referral (components/transport/stay-referrals.tsx).
+        return data ? <ReferralTemplate data={data as ReferralSlipData} facility={facility} settings={settings} /> : null;
       case 'insurance_claims':
         // Always built from a real claim (billing/claims/[id]): no demo data.
         return data ? <ClaimTemplate data={data as PdfClaimData} facility={facility} settings={settings} /> : null;

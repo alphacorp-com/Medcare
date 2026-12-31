@@ -9,7 +9,7 @@ import { TrendsTab } from "./_components/TrendsTab";
 import { ExportsTab } from "./_components/ExportsTab";
 
 // Data and trends (MODULE_ANALYTICS): the facility's monthly series, and anonymised exports
-// meant to leave it (docs/adr/0013). The rights shown here are a convenience: every route
+// meant to leave it (docs/adr/0014). The rights shown here are a convenience: every route
 // checks them again.
 function AnalyticsPageContent() {
   const t = useTranslations("analytics");

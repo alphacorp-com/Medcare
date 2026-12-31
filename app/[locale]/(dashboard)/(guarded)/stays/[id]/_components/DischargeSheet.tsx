@@ -17,6 +17,7 @@ import { LogOut, Loader2 } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { DiagnosisEditor, Icd10Search, toDiagnosisPayload, type DiagnosisDraft, type Icd10Option } from "@/components/shared/diagnosis-editor";
+import { OutgoingReferralFields, outgoingReferralBody } from "@/components/transport/referral-fields";
 
 type DischargeMode = "discharged" | "transferred" | "deceased";
 const MODES: DischargeMode[] = ["discharged", "transferred", "deceased"];
@@ -33,8 +34,11 @@ export function dischargePayload(formData: FormData) {
       return undefined;
     }
   };
+  const status = (formData.get("status") as string) || "discharged";
   return {
-    status: (formData.get("status") as string) || "discharged",
+    status,
+    // Where the patient goes, why and how: required by the server for a transfer.
+    referral: status === "transferred" ? outgoingReferralBody(formData) : undefined,
     dischargeDate: new Date(formData.get("dischargeDate") as string).toISOString(),
     dischargeSummary: formData.get("dischargeSummary"),
     dischargeDiagnoses: json("dischargeDiagnoses"),
@@ -118,6 +122,8 @@ export function DischargeSheet({
                   ))}
                 </div>
               </div>
+
+              {mode === "transferred" && <OutgoingReferralFields />}
 
               {isDeath && (
                 <div className="space-y-2.5">

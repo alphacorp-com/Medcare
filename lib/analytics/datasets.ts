@@ -4,7 +4,7 @@
 //
 // A fixed catalogue rather than a free query builder: every column that can leave the
 // facility is written here, so a name, an IPP, a phone number or a free-text note cannot
-// leak by a forgotten filter. Adding a column is a reviewed change (docs/adr/0013).
+// leak by a forgotten filter. Adding a column is a reviewed change (docs/adr/0014).
 //
 // Headers and coded values are stable English identifiers (a partner's scripts depend on
 // them); the screen shows a bilingual data dictionary.

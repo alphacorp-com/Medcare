@@ -93,6 +93,23 @@ export type StayVitals = {
   spo2: number | null;
 };
 
+// A referral from (incoming) or to (outgoing) another facility (docs/adr/0013).
+export type StayReferral = {
+  id: string;
+  direction: "incoming" | "outgoing";
+  facilityName: string;
+  reason: string;
+  transportMode: "facility_ambulance" | "other_ambulance" | "own_means" | null;
+  patientCondition: string | null;
+  referredAt: string;
+  recordedById: string;
+  feedbackAt: string | null;
+  feedbackSummary: string | null;
+  feedbackById: string | null;
+  // Ambulance trips made for this referral (cancelled ones left out).
+  trips: { id: string; departedAt: string; returnedAt: string | null; ambulance: { plate: string; label: string } }[];
+};
+
 export type StayDetail = {
   id: string;
   patientId: string;
@@ -138,6 +155,7 @@ export type StayDetail = {
   // Latest first, voided entries included.
   medicationAdministrations: StayAdministration[];
   specialtyForms: StaySpecialtyForm[];
+  referrals: StayReferral[];
   examRequests: StayExamRequest[];
 };
 

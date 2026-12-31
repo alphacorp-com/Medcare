@@ -621,6 +621,7 @@ model Stay {
   medicationAdministrations MedicationAdministration[]
   documents          PatientDocument[]
   specialtyForms     SpecialtyFormEntry[]
+  referrals          PatientReferral[]
   examRequests       ExamRequest[]
   surgicalProcedures SurgicalProcedure[]
   adverseEvents      AdverseEvent[]
@@ -1055,6 +1056,138 @@ model SpecialtyFormEntry {
   @@index([tenantId, stayId])
   @@index([patientId])
   @@map("specialty_form_entries")
+  @@schema("tenant_template")
+}
+
+enum PatientReferralDirection {
+  incoming
+  outgoing
+
+  @@schema("tenant_template")
+}
+
+enum ReferralTransportMode {
+  facility_ambulance
+  other_ambulance
+  own_means
+
+  @@schema("tenant_template")
+}
+
+// A patient sent to (outgoing) or received from (incoming) another facility (docs/adr/0013).
+// Outgoing: written when the stay ends as "transferred". Incoming: written at admission.
+// `feedback*` is the counter-referral: what the other facility told us afterwards.
+model PatientReferral {
+  id               String                   @id @default(uuid()) @db.Uuid
+  tenantId         String                   @map("tenant_id") @db.Uuid
+  patientId        String                   @map("patient_id") @db.Uuid
+  stayId           String                   @map("stay_id") @db.Uuid
+  direction        PatientReferralDirection
+  facilityName     String                   @map("facility_name") @db.VarChar(150)
+  reason           String                   @default("") @db.VarChar(500)
+  transportMode    ReferralTransportMode?   @map("transport_mode")
+  patientCondition String?                  @map("patient_condition") @db.VarChar(500)
+  referredAt       DateTime                 @map("referred_at") @db.Timestamptz
+  recordedById     String                   @map("recorded_by_id") @db.Uuid
+  feedbackAt       DateTime?                @map("feedback_at") @db.Timestamptz
+  feedbackSummary  String?                  @map("feedback_summary") @db.VarChar(2000)
+  feedbackById     String?                  @map("feedback_by_id") @db.Uuid
+  createdAt        DateTime                 @default(now()) @map("created_at") @db.Timestamptz
+
+  stay  Stay            @relation(fields: [stayId], references: [id])
+  trips AmbulanceTrip[]
+
+  @@unique([stayId, direction])
+  @@index([tenantId, direction, referredAt])
+  @@index([patientId])
+  @@map("patient_referrals")
+  @@schema("tenant_template")
+}
+
+enum AmbulanceStatus {
+  in_service
+  broken
+  maintenance
+  retired
+
+  @@schema("tenant_template")
+}
+
+enum AmbulanceTripPurpose {
+  patient_referral
+  home_evacuation
+  other
+
+  @@schema("tenant_template")
+}
+
+// `status` is the current state; every change is also a dated row of AmbulanceStatusChange,
+// from which the RMA3's days without a working ambulance (VI.4-004) are proposed.
+model Ambulance {
+  id        String          @id @default(uuid()) @db.Uuid
+  tenantId  String          @map("tenant_id") @db.Uuid
+  plate     String          @db.VarChar(20)
+  label     String          @db.VarChar(100)
+  status    AmbulanceStatus @default(in_service)
+  createdAt DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime        @updatedAt @map("updated_at") @db.Timestamptz
+
+  statusChanges AmbulanceStatusChange[]
+  trips         AmbulanceTrip[]
+
+  @@unique([tenantId, plate])
+  @@map("ambulances")
+  @@schema("tenant_template")
+}
+
+model AmbulanceStatusChange {
+  id          String          @id @default(uuid()) @db.Uuid
+  tenantId    String          @map("tenant_id") @db.Uuid
+  ambulanceId String          @map("ambulance_id") @db.Uuid
+  status      AmbulanceStatus
+  note        String?         @db.VarChar(255)
+  changedAt   DateTime        @default(now()) @map("changed_at") @db.Timestamptz
+  changedById String          @map("changed_by_id") @db.Uuid
+
+  ambulance Ambulance @relation(fields: [ambulanceId], references: [id])
+
+  @@index([tenantId, changedAt])
+  @@index([ambulanceId])
+  @@map("ambulance_status_changes")
+  @@schema("tenant_template")
+}
+
+// One outing of an ambulance. Open while `returnedAt` and `cancelledAt` are both null; an
+// ambulance has at most one open trip. Never deleted: cancelled with a reason.
+model AmbulanceTrip {
+  id            String               @id @default(uuid()) @db.Uuid
+  tenantId      String               @map("tenant_id") @db.Uuid
+  ambulanceId   String               @map("ambulance_id") @db.Uuid
+  referralId    String?              @map("referral_id") @db.Uuid
+  purpose       AmbulanceTripPurpose
+  origin        String               @db.VarChar(150)
+  destination   String               @db.VarChar(150)
+  driverName    String               @map("driver_name") @db.VarChar(120)
+  attendantName String?              @map("attendant_name") @db.VarChar(120)
+  departedAt    DateTime             @map("departed_at") @db.Timestamptz
+  odometerStart Int                  @map("odometer_start")
+  returnedAt    DateTime?            @map("returned_at") @db.Timestamptz
+  odometerEnd   Int?                 @map("odometer_end")
+  notes         String?              @db.VarChar(500)
+  recordedById  String               @map("recorded_by_id") @db.Uuid
+  closedById    String?              @map("closed_by_id") @db.Uuid
+  cancelledAt   DateTime?            @map("cancelled_at") @db.Timestamptz
+  cancelledById String?              @map("cancelled_by_id") @db.Uuid
+  cancelReason  String?              @map("cancel_reason") @db.VarChar(255)
+  createdAt     DateTime             @default(now()) @map("created_at") @db.Timestamptz
+
+  ambulance Ambulance        @relation(fields: [ambulanceId], references: [id])
+  referral  PatientReferral? @relation(fields: [referralId], references: [id])
+
+  @@index([tenantId, departedAt])
+  @@index([ambulanceId])
+  @@index([referralId])
+  @@map("ambulance_trips")
   @@schema("tenant_template")
 }
 

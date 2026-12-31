@@ -22,6 +22,7 @@ import {
   BedDouble,
   Stethoscope,
   DoorOpen,
+  Ambulance,
   Baby,
   UsersRound,
   CalendarCheck,
@@ -113,6 +114,7 @@ export const NAV_ITEMS: NavItem[] = [
       { name: "nav_stays", href: "/stays", icon: BedDouble },
       { name: "consultations", href: "/consultations", icon: Stethoscope },
       { name: "discharges", href: "/discharges", icon: DoorOpen },
+      { name: "ambulances", href: "/ambulances", icon: Ambulance },
     ],
   },
   {
