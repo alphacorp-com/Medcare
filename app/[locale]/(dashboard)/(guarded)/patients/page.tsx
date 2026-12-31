@@ -17,6 +17,7 @@ import { DEFAULT_PAGE_SIZE, PaginationBar } from "@/components/shared/pagination
 import { PatientsHeader } from "./_components/PatientsHeader";
 import { PatientsFilterBar } from "./_components/PatientsFilterBar";
 import { PatientsTable } from "./_components/PatientsTable";
+import { PatientCardScan } from "./_components/PatientCardScan";
 import StandardMobileTemplate from "@/components/layout/mobile/StandardMobileTemplate";
 import { NewPatientSheet } from "./_components/NewPatientSheet";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -240,6 +241,7 @@ function PatientsPageContent() {
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col bg-white rounded border border-slate-200 shadow-sm overflow-hidden">
+        <div className="max-w-md px-3 pt-3"><PatientCardScan /></div>
         <PatientsFilterBar
           searchInput={searchInput}
           onSearchChange={setSearchInput}
@@ -317,6 +319,7 @@ function PatientsPageContent() {
       subtitle={t("subtitle")}
       actions={<PatientsHeader onExport={handleExportPDF} onFilterToggle={() => setShowFilters(!showFilters)} onNewPatient={() => setIsNewPatientOpen(true)} />}
     >
+      <div className="mb-3"><PatientCardScan /></div>
       <PatientsFilterBar
         searchInput={searchInput}
         onSearchChange={setSearchInput}

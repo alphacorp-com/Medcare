@@ -905,7 +905,14 @@
     "latest_vitals": "Latest Vitals",
     "duplicate_reason_nss": "Same NSS",
     "duplicate_reason_name_birth_date": "Same name and birth date",
-    "duplicate_reason_phone": "Same phone"
+    "duplicate_reason_phone": "Same phone",
+    "card": "Patient card",
+    "scan_card": "Scan a patient card (or type the IPP + Enter)",
+    "card_unreadable": "This code is not a patient card.",
+    "card_unknown": "No patient of this facility has this number.",
+    "too_many_lookups": "Too many scans in a minute. Wait a moment.",
+    "card_lookup_failed": "The lookup failed. Try again.",
+    "card_unavailable": "This patient's number cannot be put on a card."
   },
   "record": {
     "new_medical_record": "New Medical Record",
@@ -3599,7 +3606,11 @@
     "amount_paid": "Amount Paid",
     "balance_remaining": "Balance Remaining",
     "paid_in_full": "PAID IN FULL",
-    "signature": "Signature / Stamp"
+    "signature": "Signature / Stamp",
+    "patient_card": "Patient card",
+    "card_ipp": "Record number (IPP)",
+    "card_birth_date": "Born · sex",
+    "card_footer": "Show this card at the reception desk. It holds no medical data."
   },
   "notifications": {
     "title": "Notifications",
@@ -5271,10 +5282,6 @@
     },
     "scan": {
       "field": "Scan a code (reader, or type + Enter)",
-      "camera": "Read with the camera",
-      "camera_hint": "Hold the code in the frame, well lit. It is read automatically.",
-      "camera_unsupported": "This browser cannot read barcodes with the camera. Use Chrome on Android, or a USB/Bluetooth reader (it works everywhere).",
-      "camera_denied": "Camera access refused or impossible. Allow the camera for this site, or use a reader.",
       "check_lot": "Code read without GS1 separators: check the lot number (the reader may have dropped them, see \"Test my reader\").",
       "unknown_code": "Unknown code: {code}. Ask an authorised person to tie it to an article.",
       "inactive_article": "\"{name}\" is deactivated.",
@@ -5644,5 +5651,11 @@
       "too_many_exports": "Limit of 10 exports per hour reached. Try again later.",
       "pseudonym_key_unreadable": "The pseudonymisation key cannot be read: the server secret has probably changed. Contact the administrator before any detailed export."
     }
+  },
+  "scan": {
+    "camera": "Read with the camera",
+    "camera_hint": "Hold the code in the frame, well lit. It is read automatically.",
+    "camera_unsupported": "This browser cannot read barcodes with the camera. Use Chrome on Android, or a USB/Bluetooth reader (it works everywhere).",
+    "camera_denied": "Camera access refused or impossible. Allow the camera for this site, or use a reader."
   }
 }

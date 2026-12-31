@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Edit, FileText, ShieldAlert } from "lucide-react";
+import { ArrowLeft, Edit, FileText, IdCard, ShieldAlert } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
@@ -11,6 +11,7 @@ import { PatientDetail, ageFromBirthDate } from "../types";
 interface PatientDetailHeaderProps {
   patient: PatientDetail;
   onExport: () => void;
+  onPrintCard: () => void;
   onEdit: () => void;
   onNewAdmission: () => void;
 }
@@ -18,6 +19,7 @@ interface PatientDetailHeaderProps {
 export function PatientDetailHeader({
   patient,
   onExport,
+  onPrintCard,
   onEdit,
   onNewAdmission,
 }: PatientDetailHeaderProps) {
@@ -60,10 +62,14 @@ export function PatientDetailHeader({
           </div>
         </div>
 
-        <div className="grid w-full grid-cols-1 gap-2 sm:w-auto sm:grid-cols-3">
+        <div className="grid w-full grid-cols-1 gap-2 sm:w-auto sm:grid-cols-4">
           <Button variant="outline" size="sm" className="h-10 w-full justify-center rounded-xl border-slate-200 bg-white text-xs text-slate-600 sm:w-auto" onClick={onExport}>
             <FileText className="mr-2 h-3 w-3" />
             {tc('export')}
+          </Button>
+          <Button variant="outline" size="sm" className="h-10 w-full justify-center rounded-xl border-slate-200 bg-white text-xs text-slate-600 sm:w-auto" onClick={onPrintCard}>
+            <IdCard className="mr-2 h-3 w-3" />
+            {t('card')}
           </Button>
           <Button variant="outline" size="sm" className="h-10 w-full justify-center rounded-xl border-slate-200 bg-white text-xs text-slate-600 sm:w-auto" onClick={onEdit}>
             <Edit className="mr-2 h-3 w-3" />

@@ -22,3 +22,4 @@ vrai arbitrage. Le numéro suit le dernier de la liste.
 | [0012](0012-fiches-de-specialite-definies-par-l-etablissement.md) | L'établissement définit ses fiches de spécialité, et une fiche remplie garde la copie de son modèle |
 | [0013](0013-references-et-ambulances.md) | Une référence est attachée au séjour ; l'ambulance a son registre et son carnet de courses |
 | [0014](0014-exports-anonymises-catalogue-fixe-deux-niveaux.md) | Les données sortent par un catalogue fixe d'exports, agrégés ou pseudonymisés |
+| [0015](0015-carte-patient-qr-code-ipp-seul.md) | La carte patient porte un QR code qui ne contient que l'IPP, et n'ouvre aucun droit |

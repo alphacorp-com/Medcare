@@ -19,6 +19,7 @@ import { PatientFileTemplate, type PatientFileData } from './PatientFileTemplate
 import { MedicationGuideTemplate, type MedicationGuideData } from './MedicationGuideTemplate';
 import { ReceiptTemplate } from './ReceiptTemplate';
 import { MedicalRecordTemplate, type MedicalRecordData } from './MedicalRecordTemplate';
+import { PatientCardTemplate, type PatientCardData } from './PatientCardTemplate';
 import { useLocale, useTranslations } from 'next-intl';
 import type { PdfClaimData, PdfFacility, PdfInvoiceData, PdfReceiptData, PdfSettings } from './types';
 
@@ -386,6 +387,21 @@ export function PDFPreviewModal({ isOpen, onClose, templateId, facility, setting
             labels={tDocs.raw('medicalRecord') as Record<string, string>}
           />
         );
+      case 'patient_card':
+        // No demo fallback: a card is only ever printed for a real patient (patients/[id]).
+        return data ? (
+          <PatientCardTemplate
+            data={data as PatientCardData}
+            facility={facility}
+            settings={settings}
+            labels={{
+              patient_card: tDocs('patient_card'),
+              card_ipp: tDocs('card_ipp'),
+              card_birth_date: tDocs('card_birth_date'),
+              card_footer: tDocs('card_footer'),
+            }}
+          />
+        ) : null;
       default:
         return null;
     }

@@ -18,6 +18,8 @@ Le module Patients est le point d'entrée de MedCare : chaque patient y reçoit 
   nom.
 - Pagination.
 - Bouton **Nouveau patient**, export PDF de la liste.
+- Champ **Scanner une carte patient** : la lecture d'une carte (ou la saisie de l'IPP suivie
+  d'Entrée) ouvre directement la fiche.
 
 ### Fiche patient (`/patients/<id>`)
 - **En-tête** : identité, âge, IPP, actions (modifier, nouvelle admission, nouvelle note, imprimer
@@ -100,6 +102,16 @@ pas : **Retirer**, avec un motif. Il reste listé, barré, et ne s'ouvre plus. D
 séjour, l'onglet Documents ne montre que les fichiers joints pendant ce séjour. Voir
 l'[ADR 0011](../../adr/0011-pieces-jointes-au-dossier-conservees-en-base.md).
 
+### Remettre une carte au patient
+1. Sur la fiche, bouton **Carte patient** : l'aperçu montre une carte au format carte bancaire.
+2. Imprimez-la, découpez-la et remettez-la au patient. Elle se réimprime à tout moment.
+
+### Retrouver un patient avec sa carte
+1. Dans **Gestion des Patients**, cliquez dans le champ **Scanner une carte patient**.
+2. Lisez le QR code avec le lecteur, ou cliquez sur l'appareil photo pour utiliser la caméra.
+   Sans lecteur ni caméra, tapez l'IPP imprimé sur la carte puis Entrée.
+3. La fiche s'ouvre. **Vérifiez le nom et la date de naissance** : la carte peut avoir été prêtée.
+
 ### Imprimer le dossier patient
 Fiche patient → **Imprimer** : aperçu PDF du dossier, imprimable ou téléchargeable.
 
@@ -122,6 +134,9 @@ tuberculose et suivi. Voir [Programmes de santé](../programmes-de-sante/README.
 
 ## Limites connues
 
+- La carte patient n'est pas une pièce d'identité et ne contient que l'IPP (voir
+  [ADR 0015](../../adr/0015-carte-patient-qr-code-ipp-seul.md)). Pas d'impression en lot. La
+  lecture par caméra dépend du navigateur.
 - Pas de fusion de deux dossiers créés en doublon : la détection n'intervient qu'à la création.
 - Une faute de frappe dans le nom (« Ngono » / « Ngonno ») ou une date de naissance mal saisie
   n'est pas détectée (pas de comparaison approchée).
