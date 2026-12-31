@@ -1,7 +1,7 @@
 # Logistique : suivi d'implémentation
 
 Une tâche terminée **et vérifiée** est cochée et barrée : `- [x] ~~tâche~~`.
-Vocabulaire : [CONTEXT.md](../../CONTEXT.md). Décisions : [ADR 0001 à 0004](../adr/).
+Vocabulaire : [Glossaire](../glossaire/README.md). Décisions : [ADR 0001 à 0004](../adr/).
 
 ## Lot 0 : quantités décimales (aucune fonction nouvelle)
 

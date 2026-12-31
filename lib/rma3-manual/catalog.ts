@@ -1,7 +1,7 @@
 // The RMA3 indicators that no transaction of the app records (community activity,
 // awareness sessions, supervisions, working environment, income and expenses outside
 // patient billing): entered once a month on the RMA3 monthly form. Codes and labels follow
-// the RMA3 indicator dictionary (Dictionnaire_Indicateurs_RMA3_Medcare.xlsx).
+// the RMA3 indicator dictionary (docs/references/Dictionnaire_Indicateurs_RMA3_Medcare.xlsx).
 //
 // The dictionary reuses VI.3-001…014 for the expenses after the income rows: the expenses
 // are stored as VI.3-D001…D014 so the two lists never collide.

@@ -29,3 +29,5 @@ Toute la documentation est dans [`docs/`](docs/README.md) :
 - [Sécurité, rôles et permissions](docs/securite/README.md)
 - [État des modules](docs/etat-des-modules/README.md)
 - [Guide développeur](docs/developpement/README.md)
+- [Glossaire du domaine](docs/glossaire/README.md)
+- [Décisions d'architecture](docs/adr/README.md)

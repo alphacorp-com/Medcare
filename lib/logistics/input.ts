@@ -44,7 +44,7 @@ export function parseDepotRole(body: Record<string, unknown>, current: DepotRole
   return { ok: true, value: { isCentral, isTracked } };
 }
 
-// Kinds of article (CONTEXT.md). Durable equipment is not one: it has its own registry.
+// Kinds of article (docs/glossaire). Durable equipment is not one: it has its own registry.
 export const ARTICLE_TYPES = ["medication", "consumable", "reagent", "supply"] as const;
 export type ArticleTypeInput = (typeof ARTICLE_TYPES)[number];
 

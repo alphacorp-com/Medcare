@@ -75,7 +75,7 @@ export function RolesManagement() {
     setSelectedModules({ MODULE_CORE_PATIENT: ['read'] });
   };
 
-  // Starting point for the storekeeper (CONTEXT.md): the Logistics module without its approval
+  // Starting point for the storekeeper (docs/glossaire): the Logistics module without its approval
   // right, which stays the facility's call. Nothing is saved until the administrator submits.
   const applyStorekeeperTemplate = () => {
     setPresetName(t('storekeeper_role_name'));
