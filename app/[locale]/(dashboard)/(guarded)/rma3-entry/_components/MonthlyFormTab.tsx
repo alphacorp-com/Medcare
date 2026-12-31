@@ -10,14 +10,16 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { apiFetch } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
-import { RmaNotice } from "@/components/rma/rma-notice";
+import { RmaNotice, useRmaAssignments } from "@/components/rma/rma-notice";
+import { assignmentFor } from "@/lib/rma/facility";
+import { manualFormFor } from "@/lib/rma/forms";
 import { useAppStore } from "@/lib/store/useAppStore";
-import { BREAKDOWN_COLUMNS, RMA3_MANUAL_SECTIONS, type Rma3ManualIndicator } from "@/lib/rma3-manual/catalog";
+import { BREAKDOWN_COLUMNS, type Rma3ManualIndicator } from "@/lib/rma3-manual/catalog";
 import { previousMonth, selectClass, useRma3ApiError } from "./shared";
 import { useConfirm } from "@/components/providers/confirm-provider";
 
-// The RMA3 monthly form: the figures no transaction records, entered once a month, then
-// validated (locked). The server checks every permission and value again.
+// The RMA monthly form: the figures no transaction records, entered once a month, then
+// validated (locked). Its content is the form of the RMA chosen for the month (lib/rma/forms.ts). The server checks every permission and value again.
 
 type Form = {
   period: string;
@@ -43,6 +45,7 @@ const AMBULANCE_DOWN_DAYS = "VI.4-004";
 
 export function MonthlyFormTab() {
   const t = useTranslations("rma3Entry");
+  const tRma = useTranslations("settings.rma");
   const confirm = useConfirm();
   const format = useFormatter();
   const apiError = useRma3ApiError();
@@ -63,11 +66,15 @@ export function MonthlyFormTab() {
   // Days without a working ambulance, counted from the ambulances' dated states (docs/adr/0013):
   // a proposal for VI.4-004, never written without the user's click.
   const downDays = useQuery({ queryKey: ["ambulance-down-days", period], queryFn: () => apiFetch<{ data: { days: number | null } }>(`/api/v1/ambulances/down-days?period=${period}`), retry: false }).data?.data.days ?? null;
+  // Until the choices are loaded nothing is shown: the wrong form must not flash on screen.
+  const assignments = useRmaAssignments();
+  const manualForm = useMemo(() => (assignments.data ? manualFormFor(assignmentFor(assignments.data, period)) : null), [assignments.data, period]);
+  const sections = manualForm?.sections ?? null;
   const locked = form?.status === "validated";
-  const canEdit = hasPermission("MODULE_RMA3", "update") && !locked;
-  const canValidate = hasPermission("MODULE_RMA3", "validate");
+  const canEdit = hasPermission("MODULE_RMA3", "update") && !locked && sections !== null;
+  const canValidate = hasPermission("MODULE_RMA3", "validate") && sections !== null;
 
-  const totalCells = useMemo(() => RMA3_MANUAL_SECTIONS.flatMap((s) => s.indicators).reduce((n, i) => n + BREAKDOWN_COLUMNS[i.breakdown].length, 0), []);
+  const totalCells = useMemo(() => (sections ?? []).flatMap((s) => s.indicators).reduce((n, i) => n + BREAKDOWN_COLUMNS[i.breakdown].length, 0), [sections]);
   const filledCells = form ? Object.values(form.values).reduce((n, cells) => n + Object.keys(cells).length, 0) : 0;
   const dirtyCount = Object.keys(draft).length;
 
@@ -167,13 +174,18 @@ export function MonthlyFormTab() {
 
   return (
     <div className="space-y-4">
-      <RmaNotice period={period} />
+      {manualForm?.rmaType && !sections ? (
+        <div role="alert" className="rounded border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">{t("form_unavailable", { type: tRma(`types.${manualForm.rmaType}`) })}</div>
+      ) : (
+        <RmaNotice period={period} />
+      )}
       <div className="flex flex-wrap items-end gap-3">
         <label className="space-y-1">
           <span className="block text-[10px] font-bold uppercase text-slate-500">{t("month")}</span>
           <Input type="month" value={month} max={new Date().toISOString().slice(0, 7)} onChange={(e) => e.target.value && changeMonth(e.target.value)} className="h-8 w-40 text-xs" />
         </label>
-        {form && (
+        {manualForm?.rmaType && <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">{tRma(`types.${manualForm.rmaType}`)}</span>}
+        {form && sections && (
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-semibold", locked ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700")}>
               {locked ? <Lock className="h-3 w-3" /> : null}
@@ -208,13 +220,14 @@ export function MonthlyFormTab() {
         </div>
       </div>
 
-      <p className="text-[11px] text-slate-500">{locked ? t("locked_hint") : t("not_entered_hint")}</p>
+      {sections && <p className="text-[11px] text-slate-500">{locked ? t("locked_hint") : t("not_entered_hint")}</p>}
 
-      {query.isLoading && <Loader2 className="h-5 w-5 animate-spin text-slate-400" />}
+      {assignments.isError && <p className="text-xs text-red-600">{apiError(assignments.error)}</p>}
+      {(query.isLoading || assignments.isLoading) && <Loader2 className="h-5 w-5 animate-spin text-slate-400" />}
       {query.isError && <p className="text-xs text-red-600">{apiError(query.error)}</p>}
 
       {form &&
-        RMA3_MANUAL_SECTIONS.map((section) => (
+        sections?.map((section) => (
           <section key={section.code} className="space-y-2">
             <h2 className="text-sm font-semibold text-slate-800">
               <span className="font-mono text-xs text-slate-400">{section.code.replace(/-[RD]$/, "")}</span> {section.title}
