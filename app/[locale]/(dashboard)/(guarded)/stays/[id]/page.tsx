@@ -14,6 +14,7 @@ import { StayTabs } from "./_components/StayTabs";
 import { TransferSheet } from "./_components/TransferSheet";
 import { RetriageSheet } from "./_components/RetriageSheet";
 import { DischargeSheet, dischargePayload } from "./_components/DischargeSheet";
+import { useReferralErrorMessage } from "@/components/transport/referral-fields";
 import { EMPTY_RX_ITEM, PrescriptionSheet, prescriptionPayloadItems, usePrescriptionErrorMessage, type RxItem } from "./_components/PrescriptionSheet";
 import { MedicalOrderSheet } from "./_components/MedicalOrderSheet";
 import { VitalsSheet } from "./_components/VitalsSheet";
@@ -78,6 +79,7 @@ export default function AdmissionDetailPage() {
   const t = useTranslations('admissions');
   const confirm = useConfirm();
   const diagnosisError = useDiagnosisErrorMessage();
+  const referralError = useReferralErrorMessage();
   const tc = useTranslations('common');
   const tm = useTranslations('documents.medicalRecord');
   const td = useTranslations('discharges');
@@ -210,7 +212,7 @@ export default function AdmissionDetailPage() {
         body: JSON.stringify(data),
       });
       const json = await res.json();
-      if (!res.ok || !json.success) throw new Error(diagnosisError(json) ?? json.error ?? t('error_save'));
+      if (!res.ok || !json.success) throw new Error(diagnosisError(json) ?? referralError(json) ?? json.error ?? t('error_save'));
       toast.success(td('discharged_toast'));
       if (json.billing?.actualDays) toast.info(td('regularized_toast', { days: json.billing.actualDays }));
       setDischargeOpen(false);
@@ -395,6 +397,7 @@ export default function AdmissionDetailPage() {
           departments={departments}
           beds={beds}
           doctorName={stay.attendingDoctorId ? getDoctorName(stay.attendingDoctorId) : t('unassigned')}
+          onChanged={fetchStay}
         />
 
         <StayTabs

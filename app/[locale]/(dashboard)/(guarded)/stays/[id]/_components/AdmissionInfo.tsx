@@ -10,15 +10,17 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { DiagnosisList } from "@/components/shared/diagnosis-list";
 import { Department, Bed, StayDetail } from "../types";
+import { StayReferrals } from "@/components/transport/stay-referrals";
 
 interface AdmissionInfoProps {
   stay: StayDetail;
   departments: Department[];
   beds: Bed[];
   doctorName: string;
+  onChanged?: () => void;
 }
 
-export function AdmissionInfo({ stay, departments, beds, doctorName }: AdmissionInfoProps) {
+export function AdmissionInfo({ stay, departments, beds, doctorName, onChanged }: AdmissionInfoProps) {
   const t = useTranslations('admissions');
   const td = useTranslations('diagnoses');
 
@@ -62,6 +64,8 @@ export function AdmissionInfo({ stay, departments, beds, doctorName }: Admission
         </div>
         <DiagnosisList diagnoses={stay.diagnoses ?? []} />
       </div>
+
+      <StayReferrals stay={stay} onChanged={onChanged} />
 
       {stay.dischargeSummary && (
         <div className="bg-blue-50/50 rounded-xl border border-blue-100 shadow-sm p-5 relative overflow-hidden group">

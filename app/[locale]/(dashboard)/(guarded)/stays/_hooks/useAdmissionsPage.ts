@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { StayRow, Department, Doctor, NewStayForm, EMPTY_VITALS } from "../types";
 import { DEFAULT_PAGE_SIZE } from "@/components/shared/pagination-bar";
+import { referredFromBody, useReferralErrorMessage } from "@/components/transport/referral-fields";
 
 export type StayFilters = { status: string; type: string };
 const EMPTY_FILTERS: StayFilters = { status: "", type: "" };
@@ -14,6 +15,8 @@ const EMPTY_FORM: NewStayForm = {
   triageAcuity: "",
   medicalActCode: "",
   vitals: EMPTY_VITALS,
+  referredFromFacility: "",
+  referredFromReason: "",
 };
 
 export function useAdmissionsPage() {
@@ -33,6 +36,7 @@ export function useAdmissionsPage() {
 
   // Form
   const [stayForm, setStayForm] = useState<NewStayForm>(EMPTY_FORM);
+  const referralError = useReferralErrorMessage();
   const [savingStay, setSavingStay] = useState(false);
   const [stayError, setStayError] = useState<string | null>(null);
 
@@ -148,10 +152,11 @@ export function useAdmissionsPage() {
           triageAcuity: stayForm.triageAcuity || undefined,
           medicalActCode: stayForm.medicalActCode || undefined,
           vitals: stayForm.vitals,
+          referredFrom: referredFromBody(stayForm),
         }),
       });
       const json = await res.json();
-      if (!res.ok || !json.success) throw new Error(json.error ?? "Failed to create stay");
+      if (!res.ok || !json.success) throw new Error(referralError(json) ?? json.error ?? "Failed to create stay");
 
       // Newest admission first: back to page 1 so the one just created is on top.
       if (page === 1) await fetchStays();
@@ -163,7 +168,7 @@ export function useAdmissionsPage() {
     } finally {
       setSavingStay(false);
     }
-  }, [savingStay, stayForm, fetchStays, page]);
+  }, [savingStay, stayForm, fetchStays, page, referralError]);
 
   return {
     // Data

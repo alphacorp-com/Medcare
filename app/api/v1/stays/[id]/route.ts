@@ -11,6 +11,9 @@ import { isVitalEmergency, regularizeHospitalizationCharge, removeUnpaidCharge }
 import { completeAppointmentForStay } from "@/lib/scheduling/appointments";
 import { parseDiagnosisInput } from "@/lib/diagnoses/diagnosis-input";
 import { diagnosisRows, resolveDiagnoses, type ResolvedDiagnosis } from "@/lib/diagnoses/diagnoses";
+import { Prisma } from "@prisma/client";
+import { extractRequestMeta, recordAuditEvent } from "@/lib/audit";
+import { parseReferral, type ReferralInput } from "@/lib/transport/referral";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const toUuid = (v: unknown): string | null =>
@@ -104,6 +107,7 @@ export async function GET(
           orderBy: { prescribedAt: "desc" },
         },
         // Specialty forms filled on this stay, voided ones left out (the Forms tab lists them all).
+        referrals: { orderBy: { referredAt: "asc" }, include: { trips: { where: { cancelledAt: null }, select: { id: true, departedAt: true, returnedAt: true, ambulance: { select: { plate: true, label: true } } } } } },
         specialtyForms: {
           where: { voidedAt: null },
           orderBy: { createdAt: "asc" },
@@ -155,6 +159,7 @@ export async function GET(
               ...stay.prescriptions.map((rx) => rx.prescriberId),
               ...stay.medicationAdministrations.flatMap((dose) => [dose.recordedById, dose.voidedById]),
               ...stay.specialtyForms.map((form) => form.authorId),
+              ...stay.referrals.flatMap((r) => [r.recordedById, r.feedbackById]),
               ...stay.examRequests.flatMap((exam) => [exam.prescriberId, exam.results[0]?.performerId, exam.results[0]?.validatedBy, ...(exam.results[0]?.addenda ?? []).map((a) => a.authorId)]),
               stay.attendingDoctorId,
             ].filter((userId): userId is string => Boolean(userId)))),
@@ -204,7 +209,10 @@ export async function GET(
 
 // ── PATCH /api/v1/stays/:id ─────────────────────────────────────────────────
 // Body: { status?, dischargeDate?, dischargeSummary?, bedId?, departmentId?, attendingDoctorId?,
-//         dischargeDiagnoses?: [{ code, kind, isNewCase? }], causeOfDeath?: { code } }
+//         dischargeDiagnoses?: [{ code, kind, isNewCase? }], causeOfDeath?: { code },
+//         referral?: { facilityName, reason, transportMode, patientCondition? } }
+// Ending a stay as "transferred" requires the referral: where the patient goes, why and how
+// (docs/adr/0013).
 // Ending a stay records its coded diagnoses: the principal discharge diagnosis is required
 // for a hospitalized stay, and the cause of death for a death (RMA3 V.4 / V.5).
 export async function PATCH(
@@ -234,6 +242,7 @@ export async function PATCH(
       triageAcuity,
       dischargeDiagnoses,
       causeOfDeath,
+      referral,
     } = body;
 
     if (status !== undefined && !(Object.values(StayStatus) as string[]).includes(status)) {
@@ -269,6 +278,18 @@ export async function PATCH(
     const isClosing = isEnding && !TERMINAL_STATUSES.includes(existingStay.status);
     let closingDischargeDiagnoses: ResolvedDiagnosis[] = [];
     let closingCauseOfDeath: ResolvedDiagnosis | null = null;
+    let closingReferral: ReferralInput | null = null;
+    const referralTenantId = session.user.tenantId;
+    if (isClosing && newStatus === "transferred") {
+      const parsedReferral = parseReferral(referral, "outgoing");
+      if (!parsedReferral.ok) {
+        return NextResponse.json({ error: "Referral details required", code: parsedReferral.error, success: false }, { status: 400 });
+      }
+      closingReferral = parsedReferral.value;
+      if (!referralTenantId) {
+        return NextResponse.json({ error: "A facility account is required", success: false }, { status: 403 });
+      }
+    }
     if (isClosing) {
       const isHospitalized = existingStay.hospitalizationStatus === "admitted";
       const isDeath = newStatus === "deceased";
@@ -414,6 +435,11 @@ export async function PATCH(
           ...(closingCauseOfDeath ? diagnosisRows([closingCauseOfDeath], { ...base, context: "death" }) : []),
         ];
         if (rows.length > 0) await tx.diagnosis.createMany({ data: rows });
+        if (closingReferral && referralTenantId) {
+          await tx.patientReferral.create({
+            data: { ...closingReferral, tenantId: referralTenantId, patientId: existingStay.patientId, stayId: id, direction: "outgoing", referredAt: recordedAt, recordedById: session.user.id },
+          });
+        }
         // A death on the ward is the patient's death: the record follows the stay.
         if (newStatus === "deceased") {
           await tx.patient.update({
@@ -429,10 +455,26 @@ export async function PATCH(
     // Leaving the hospital settles the hospitalisation bill — only on the transition into a
     // terminal status, so re-saving a discharged stay never regularises twice.
     const isLeaving = isClosing;
+    if (closingReferral) {
+      await recordAuditEvent({
+        tenantId: session.user.tenantId,
+        actorId: session.user.id,
+        actorType: "tenant_user",
+        action: "referral.outgoing_create",
+        resourceType: "patient_referral",
+        resourceId: id,
+        payload: { stayId: id, patientId: existingStay.patientId, facilityName: closingReferral.facilityName, transportMode: closingReferral.transportMode },
+        ...extractRequestMeta(request.headers),
+      });
+    }
     const billing = isLeaving ? await settleHospitalizationOnLeave(existingStay, id, stay.dischargeDate ?? new Date()) : null;
 
     return NextResponse.json({ data: stay, billing, success: true });
   } catch (error) {
+    // Two discharges of the same stay at once: the second one finds the referral already written.
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      return NextResponse.json({ error: "Stay already closed", code: "already_closed", success: false }, { status: 409 });
+    }
     if (error instanceof Error && error.message === "BED_CONFLICT") {
       return NextResponse.json({ error: "Bed was just taken by another admission", success: false }, { status: 409 });
     }

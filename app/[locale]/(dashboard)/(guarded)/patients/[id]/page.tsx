@@ -1,6 +1,7 @@
 "use client";
 
 import { toDiagnosisPayload, useDiagnosisErrorMessage } from "@/components/shared/diagnosis-editor";
+import { referredFromBody, useReferralErrorMessage } from "@/components/transport/referral-fields";
 import type { RecordedDiagnosis } from "@/components/shared/diagnosis-list";
 import { useStockErrorMessage } from "@/components/shared/use-stock-error-message";
 import { Link } from "@/i18n/routing";
@@ -89,6 +90,7 @@ async function loadPatientFile(id: string): Promise<PatientFileLoad> {
 export default function PatientDetailPage() {
   const t = useTranslations('patients');
   const diagnosisError = useDiagnosisErrorMessage();
+  const referralError = useReferralErrorMessage();
   const stockError = useStockErrorMessage();
   const epiError = useEpiErrorMessage();
   const tc = useTranslations('common');
@@ -144,7 +146,8 @@ export default function PatientDetailPage() {
   const [editError, setEditError] = useState<string | null>(null);
 
   const [stayForm, setStayForm] = useState<NewStayForm>({
-    type: "emergency", admissionReason: "", departmentId: "", attendingDoctorId: "", triageAcuity: "", medicalActCode: "", vitals: EMPTY_VITALS
+    type: "emergency", admissionReason: "", departmentId: "", attendingDoctorId: "", triageAcuity: "", medicalActCode: "", vitals: EMPTY_VITALS,
+    referredFromFacility: "", referredFromReason: ""
   });
   const [savingStay, setSavingStay] = useState(false);
   const [stayError, setStayError] = useState<string | null>(null);
@@ -308,14 +311,14 @@ export default function PatientDetailPage() {
     setStayError(null);
     try {
       const res = await fetch(`/api/v1/patients/${id}/stays`, {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(stayForm)
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...stayForm, referredFrom: referredFromBody(stayForm) })
       });
       if (!res.ok) {
         const json = await res.json().catch(() => ({}));
-        setStayError(json?.error ?? "Failed to create stay");
+        setStayError(referralError(json) ?? json?.error ?? "Failed to create stay");
       } else {
         setIsStayOpen(false);
-        setStayForm((prev) => ({ ...prev, medicalActCode: "", vitals: EMPTY_VITALS }));
+        setStayForm((prev) => ({ ...prev, medicalActCode: "", vitals: EMPTY_VITALS, referredFromFacility: "", referredFromReason: "" }));
         const [sRes, vitRes] = await Promise.all([
           fetch(`/api/v1/patients/${id}/stays`),
           fetch(`/api/v1/patients/${id}/vitals`),
