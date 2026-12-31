@@ -2,6 +2,7 @@ import { format } from "date-fns";
 import type { MedicalRecordData } from "@/components/templates/MedicalRecordTemplate";
 import type { StayDetail } from "../types";
 import { isConfidentialResult } from "@/lib/hiv/confidential-flag";
+import { displayValue } from "@/lib/records/specialty-forms";
 
 type Translate = (key: string) => string;
 
@@ -13,7 +14,7 @@ const toStrings = (value: unknown): string[] => (Array.isArray(value) ? value.ma
 // Turns the admission (as returned by GET /api/v1/stays/:id) into the printable medical
 // record. Only validated exam results are printed — a result still awaiting the
 // biologist's / radiologist's sign-off appears as pending.
-export function buildMedicalRecord(stay: StayDetail, ta: Translate, tm: Translate): MedicalRecordData {
+export function buildMedicalRecord(stay: StayDetail, ta: Translate, tm: Translate, tc: Translate): MedicalRecordData {
   const name = (userId: string | null | undefined) => (userId ? stay.userNames[userId] ?? "—" : null);
   const vitals = stay.vitalSigns?.[0];
 
@@ -77,6 +78,15 @@ export function buildMedicalRecord(stay: StayDetail, ta: Translate, tm: Translat
       date: fmt(rx.prescribedAt) ?? "",
       prescriber: name(rx.prescriberId) ?? "—",
       items: rx.items ?? [],
+    })),
+    forms: (stay.specialtyForms ?? []).map((form) => ({
+      date: fmt(form.createdAt) ?? "",
+      name: form.templateName,
+      author: name(form.authorId) ?? "—",
+      lines: form.fields.flatMap((field) => {
+        const shown = displayValue(field, form.values[field.id], tc("yes"), tc("no"));
+        return shown === null ? [] : [{ label: field.label, value: shown }];
+      }),
     })),
     // Doses given, refused or not given; a voided entry is a mistake and is not printed.
     administrations: byDateAsc((stay.medicationAdministrations ?? []).filter((dose) => !dose.voidedAt), (dose) => dose.administeredAt).map((dose) => ({

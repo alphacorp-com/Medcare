@@ -43,6 +43,8 @@ export interface MedicalRecordData {
   diagnoses?: { context: string; kind: string; code: string; label: string; date: string }[];
   notes: { date: string; type: string; title?: string | null; author: string; content: string }[];
   prescriptions: { date: string; prescriber: string; items: { drug: string; dosage: string; frequency: string; duration: string }[] }[];
+  // Specialty forms filled on the stay, oldest first, values already as text.
+  forms?: { date: string; name: string; author: string; lines: { label: string; value: string }[] }[];
   // Medication administration record, oldest first, already labelled.
   administrations?: { date: string; drug: string; status: string; detail: string; nurse: string }[];
   exams: {
@@ -201,6 +203,17 @@ export const MedicalRecordTemplate = ({
               <Text style={styles.muted}>{note.date} · {safe(note.author)}</Text>
             </View>
             <Text style={{ lineHeight: 1.4 }}>{safe(note.content)}</Text>
+          </View>
+        ))}
+        {(data.forms ?? []).map((form, i) => (
+          <View key={`form-${i}`} style={styles.block} wrap={false}>
+            <View style={styles.blockHeader}>
+              <Text style={styles.bold}>{labels.form} — {safe(form.name)} — {form.date}</Text>
+              <Text style={styles.muted}>{safe(form.author)}</Text>
+            </View>
+            {form.lines.map((line, j) => (
+              <Text key={j}>• {safe(line.label)} : {safe(line.value)}</Text>
+            ))}
           </View>
         ))}
       </View>

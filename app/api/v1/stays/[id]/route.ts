@@ -1,3 +1,4 @@
+import { storedFields } from "@/lib/records/specialty-forms";
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -102,6 +103,12 @@ export async function GET(
         prescriptions: {
           orderBy: { prescribedAt: "desc" },
         },
+        // Specialty forms filled on this stay, voided ones left out (the Forms tab lists them all).
+        specialtyForms: {
+          where: { voidedAt: null },
+          orderBy: { createdAt: "asc" },
+          select: { id: true, templateName: true, fields: true, values: true, authorId: true, createdAt: true },
+        },
         // Doses given, refused or not given on this stay (voided entries included, flagged).
         medicationAdministrations: {
           orderBy: { administeredAt: "desc" },
@@ -147,6 +154,7 @@ export async function GET(
               ...stay.medicalRecords.map((record) => record.authorId),
               ...stay.prescriptions.map((rx) => rx.prescriberId),
               ...stay.medicationAdministrations.flatMap((dose) => [dose.recordedById, dose.voidedById]),
+              ...stay.specialtyForms.map((form) => form.authorId),
               ...stay.examRequests.flatMap((exam) => [exam.prescriberId, exam.results[0]?.performerId, exam.results[0]?.validatedBy, ...(exam.results[0]?.addenda ?? []).map((a) => a.authorId)]),
               stay.attendingDoctorId,
             ].filter((userId): userId is string => Boolean(userId)))),
@@ -167,6 +175,7 @@ export async function GET(
       data: {
         ...stay,
         medicalRecords,
+        specialtyForms: stay.specialtyForms.map((form) => ({ ...form, fields: storedFields(form.fields) })),
         examRequests: redactConfidentialExams(stay.examRequests, resultAccess),
         medicalAct: medicalAct ? { code: medicalAct.code, label: medicalAct.nameFr, price: Number(medicalAct.basePrice) } : null,
         hospitalization: stay.hospitalizationStatus

@@ -5,7 +5,7 @@ import {
   BedDouble, BedSingle, CalendarDays, DoorOpen, ShieldCheck,
   FolderTree, Stethoscope, FlaskConical, BookOpen,
   Beaker, Warehouse, Truck, ScanLine, PersonStanding, Syringe, FileText, Clock,
-  ListTree, IdCard, Building2, Landmark, HandHeart, MonitorCog, type LucideIcon,
+  ListTree, IdCard, Building2, Landmark, HandHeart, MonitorCog, ClipboardList, type LucideIcon,
 } from "lucide-react";
 
 export type SettingsNavItem = { href: string; label: string; icon: LucideIcon };
@@ -25,6 +25,7 @@ export function useSettingsNavGroups(): SettingsNavGroup[] {
         { href: "/settings/doctor-availability", label: t("doctorAvailability"), icon: Clock },
         { href: "/settings/room-types", label: t("roomTypes"), icon: DoorOpen },
         { href: "/settings/beds", label: t("beds"), icon: BedSingle },
+        { href: "/settings/specialty-forms", label: t("specialtyForms"), icon: ClipboardList },
       ],
     },
     {

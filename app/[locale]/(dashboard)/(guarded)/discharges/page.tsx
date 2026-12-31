@@ -126,7 +126,7 @@ export default function DischargesPage() {
       const json = await res.json();
       if (!res.ok || !json.success) throw new Error(json.error ?? t("load_error"));
       const stay = json.data as StayDetail;
-      setRecordPdf({ data: buildMedicalRecord(stay, ta, tm), fileName: `fiche-sortie-${stay.stayNumber}` });
+      setRecordPdf({ data: buildMedicalRecord(stay, ta, tm, tc), fileName: `fiche-sortie-${stay.stayNumber}` });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : t("load_error"));
     }

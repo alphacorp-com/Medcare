@@ -1244,7 +1244,8 @@
       "anatomicalZones": "Zones Anatomiques",
       "vaccineAntigens": "Antigènes Vaccinaux",
       "rma3Mapping": "RMA3 : correspondance CIM-10",
-      "imagingDevices": "Appareils d'imagerie"
+      "imagingDevices": "Appareils d'imagerie",
+      "specialtyForms": "Fiches de spécialité"
     },
     "csvImport": {
       "title": "Importer un CSV",
@@ -1826,7 +1827,63 @@
     "storekeeper_role_name": "Magasinier",
     "role_templates_hint": "Partir d'un modèle (rien n'est enregistré avant la création du rôle) :",
     "storekeeper_template": "Modèle Magasinier",
-    "storekeeper_template_note": "Droits Logistique : lire, créer, modifier (réceptions, transferts, pertes, service des demandes, inventaires). Le droit de valider (approuver les demandes, valider inventaires, factures et paiements) n'est pas accordé : ajoutez-le seulement si l'établissement le décide."
+    "storekeeper_template_note": "Droits Logistique : lire, créer, modifier (réceptions, transferts, pertes, service des demandes, inventaires). Le droit de valider (approuver les demandes, valider inventaires, factures et paiements) n'est pas accordé : ajoutez-le seulement si l'établissement le décide.",
+    "specialtyForms": {
+      "title": "Fiches de spécialité",
+      "description": "Définissez les fiches que chaque service remplit pendant un séjour : ophtalmologie, dentaire, kinésithérapie…",
+      "new": "Nouvelle fiche",
+      "new_title": "Nouvelle fiche",
+      "edit_title": "Modifier la fiche",
+      "edit_description": "Les fiches déjà remplies gardent les champs qu'elles avaient ; seules les prochaines suivent ce modèle.",
+      "empty": "Aucune fiche définie.",
+      "load_error": "Impossible de charger les fiches.",
+      "name": "Nom",
+      "department": "Service",
+      "all_departments": "Tous les services",
+      "is_active": "Proposée à la saisie",
+      "fields": "Champs",
+      "field_label": "Libellé du champ",
+      "field_type": "Type du champ",
+      "required": "Obligatoire",
+      "unit": "Unité (ex. mmHg)",
+      "min": "Minimum",
+      "max": "Maximum",
+      "options_hint": "Un choix par ligne (2 au moins)",
+      "add_field": "Ajouter un champ",
+      "remove_field": "Retirer le champ",
+      "move_up": "Monter",
+      "move_down": "Descendre",
+      "history_hint": "Un modèle ne se supprime pas : décochez « Proposée à la saisie » pour le retirer des choix.",
+      "field_count": "Champs",
+      "status": "État",
+      "saved": "Fiche enregistrée",
+      "types": {
+        "text": "Texte court",
+        "long_text": "Texte long",
+        "number": "Nombre",
+        "date": "Date",
+        "checkbox": "Case à cocher",
+        "choice": "Liste de choix"
+      },
+      "errors": {
+        "save_failed": "L'enregistrement a échoué.",
+        "at_field": "Champ n° {row} : {message}",
+        "invalid_name": "Nom obligatoire (2 à 120 caractères).",
+        "invalid_department": "Service inconnu.",
+        "fields_required": "Ajoutez au moins un champ.",
+        "too_many_fields": "Trop de champs (40 au plus).",
+        "duplicate_field": "Deux champs portent le même identifiant.",
+        "invalid_field": "Champ invalide.",
+        "invalid_label": "Libellé obligatoire (120 caractères au plus).",
+        "duplicate_label": "Ce libellé est déjà utilisé dans la fiche.",
+        "invalid_type": "Type de champ inconnu.",
+        "invalid_bounds": "Bornes invalides : le minimum doit être inférieur au maximum.",
+        "invalid_unit": "Unité trop longue (20 caractères au plus).",
+        "invalid_options": "Liste de choix invalide : 2 à 30 choix, tous différents.",
+        "name_taken": "Une fiche porte déjà ce nom.",
+        "template_not_found": "Fiche introuvable."
+      }
+    }
   },
   "surgery": {
     "postpone": "Reporter",
@@ -3327,7 +3384,9 @@
     "mar_error_invalid_notes": "Note trop longue.",
     "mar_error_reason_required": "Le motif est obligatoire (3 caractères au moins).",
     "mar_error_already_voided": "Cette saisie est déjà annulée.",
-    "mar_error_administration_not_found": "Saisie introuvable."
+    "mar_error_administration_not_found": "Saisie introuvable.",
+    "timeline_form": "Fiche de spécialité",
+    "timeline_form_hint": "Voir l'onglet Fiches"
   },
   "roles": {
     "admin": "Administrateur Système",
@@ -3469,7 +3528,8 @@
       "dx_kind_secondary": "secondaire",
       "dx_cause": "cause du décès",
       "signature": "Signature / Cachet",
-      "administrations": "Doses administrées"
+      "administrations": "Doses administrées",
+      "form": "Fiche"
     },
     "invoice": "FACTURE",
     "billed_to": "Facturé à",
@@ -3830,6 +3890,12 @@
         "upload": "A joint un document au dossier",
         "remove": "A retiré un document du dossier",
         "confidential_read": "A ouvert un document confidentiel joint par quelqu'un d'autre"
+      },
+      "specialty_form": {
+        "template_create": "A créé un modèle de fiche de spécialité",
+        "template_update": "A modifié un modèle de fiche de spécialité",
+        "entry_create": "A rempli une fiche de spécialité",
+        "entry_void": "A annulé une fiche de spécialité"
       }
     }
   },
@@ -5258,5 +5324,34 @@
     "error_already_removed": "Ce document est déjà retiré.",
     "error_confidential_document": "Ce document est confidentiel.",
     "error_document_not_found": "Document introuvable."
+  },
+  "specialtyForms": {
+    "tab": "Fiches",
+    "add": "Ajouter une fiche",
+    "add_title": "Remplir une fiche",
+    "empty": "Aucune fiche remplie",
+    "template": "Modèle",
+    "choose_template": "Choisir un modèle",
+    "no_template": "Aucun modèle de fiche n'est actif. L'administrateur les définit dans Paramètres → Fiches de spécialité.",
+    "bounds": "entre {min} et {max}",
+    "saved_toast": "Fiche enregistrée",
+    "void": "Annuler la fiche",
+    "void_title": "Annuler cette fiche",
+    "void_hint": "La fiche reste visible, barrée, avec votre nom et le motif.",
+    "void_reason": "Motif de l'annulation",
+    "voided": "Annulée par {by} : {reason}",
+    "voided_toast": "Fiche annulée",
+    "error_load": "Impossible de charger les fiches.",
+    "error_generic": "L'opération a échoué.",
+    "error_stay_closed": "Ce séjour est terminé : aucune fiche ne peut plus y être ajoutée.",
+    "error_invalid_template": "Ce modèle n'existe plus ou n'est plus actif.",
+    "error_field_required": "champ obligatoire",
+    "error_invalid_value": "valeur invalide",
+    "error_out_of_bounds": "valeur hors des bornes",
+    "error_unknown_field": "Le modèle a changé : rouvrez la fenêtre.",
+    "error_empty_form": "Remplissez au moins un champ.",
+    "error_reason_required": "Le motif est obligatoire (3 caractères au moins).",
+    "error_already_voided": "Cette fiche est déjà annulée.",
+    "error_form_not_found": "Fiche introuvable."
   }
 }

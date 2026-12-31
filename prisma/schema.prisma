@@ -620,6 +620,7 @@ model Stay {
   prescriptions      Prescription[]
   medicationAdministrations MedicationAdministration[]
   documents          PatientDocument[]
+  specialtyForms     SpecialtyFormEntry[]
   examRequests       ExamRequest[]
   surgicalProcedures SurgicalProcedure[]
   adverseEvents      AdverseEvent[]
@@ -1006,6 +1007,54 @@ model Prescription {
   @@index([patientId])
   @@index([status])
   @@map("prescriptions")
+  @@schema("tenant_template")
+}
+
+// A form defined by the facility's administrator for a specialty (docs/adr/0012). `fields` is
+// the list checked by lib/records/specialty-forms.ts. Never deleted: deactivated.
+model SpecialtyFormTemplate {
+  id           String   @id @default(uuid()) @db.Uuid
+  tenantId     String   @map("tenant_id") @db.Uuid
+  name         String   @db.VarChar(120)
+  // The department the form is meant for; informative, any service may fill it.
+  departmentId String?  @map("department_id") @db.Uuid
+  fields       Json
+  isActive     Boolean  @default(true) @map("is_active")
+  createdById  String   @map("created_by_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  entries SpecialtyFormEntry[]
+
+  @@unique([tenantId, name])
+  @@map("specialty_form_templates")
+  @@schema("tenant_template")
+}
+
+// A form filled during a stay. `fields` is a copy of the template's fields at that moment, so
+// editing the template never changes this form. Never edited nor deleted: voided with a reason.
+model SpecialtyFormEntry {
+  id           String    @id @default(uuid()) @db.Uuid
+  tenantId     String    @map("tenant_id") @db.Uuid
+  patientId    String    @map("patient_id") @db.Uuid
+  stayId       String    @map("stay_id") @db.Uuid
+  templateId   String    @map("template_id") @db.Uuid
+  templateName String    @map("template_name") @db.VarChar(120)
+  fields       Json
+  // Answers keyed by field id.
+  values       Json
+  authorId     String    @map("author_id") @db.Uuid
+  voidedAt     DateTime? @map("voided_at") @db.Timestamptz
+  voidedById   String?   @map("voided_by_id") @db.Uuid
+  voidReason   String?   @map("void_reason") @db.VarChar(255)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  stay     Stay                  @relation(fields: [stayId], references: [id])
+  template SpecialtyFormTemplate @relation(fields: [templateId], references: [id])
+
+  @@index([tenantId, stayId])
+  @@index([patientId])
+  @@map("specialty_form_entries")
   @@schema("tenant_template")
 }
 

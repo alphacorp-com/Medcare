@@ -347,7 +347,7 @@ export default function AdmissionDetailPage() {
       const json = await res.json();
       if (!res.ok || !json.success) throw new Error(json.error ?? "Failed to fetch stay");
       setStay(json.data as StayDetail);
-      setRecordPdf(buildMedicalRecord(json.data as StayDetail, t, tm));
+      setRecordPdf(buildMedicalRecord(json.data as StayDetail, t, tm, tc));
     } catch (e) {
       toast.error(e instanceof Error ? e.message : t('error_save'));
     }

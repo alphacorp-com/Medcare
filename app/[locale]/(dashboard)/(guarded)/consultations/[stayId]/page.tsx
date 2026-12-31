@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import { SpecialtyForms } from "@/components/records/specialty-forms";
 import { useTranslations } from "next-intl";
 import { isConfidentialResult } from "@/lib/hiv/confidential-flag";
 import { useSession } from "next-auth/react";
@@ -53,6 +54,7 @@ export default function ConsultationWorkspacePage() {
   const diagnosisError = useDiagnosisErrorMessage();
   const ta = useTranslations("admissions");
   const tc = useTranslations("common");
+  const tform = useTranslations("specialtyForms");
   const trec = useTranslations("record");
   const router = useRouter();
   const { stayId } = useParams<{ stayId: string }>();
@@ -433,6 +435,13 @@ export default function ConsultationWorkspacePage() {
                 ))}
               </ul>
             )}
+          </section>
+
+          <section className="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+            <h2 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2 mb-3">
+              <ClipboardList className="h-3.5 w-3.5" /> {tform("tab")}
+            </h2>
+            <SpecialtyForms stayId={stayId} />
           </section>
         </div>
 

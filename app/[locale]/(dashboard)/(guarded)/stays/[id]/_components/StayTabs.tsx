@@ -13,8 +13,10 @@ import {
   Check,
   X,
   Eye,
-  Paperclip
+  Paperclip,
+  ClipboardList
 } from "lucide-react";
+import { SpecialtyForms } from "@/components/records/specialty-forms";
 import { PatientDocuments } from "@/components/records/patient-documents";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
@@ -30,7 +32,7 @@ interface StayTabsProps {
   onCompleteOrder: (orderId: string) => void;
   onCancelOrder: (orderId: string) => void;
   getDoctorName: (id: string) => string;
-  // Reloads the stay after a dose was recorded or voided.
+  // Reloads the stay after a dose or a specialty form was recorded or voided.
   onStayChanged: () => void;
 }
 
@@ -53,6 +55,14 @@ function buildTimeline(stay: StayDetail, t: (key: string, values?: Record<string
       author: stay.userNames?.[record.authorId],
       tone: "info" as const,
     })),
+    ...(stay.specialtyForms ?? []).map((form) => ({
+      date: form.createdAt,
+      label: t('timeline_form'),
+      title: form.templateName,
+      description: t('timeline_form_hint'),
+      author: stay.userNames?.[form.authorId],
+      tone: "info" as const,
+    })),
   ];
   if (stay.hospitalization?.hospitalizedAt) {
     events.push({
@@ -71,6 +81,7 @@ export function StayTabs({ stay, onPrescriptionOpen, onOrderOpen, onCompleteOrde
   const t = useTranslations('admissions');
   const tc = useTranslations('common');
   const tdoc = useTranslations('patientDocuments');
+  const tform = useTranslations('specialtyForms');
   const [viewedOrder, setViewedOrder] = useState<StayExamRequest | null>(null);
   const [administrationTarget, setAdministrationTarget] = useState<AdministrationTarget | null>(null);
   const { canRecord, canVoid } = useAdministrationRights(stay);
@@ -97,6 +108,12 @@ export function StayTabs({ stay, onPrescriptionOpen, onOrderOpen, onCompleteOrde
               className="data-[state=active]:bg-white data-[state=active]:shadow-sm border border-transparent data-[state=active]:border-slate-200/50 rounded-md h-full shrink-0 text-xs transition-all px-3 md:px-4 font-medium"
             >
               <Stethoscope className="h-3.5 w-3.5 mr-2 opacity-70" /> {t('doctor_orders')}
+            </TabsTrigger>
+            <TabsTrigger
+              value="forms"
+              className="data-[state=active]:bg-white data-[state=active]:shadow-sm border border-transparent data-[state=active]:border-slate-200/50 rounded-md h-full shrink-0 text-xs transition-all px-3 md:px-4 font-medium"
+            >
+              <ClipboardList className="h-3.5 w-3.5 mr-2 opacity-70" /> {tform('tab')}
             </TabsTrigger>
             <TabsTrigger
               value="documents"
@@ -218,6 +235,14 @@ export function StayTabs({ stay, onPrescriptionOpen, onOrderOpen, onCompleteOrde
             {administrationTarget && (
               <AdministrationDialog stay={stay} target={administrationTarget} onClose={() => setAdministrationTarget(null)} onChanged={onStayChanged} />
             )}
+          </TabsContent>
+
+          <TabsContent value="forms" className="m-0 border-none outline-none h-full">
+            <ScrollArea className="h-full">
+              <div className="p-4">
+                <SpecialtyForms stayId={stay.id} onChanged={onStayChanged} />
+              </div>
+            </ScrollArea>
           </TabsContent>
 
           <TabsContent value="documents" className="m-0 border-none outline-none h-full">
