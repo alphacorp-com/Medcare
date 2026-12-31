@@ -47,6 +47,9 @@ export type NewStayForm = {
   triageAcuity: string;
   medicalActCode: string;
   vitals: VitalsForm;
+  // Facility that referred the patient here, if any (docs/adr/0013).
+  referredFromFacility: string;
+  referredFromReason: string;
 };
 
 export type VitalSignsRow = {

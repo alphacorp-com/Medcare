@@ -6,6 +6,8 @@ import prisma from "@/lib/prisma";
 import { withNextStayNumber } from "@/lib/stays/numbering";
 import type { StayStatus, StayType, TriageAcuity } from "@prisma/client";
 import { chargeAdmissionAct, isPaymentGateActive, isVitalEmergency } from "@/lib/billing/paymentGate";
+import { extractRequestMeta, recordAuditEvent } from "@/lib/audit";
+import { parseReferral } from "@/lib/transport/referral";
 
 // Only accept valid UUIDs for FK fields; treat anything else as null
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -159,7 +161,19 @@ export async function POST(
       triageAcuity,
       vitals,
       medicalActCode,
+      referredFrom,
     } = body;
+
+    // A patient arriving referred by another facility (docs/adr/0013): optional, but checked
+    // when given. Body: referredFrom: { facilityName, reason?, transportMode? }.
+    const incoming = referredFrom === undefined || referredFrom === null ? null : parseReferral(referredFrom, "incoming");
+    if (incoming && !incoming.ok) {
+      return NextResponse.json({ error: "Invalid referral", code: incoming.error, success: false }, { status: 400 });
+    }
+    const referralTenantId = session.user.tenantId;
+    if (incoming && !referralTenantId) {
+      return NextResponse.json({ error: "A facility account is required", success: false }, { status: 403 });
+    }
 
     // ── Validate required fields ───────────────────────────────────────────
     if (!type) {
@@ -298,8 +312,27 @@ export async function POST(
         },
       });
 
+      if (incoming?.ok && referralTenantId) {
+        await tx.patientReferral.create({
+          data: { ...incoming.value, tenantId: referralTenantId, patientId: id, stayId: created.id, direction: "incoming", referredAt: created.admissionDate, recordedById: session.user.id },
+        });
+      }
+
       return created;
     }));
+
+    if (incoming?.ok) {
+      await recordAuditEvent({
+        tenantId: session.user.tenantId,
+        actorId: session.user.id,
+        actorType: "tenant_user",
+        action: "referral.incoming_create",
+        resourceType: "patient_referral",
+        resourceId: stay.id,
+        payload: { stayId: stay.id, patientId: id, facilityName: incoming.value.facilityName },
+        ...extractRequestMeta(request.headers),
+      });
+    }
 
     const billing = act
       ? await chargeAdmissionAct({

@@ -18,6 +18,7 @@ import { TRIAGE_ACUITIES } from "@/components/shared/triage-badge";
 import { MedicalActSelect, useMedicalActs, isVitalEmergencyTriage } from "@/components/shared/medical-act-select";
 import { TagInput } from "@/components/shared/tag-input";
 import { DiagnosisEditor } from "@/components/shared/diagnosis-editor";
+import { ReferredFromFields } from "@/components/transport/referral-fields";
 import {
   EditPatientForm,
   NewStayForm,
@@ -307,7 +308,9 @@ export function NewAdmissionSheet({
               placeholder="Patient reports chest pain..."
             />
           </div>
-          
+
+          <ReferredFromFields facility={form.referredFromFacility} reason={form.referredFromReason} onChange={onUpdateForm} />
+
           <VitalsFields value={form.vitals} onChange={(next) => onUpdateForm("vitals", next)} />
 
           <div className="space-y-1">

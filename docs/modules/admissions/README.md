@@ -94,6 +94,12 @@ bloqués par un paiement : les soins passent d'abord, la facture est réglée en
 > *Hospitaliser*). C'est le seul moyen d'obtenir un lit : une consultation terminée sans
 > hospitalisation n'y figure donc pas.
 
+### Ambulances (`/ambulances`)
+- **Véhicules** : chaque ambulance avec son état (en service, en panne, en maintenance, retirée),
+  depuis quand, et la course en cours s'il y en a une.
+- **Courses** : le carnet, la plus récente en premier : départ, trajet, motif, équipage, retour et
+  distance. Une course annulée reste affichée, barrée, avec son motif.
+
 ---
 
 ## 👤 Procédures
@@ -206,6 +212,8 @@ l'[ADR 0010](../../adr/0010-releve-des-doses-administrees.md).
 Depuis **Sorties → Hospitalisés → Faire sortir**, ou depuis la fiche de séjour → **Sortie du
 Patient** :
 1. Choisissez l'issue : **sorti**, **transféré** (vers un autre établissement) ou **décédé**.
+   Pour un **transfert**, l'**établissement de destination**, le **motif** et le **moyen de
+   transport** sont obligatoires ; l'état du patient au départ est facultatif.
 2. Renseignez la date et l'heure de sortie, et le **résumé de sortie**.
 3. Codez les **diagnostics de sortie** CIM-10. Le diagnostic principal est **obligatoire pour un
    patient hospitalisé**. En cas de décès, la **cause du décès** est obligatoire.
@@ -218,6 +226,30 @@ Patient** :
    - génère la **fiche de sortie**, imprimable.
 5. Si la sortie intervient avant le paiement de la caution, l'hospitalisation en attente est
    simplement annulée.
+
+### Référer un patient, noter une contre-référence
+- **Patient qui arrive référé** : à l'admission, remplissez **Référé par** (établissement d'origine)
+  et, si vous le connaissez, le motif. Laissez vide sinon.
+- **Patient que vous référez** : faites-le sortir avec l'issue **transféré** (voir ci-dessus). La
+  fiche de séjour affiche alors le bloc **Références**, avec le bouton **Fiche de référence** : le
+  document à remettre à l'équipe ou à la famille.
+- **Contre-référence** : quand l'autre établissement vous répond, ouvrez le séjour → **Références**
+  → **Noter la contre-référence**. Elle s'enregistre une seule fois.
+
+Une référence ne se modifie pas. Voir l'[ADR 0013](../../adr/0013-references-et-ambulances.md).
+
+### Enregistrer une course d'ambulance
+Admissions → **Ambulances** :
+1. **Nouveau départ** : choisissez l'ambulance, le motif, le départ, la destination, le chauffeur et
+   le **kilométrage au départ**. Pour une référence, vous pouvez lier le patient référé.
+2. Au retour : **Enregistrer le retour**, avec le kilométrage. La distance est calculée.
+3. Une course saisie par erreur s'**annule** avec un motif ; elle ne se supprime pas.
+
+Une ambulance en panne, en maintenance ou déjà en course ne peut pas partir.
+
+**Signaler une panne** : sur la carte du véhicule → **Changer l'état**, avec le motif. Remettez-la
+**En service** dès qu'elle roule : ces dates servent à proposer, dans la saisie mensuelle du RMA,
+les jours sans ambulance en service. L'ajout d'un véhicule est réservé à l'administrateur.
 
 ### Imprimer le dossier du séjour
 Fiche de séjour → **Imprimer le dossier** : identification, admission, notes, médicaments (avec les
@@ -247,6 +279,8 @@ inclus).
 - L'écran d'arrivée d'un **rendez-vous** ne propose pas encore le choix de l'acte d'admission : un
   patient sur rendez-vous entre directement dans la file, sans paiement préalable.
 - Un changement de salle en cours d'hospitalisation ne change pas le prix journalier de la caution.
+- Les séjours transférés avant l'arrivée des références n'ont ni destination ni motif enregistrés.
+- Les ambulances : pas de facturation de la course, ni de suivi du carburant et de l'entretien.
 - Les fiches de spécialité n'ont ni champs calculés ni champs conditionnels, et n'alimentent pas le RMA.
 - Le relevé des doses ne propose pas d'heures prévues ni d'alerte de retard : la fréquence d'une
   prescription est un texte libre.
@@ -261,6 +295,8 @@ inclus).
 | Liste des séjours | `GET /api/v1/stays` |
 | Créer un séjour | `POST /api/v1/patients/[id]/stays` |
 | Fiche, transfert, sortie, re-triage | `GET/PATCH /api/v1/stays/[id]` |
+| Références, contre-référence | `GET /api/v1/referrals`, `PATCH /api/v1/referrals/[id]` ; la référence sortante est créée par la sortie, l'entrante par l'admission |
+| Ambulances, états, courses | `GET/POST /api/v1/ambulances`, `PATCH .../[id]`, `GET/POST .../trips`, `PATCH .../trips/[tripId]`, `GET .../down-days` ; règles dans `lib/transport/` |
 | Modèles de fiche de spécialité | `GET/POST /api/v1/settings/specialty-forms`, `PATCH .../[id]` |
 | Remplir, lister, annuler une fiche | `GET/POST /api/v1/stays/[id]/forms`, `PATCH .../forms/[formId]` ; règles dans `lib/records/specialty-forms.ts` |
 | Relever une dose, annuler une saisie | `POST /api/v1/stays/[id]/administrations`, `PATCH .../administrations/[administrationId]` ; règles dans `lib/nursing/administration.ts` |
