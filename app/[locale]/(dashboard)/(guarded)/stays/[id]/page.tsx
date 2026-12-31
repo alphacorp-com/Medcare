@@ -356,7 +356,9 @@ export default function AdmissionDetailPage() {
   };
 
   const getDoctorName = (doctorId: string) => {
-    return doctors.find(d => d.id === doctorId)?.fullName || doctorId;
+    // The stay carries the names of everyone it references, including an attending doctor who
+    // is not (or no longer) in the doctors list. Never fall back to the raw identifier.
+    return stay?.userNames?.[doctorId] ?? doctors.find(d => d.id === doctorId)?.fullName ?? tc('unknown');
   };
 
   if (loading && !stay) {

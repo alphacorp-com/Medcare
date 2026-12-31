@@ -20,6 +20,7 @@ import { format } from "date-fns";
 import { TriageBadge } from "@/components/shared/triage-badge";
 import { StayPhaseBadge } from "@/components/shared/stay-phase-badge";
 import { isVitalEmergencyTriage } from "@/components/shared/medical-act-select";
+import { isStayOpen } from "@/lib/nursing/administration";
 import { StayDetail } from "../types";
 
 interface StayHeaderProps {
@@ -49,6 +50,8 @@ export function StayHeader({
 }: StayHeaderProps) {
   const t = useTranslations('admissions');
   const tc = useTranslations('common');
+  // A closed stay (discharged, transferred, deceased) is read-only: only printing remains.
+  const isOpen = isStayOpen(stay.status);
   // Hospitalisation follows a signed consultation (a vital emergency doesn't wait for it).
   const canHospitalize =
     stay.status === 'in_progress' &&
@@ -85,7 +88,7 @@ export function StayHeader({
             <span className="hidden md:inline text-slate-300">|</span>
             <span>{tc('date')}: {format(new Date(stay.admissionDate), "MMM d, yyyy HH:mm")}</span>
           </div>
-          {stay.hospitalization && (
+          {isOpen && stay.hospitalization && (
             <div className={cn(
               "mt-2 inline-flex flex-wrap items-center gap-2 rounded-md px-2 py-1 text-[11px] font-medium",
               stay.hospitalization.status === "admitted" ? "bg-blue-50 text-blue-800 ring-1 ring-blue-200" : "bg-amber-50 text-amber-800 ring-1 ring-amber-200"
@@ -120,7 +123,7 @@ export function StayHeader({
              {t('hospitalize')}
            </Button>
          )}
-         {stay.status !== 'discharged' && (
+         {isOpen && (
            <Button variant="outline" size="sm" className="text-xs h-10 md:h-9 w-full md:w-auto rounded-lg px-3 md:px-4 border-slate-200 hover:bg-slate-50 transition-colors" onClick={onVitalsOpen}>
              <Activity className="mr-2 h-3.5 w-3.5 text-slate-500" />
              {t('add_vitals')}
@@ -132,11 +135,13 @@ export function StayHeader({
              {t('retriage')}
            </Button>
          )}
-         <Button variant="outline" size="sm" className="text-xs h-10 md:h-9 w-full md:w-auto rounded-lg px-3 md:px-4 border-slate-200 hover:bg-slate-50 transition-colors" onClick={onTransferOpen}>
-           <ArrowRightLeft className="mr-2 h-3.5 w-3.5 text-slate-500" />
-           {t('transfer_bed')}
-         </Button>
-         {stay.status !== 'discharged' && (
+         {isOpen && (
+           <Button variant="outline" size="sm" className="text-xs h-10 md:h-9 w-full md:w-auto rounded-lg px-3 md:px-4 border-slate-200 hover:bg-slate-50 transition-colors" onClick={onTransferOpen}>
+             <ArrowRightLeft className="mr-2 h-3.5 w-3.5 text-slate-500" />
+             {t('transfer_bed')}
+           </Button>
+         )}
+         {isOpen && (
            <Button size="sm" className="bg-red-600 hover:bg-red-700 text-white h-10 md:h-9 w-full md:w-auto rounded-lg px-4 shadow-sm transition-all active:scale-95 max-md:col-span-2" onClick={onDischargeOpen}>
              <LogOut className="mr-2 h-3.5 w-3.5" />
              {t('discharge_patient')}

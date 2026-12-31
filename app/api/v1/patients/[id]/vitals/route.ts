@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { requireModulePermission } from "@/lib/permissions";
 import prisma from "@/lib/prisma";
+import { isStayOpen } from "@/lib/nursing/administration";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const toUuid = (v: unknown): string | null =>
@@ -80,11 +81,26 @@ export async function POST(
       return NextResponse.json({ error: "Patient not found", success: false }, { status: 404 });
     }
 
+    // Vitals attached to a stay: the stay must be this patient's, and still open.
+    const stayId = toUuid(body.stayId);
+    if (stayId) {
+      const stay = await prisma.stay.findFirst({
+        where: { id: stayId, tenantId: session.user.tenantId, patientId: id },
+        select: { status: true },
+      });
+      if (!stay) {
+        return NextResponse.json({ error: "Stay not found", success: false }, { status: 404 });
+      }
+      if (!isStayOpen(stay.status)) {
+        return NextResponse.json({ error: "Stay is closed", code: "stay_closed", success: false }, { status: 409 });
+      }
+    }
+
     const vitals = await prisma.vitalSigns.create({
       data: {
         tenantId: session.user.tenantId,
         patientId: id,
-        stayId: toUuid(body.stayId),
+        stayId,
         recordedById: session.user.id,
         bloodPressureSystolic: toNumber(body.bloodPressureSystolic),
         bloodPressureDiastolic: toNumber(body.bloodPressureDiastolic),
