@@ -28,19 +28,23 @@ function toPeriod(inputValue: string): string {
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+const SCOPES = ["month", "week", "mape"] as const;
+type Scope = (typeof SCOPES)[number];
+const FILE_PREFIX: Record<Scope, string> = { month: "RMA3", week: "Rapport_hebdomadaire", mape: "Surveillance_MAPE" };
 const toDay = (date: Date): string => date.toISOString().slice(0, 10);
 
 export function Rma3ReportGenerator() {
   const t = useTranslations("settings.reports");
   const format = useFormatter();
   // "month": the RMA. "week": the internal weekly report, same tables over one ISO week.
-  const [scope, setScope] = useState<"month" | "week">("month");
+  // "mape": the weekly epidemiological surveillance sheet, its own document (docs/adr/0025).
+  const [scope, setScope] = useState<Scope>("month");
   const [month, setMonth] = useState(() => previousMonthPeriod());
   // Any day of the wanted week; a day of last week by default.
   const [weekDay, setWeekDay] = useState(() => toDay(new Date(Date.now() - 7 * DAY_MS)));
   const weekPeriod = weekPeriodOf(new Date(`${weekDay}T00:00:00Z`));
   const week = parseWeekPeriod(weekPeriod);
-  const period = scope === "week" ? weekPeriod : month;
+  const period = scope === "month" ? month : weekPeriod;
   const formatDay = (date: Date) => format.dateTime(date, { dateStyle: "long", timeZone: "UTC" });
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -51,7 +55,7 @@ export function Rma3ReportGenerator() {
     setIsGenerating(true);
     setError(null);
     try {
-      const res = await fetch(`/api/v1/settings/reports/rma3?period=${period}`);
+      const res = await fetch(`/api/v1/settings/reports/${scope === "mape" ? "mape" : "rma3"}?period=${period}`);
       if (!res.ok) {
         const payload = await res.json().catch(() => ({}));
         setError(payload?.error === "invalid_period" ? t("invalid_period") : payload?.error ?? t("generate_error"));
@@ -61,7 +65,7 @@ export function Rma3ReportGenerator() {
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `${scope === "week" ? "Rapport_hebdomadaire" : "RMA3"}_${period}.docx`;
+      link.download = `${FILE_PREFIX[scope]}_${period}.docx`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -85,7 +89,7 @@ export function Rma3ReportGenerator() {
         </div>
 
         <div className="inline-flex rounded border border-slate-300 p-0.5 text-xs" role="group" aria-label={t("scope_label")}>
-          {(["month", "week"] as const).map((value) => (
+          {SCOPES.map((value) => (
             <button
               key={value}
               type="button"
@@ -101,7 +105,7 @@ export function Rma3ReportGenerator() {
           ))}
         </div>
 
-        {scope === "month" ? <RmaNotice period={month} /> : <p className="rounded border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">{t("week_notice")}</p>}
+        {scope === "month" ? <RmaNotice period={month} /> : <p className="rounded border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">{t(scope === "mape" ? "mape_notice" : "week_notice")}</p>}
 
         <div className="flex items-end gap-3 flex-wrap">
           {scope === "month" ? (

@@ -1521,7 +1521,9 @@
       "generate_error": "Échec de la génération du rapport RMA3.",
       "coverage_title": "Ce que contient ce document",
       "coverage_included": "Inclus : identification, CPN/accouchements/naissances, vaccination PEV, paludisme, tuberculose, activité générale et lits.",
-      "coverage_excluded": "Non inclus (à compléter manuellement) : stocks vaccins, dépistage VIH population générale, stocks médicaments, banque de sang, pharmacovigilance, oxygène, gouvernance/finances/RH."
+      "coverage_excluded": "Non inclus (à compléter manuellement) : stocks vaccins, dépistage VIH population générale, stocks médicaments, banque de sang, pharmacovigilance, oxygène, gouvernance/finances/RH.",
+      "scope_mape": "Surveillance (MAPE)",
+      "mape_notice": "Fiche hebdomadaire de surveillance épidémiologique : cas, cas suspects et décès de la semaine pour chaque maladie à potentiel épidémique, d'après les diagnostics codés. Brouillon à vérifier : la liste des maladies est une proposition à aligner sur la fiche du district (Paramètres, correspondance CIM-10, section MAPE). Les cas confirmés au laboratoire se remplissent à la main. Rien n'est envoyé à DHIS2."
     },
     "actCategories": {
       "rma3_rubric": "Rubrique de recettes RMA3",
@@ -1848,7 +1850,8 @@
       "invalid": "Valeur invalide : vérifiez le libellé et les codes CIM-10.",
       "save_error": "Échec de l'enregistrement.",
       "reset_hint": "Restaurer la valeur standard",
-      "reset_confirm": "Restaurer la correspondance standard de « {label} » ?"
+      "reset_confirm": "Restaurer la correspondance standard de « {label} » ?",
+      "mape_hint": "Fiche hebdomadaire de surveillance : chaque patient avec un diagnostic « nouveau cas » de la semaine est compté dans chaque ligne active qui couvre son code. Liste proposée d'après le modèle de l'OMS, à aligner sur la fiche remise par le district. Les « lignes libres » servent aux maladies manquantes : renommez-les, donnez-leur des codes et activez-les."
     },
     "backup": {
       "title": "Sauvegarde",

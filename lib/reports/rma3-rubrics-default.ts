@@ -12,9 +12,11 @@
 //    035 = 024); the duplicates are seeded inactive and empty so nothing is counted twice.
 
 import { DEFAULT_MORBIDITY_RUBRICS, RMA3_MORBIDITY_SECTIONS, type Rma3MorbiditySection } from "./rma3-morbidity-default";
+import { DEFAULT_MAPE_RUBRICS, MAPE_SECTION, MAPE_SECTION_TITLE } from "./mape-default";
 
 export type Rma3CauseSection = "V.3" | "V.4" | "V.5";
-export type Rma3RubricSection = Rma3CauseSection | Rma3MorbiditySection;
+// "MAPE" is not an RMA table: the weekly surveillance sheet shares the editable rubrics (docs/adr/0025).
+export type Rma3RubricSection = Rma3CauseSection | Rma3MorbiditySection | typeof MAPE_SECTION;
 
 export interface DefaultRubric {
   section: Rma3RubricSection;
@@ -108,6 +110,7 @@ const HOSPITAL: Entry[] = [
 export const RMA3_RUBRIC_SECTIONS: readonly { section: Rma3RubricSection; title: string; exclusive: boolean }[] = [
   ...RMA3_MORBIDITY_SECTIONS.map(({ section, title }) => ({ section, title, exclusive: false })),
   ...(Object.keys(RMA3_CAUSE_SECTIONS) as Rma3CauseSection[]).map((section) => ({ section, title: RMA3_CAUSE_SECTIONS[section], exclusive: true })),
+  { section: MAPE_SECTION, title: MAPE_SECTION_TITLE, exclusive: false },
 ];
 
 function build(section: Rma3CauseSection, entries: Entry[]): DefaultRubric[] {
@@ -126,4 +129,5 @@ export const DEFAULT_RMA3_RUBRICS: readonly DefaultRubric[] = [
   ...build("V.4", HOSPITAL),
   ...build("V.5", HOSPITAL),
   ...DEFAULT_MORBIDITY_RUBRICS,
+  ...DEFAULT_MAPE_RUBRICS,
 ];
