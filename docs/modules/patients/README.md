@@ -37,6 +37,7 @@ Le module Patients est le point d'entrée de MedCare : chaque patient y reçoit 
 | Chirurgie | Interventions |
 | Maternité | Grossesses |
 | Programmes | Vaccinations (et MAPI), paludisme, tuberculose, dossier VIH (si `MODULE_HIV`), planification familiale (si `MODULE_MATERNITY`) |
+| Documents | Fichiers joints au dossier (PDF, JPEG, PNG) : résultats externes, courriers, imagerie, consentements |
 | Facturation | Factures du patient |
 | Tiers payant | Adhésions, bénéficiaires, bons de prise en charge, gratuités (si `MODULE_BILLING`) |
 
@@ -87,6 +88,18 @@ affiche :
 Tant que le résultat n'est pas **validé**, la ligne affiche « En attente » ou « Compte rendu en
 attente » : un brouillon n'est pas cliniquement utilisable.
 
+### Joindre un document au dossier
+Onglet **Documents** → **Joindre un document** :
+1. Choisissez le fichier : **PDF, JPEG ou PNG**, 4 Mo au plus.
+2. Donnez un titre et une catégorie (résultat externe, courrier, imagerie, consentement, autre).
+3. Cochez **Confidentiel** si le document ne doit être ouvert que par vous et par les rôles
+   autorisés à lire les notes confidentielles.
+
+Cliquez sur le titre pour ouvrir le document dans un nouvel onglet. Un document ne se supprime
+pas : **Retirer**, avec un motif. Il reste listé, barré, et ne s'ouvre plus. Depuis une fiche de
+séjour, l'onglet Documents ne montre que les fichiers joints pendant ce séjour. Voir
+l'[ADR 0011](../../adr/0011-pieces-jointes-au-dossier-conservees-en-base.md).
+
 ### Imprimer le dossier patient
 Fiche patient → **Imprimer** : aperçu PDF du dossier, imprimable ou téléchargeable.
 
@@ -104,6 +117,8 @@ tuberculose et suivi. Voir [Programmes de santé](../programmes-de-sante/README.
 - Un **nouveau-né** enregistré en maternité devient automatiquement un patient avec son propre IPP.
 - Les résultats VIH ne sont visibles que par le personnel autorisé (voir
   [Sécurité](../../securite/README.md#6-données-confidentielles-vih)).
+- Un document joint est reconnu à son contenu, pas à son nom : un fichier qui n'est ni un PDF, ni
+  un JPEG, ni un PNG est refusé. Il n'est lu que par un utilisateur connecté ayant accès au dossier.
 
 ## Limites connues
 
@@ -111,6 +126,8 @@ tuberculose et suivi. Voir [Programmes de santé](../programmes-de-sante/README.
 - Une faute de frappe dans le nom (« Ngono » / « Ngonno ») ou une date de naissance mal saisie
   n'est pas détectée (pas de comparaison approchée).
 - Le NSS est unique dans toute la base, pas par établissement.
+- Les documents joints ne figurent pas dans le dossier imprimé, n'ont pas d'aperçu intégré et ne
+  sont pas analysés par un antivirus.
 - Pas de visionneuse d'images DICOM : la radiologie stocke un compte rendu et, au plus, un lien
   externe (PACS).
 
@@ -121,6 +138,8 @@ tuberculose et suivi. Voir [Programmes de santé](../programmes-de-sante/README.
 | Liste, création | `GET/POST /api/v1/patients` |
 | Doublon probable | `GET /api/v1/patients/check-duplicate` |
 | Fiche, modification | `GET/PATCH /api/v1/patients/[id]` |
+| Documents joints : liste, dépôt | `GET/POST /api/v1/patients/[id]/documents` |
+| Documents joints : fichier, retrait | `GET .../documents/[documentId]/content`, `PATCH .../documents/[documentId]` ; règles dans `lib/records/documents.ts` |
 | Séjours (noms du service, du lit et du médecin résolus) | `GET/POST /api/v1/patients/[id]/stays` |
 | Notes, constantes, diagnostics | `/api/v1/patients/[id]/records`, `/vitals`, `/diagnoses` |
 | Examens (et noms des intervenants) | `GET /api/v1/patients/[id]/exams` |

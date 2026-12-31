@@ -14,8 +14,10 @@ import {
   Scissors,
   Baby,
   ShieldPlus,
-  ShieldCheck
+  ShieldCheck,
+  Paperclip,
 } from "lucide-react";
+import { PatientDocuments } from "@/components/records/patient-documents";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { Link } from "@/i18n/routing";
@@ -86,6 +88,7 @@ export function PatientTabs({
 }: PatientTabsProps) {
   const t = useTranslations('patients');
   const tc = useTranslations('common');
+  const tdoc = useTranslations('patientDocuments');
   const trec = useTranslations('record');
   const trx = useTranslations('pharmacy');
   const trad = useTranslations('radiology');
@@ -178,6 +181,12 @@ export function PatientTabs({
               className="data-[state=active]:bg-white data-[state=active]:shadow-sm border border-transparent data-[state=active]:border-slate-200 data-[state=active]:border-b-transparent rounded-t-md rounded-b-none h-full text-xs shrink-0"
             >
               <ShieldPlus className="h-3.5 w-3.5 mr-2" /> {tdp('tab')}
+            </TabsTrigger>
+            <TabsTrigger
+              value="documents"
+              className="data-[state=active]:bg-white data-[state=active]:shadow-sm border border-transparent data-[state=active]:border-slate-200 data-[state=active]:border-b-transparent rounded-t-md rounded-b-none h-full text-xs shrink-0"
+            >
+              <Paperclip className="h-3.5 w-3.5 mr-2" /> {tdoc('tab')}
             </TabsTrigger>
             <TabsTrigger
               value="billing"
@@ -682,6 +691,10 @@ export function PatientTabs({
               <CoverageTab patientId={patientId} />
             </TabsContent>
           )}
+          <TabsContent value="documents" className="m-0 border-none outline-none">
+            {patientId && <PatientDocuments patientId={patientId} />}
+          </TabsContent>
+
           <TabsContent value="billing" className="m-0 border-none outline-none">
             <table className="w-full text-left">
               <thead>

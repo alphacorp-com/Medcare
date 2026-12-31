@@ -3824,6 +3824,11 @@
       "nursing": {
         "administration_create": "Recorded a medication dose",
         "administration_void": "Voided a dose entry"
+      },
+      "patient_document": {
+        "upload": "Attached a document to the file",
+        "remove": "Withdrew a document from the file",
+        "confidential_read": "Opened a confidential document attached by someone else"
       }
     }
   },
@@ -5213,5 +5218,44 @@
       "make_internal": "Make an internal code (article without barcode)",
       "print_blocked": "Print window blocked by the browser."
     }
+  },
+  "patientDocuments": {
+    "tab": "Documents",
+    "hint": "PDF, JPEG or PNG, {size} at most per file.",
+    "add": "Attach a document",
+    "add_title": "Attach a document",
+    "empty": "No document attached",
+    "file": "File",
+    "file_hint": "PDF, JPEG or PNG, {size} at most.",
+    "title": "Title",
+    "category": "Category",
+    "category_external_result": "External result",
+    "category_letter": "Letter",
+    "category_imaging": "Imaging",
+    "category_consent": "Consent",
+    "category_other": "Other",
+    "confidential": "Confidential",
+    "confidential_hint": "Opened only by you and by the roles allowed to read confidential notes.",
+    "hidden": "Confidential document",
+    "saved_toast": "Document attached",
+    "remove": "Withdraw",
+    "remove_title": "Withdraw this document",
+    "remove_hint": "The document stays stored and listed, struck out, but can no longer be opened.",
+    "remove_reason": "Reason for withdrawal",
+    "removed": "Withdrawn by {by}: {reason}",
+    "removed_short": "Withdrawn",
+    "removed_toast": "Document withdrawn",
+    "error_load": "Could not load the documents.",
+    "error_generic": "The operation failed.",
+    "error_file_required": "Choose a file.",
+    "error_file_too_large": "File too large.",
+    "error_unsupported_type": "File type refused: only PDF, JPEG and PNG are accepted.",
+    "error_invalid_title": "A title is required (2 to 150 characters).",
+    "error_invalid_category": "Invalid category.",
+    "error_invalid_stay": "This stay does not belong to this patient.",
+    "error_reason_required": "A reason is required (at least 3 characters).",
+    "error_already_removed": "This document is already withdrawn.",
+    "error_confidential_document": "This document is confidential.",
+    "error_document_not_found": "Document not found."
   }
 }

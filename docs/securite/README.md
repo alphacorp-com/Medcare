@@ -128,6 +128,15 @@ Garde-fous :
 - Chaque lecture par un autre que l'auteur est tracée dans le journal d'audit.
 - Le diagnostic codé d'une consultation confidentielle reste visible (voir l'[ADR 0008](../adr/0008-notes-confidentielles-lues-par-l-auteur-et-les-roles-autorises.md)).
 
+### Documents joints au dossier
+
+- Seuls les PDF, JPEG et PNG sont acceptés, reconnus à leur contenu ; 4 Mo au plus.
+- Un fichier n'est servi que par une route qui vérifie la connexion, l'établissement et le droit de
+  lecture du dossier, sans mise en cache et avec une politique de sécurité qui interdit tout script.
+- Un document **confidentiel** suit la règle des notes confidentielles, sans passe-droit administrateur.
+- Un document retiré reste conservé. **La sauvegarde de la base contient tous les fichiers** (voir
+  l'[ADR 0011](../adr/0011-pieces-jointes-au-dossier-conservees-en-base.md)).
+
 ## 7. Journal d'audit
 
 Les actions sensibles sont enregistrées : connexions, modifications de comptes et de rôles,

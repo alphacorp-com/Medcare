@@ -535,6 +535,7 @@ model Patient {
   updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz
 
   stays                Stay[]
+  documents            PatientDocument[]
   appointments         Appointment[]
   medicalRecords       MedicalRecord[]
   prescriptions        Prescription[]
@@ -618,6 +619,7 @@ model Stay {
   medicalRecords     MedicalRecord[]
   prescriptions      Prescription[]
   medicationAdministrations MedicationAdministration[]
+  documents          PatientDocument[]
   examRequests       ExamRequest[]
   surgicalProcedures SurgicalProcedure[]
   adverseEvents      AdverseEvent[]
@@ -1004,6 +1006,49 @@ model Prescription {
   @@index([patientId])
   @@index([status])
   @@map("prescriptions")
+  @@schema("tenant_template")
+}
+
+enum PatientDocumentCategory {
+  external_result
+  letter
+  imaging
+  consent
+  other
+
+  @@schema("tenant_template")
+}
+
+// A file attached to a patient's file (docs/adr/0011): PDF, JPEG or PNG, kept in the database.
+// Read only through the content route. Never deleted: withdrawn with a reason. A confidential
+// document follows the rule of confidential notes (docs/adr/0008).
+model PatientDocument {
+  id             String                  @id @default(uuid()) @db.Uuid
+  tenantId       String                  @map("tenant_id") @db.Uuid
+  patientId      String                  @map("patient_id") @db.Uuid
+  stayId         String?                 @map("stay_id") @db.Uuid
+  title          String                  @db.VarChar(150)
+  category       PatientDocumentCategory
+  // Sanitised name, with the extension of the detected type.
+  fileName       String                  @map("file_name") @db.VarChar(255)
+  // Detected from the file's content at upload.
+  mimeType       String                  @map("mime_type") @db.VarChar(40)
+  sizeBytes      Int                     @map("size_bytes")
+  sha256         String                  @db.VarChar(64)
+  content        Bytes
+  isConfidential Boolean                 @default(false) @map("is_confidential")
+  uploadedById   String                  @map("uploaded_by_id") @db.Uuid
+  removedAt      DateTime?               @map("removed_at") @db.Timestamptz
+  removedById    String?                 @map("removed_by_id") @db.Uuid
+  removeReason   String?                 @map("remove_reason") @db.VarChar(255)
+  createdAt      DateTime                @default(now()) @map("created_at") @db.Timestamptz
+
+  patient Patient @relation(fields: [patientId], references: [id])
+  stay    Stay?   @relation(fields: [stayId], references: [id])
+
+  @@index([tenantId, patientId])
+  @@index([stayId])
+  @@map("patient_documents")
   @@schema("tenant_template")
 }
 

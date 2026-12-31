@@ -12,8 +12,10 @@ import {
   User,
   Check,
   X,
-  Eye
+  Eye,
+  Paperclip
 } from "lucide-react";
+import { PatientDocuments } from "@/components/records/patient-documents";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -68,6 +70,7 @@ function buildTimeline(stay: StayDetail, t: (key: string, values?: Record<string
 export function StayTabs({ stay, onPrescriptionOpen, onOrderOpen, onCompleteOrder, onCancelOrder, getDoctorName, onStayChanged }: StayTabsProps) {
   const t = useTranslations('admissions');
   const tc = useTranslations('common');
+  const tdoc = useTranslations('patientDocuments');
   const [viewedOrder, setViewedOrder] = useState<StayExamRequest | null>(null);
   const [administrationTarget, setAdministrationTarget] = useState<AdministrationTarget | null>(null);
   const { canRecord, canVoid } = useAdministrationRights(stay);
@@ -94,6 +97,12 @@ export function StayTabs({ stay, onPrescriptionOpen, onOrderOpen, onCompleteOrde
               className="data-[state=active]:bg-white data-[state=active]:shadow-sm border border-transparent data-[state=active]:border-slate-200/50 rounded-md h-full shrink-0 text-xs transition-all px-3 md:px-4 font-medium"
             >
               <Stethoscope className="h-3.5 w-3.5 mr-2 opacity-70" /> {t('doctor_orders')}
+            </TabsTrigger>
+            <TabsTrigger
+              value="documents"
+              className="data-[state=active]:bg-white data-[state=active]:shadow-sm border border-transparent data-[state=active]:border-slate-200/50 rounded-md h-full shrink-0 text-xs transition-all px-3 md:px-4 font-medium"
+            >
+              <Paperclip className="h-3.5 w-3.5 mr-2 opacity-70" /> {tdoc('tab')}
             </TabsTrigger>
           </TabsList>
 
@@ -209,6 +218,12 @@ export function StayTabs({ stay, onPrescriptionOpen, onOrderOpen, onCompleteOrde
             {administrationTarget && (
               <AdministrationDialog stay={stay} target={administrationTarget} onClose={() => setAdministrationTarget(null)} onChanged={onStayChanged} />
             )}
+          </TabsContent>
+
+          <TabsContent value="documents" className="m-0 border-none outline-none h-full">
+            <ScrollArea className="h-full">
+              <PatientDocuments patientId={stay.patientId} stayId={stay.id} />
+            </ScrollArea>
           </TabsContent>
 
           <TabsContent value="orders" className="m-0 border-none outline-none h-full">
