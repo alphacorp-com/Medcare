@@ -6187,6 +6187,7 @@
       "no_photo": "This person has no photo.",
       "forbidden": "You are not allowed to change this photo.",
       "generic": "The operation failed. Try again."
-    }
+    },
+    "saving": "Saving the photo…"
   }
 }

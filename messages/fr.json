@@ -6188,6 +6188,7 @@
       "no_photo": "Cette personne n'a pas de photo.",
       "forbidden": "Vous n'avez pas le droit de modifier cette photo.",
       "generic": "L'opération a échoué. Réessayez."
-    }
+    },
+    "saving": "Enregistrement de la photo…"
   }
 }
