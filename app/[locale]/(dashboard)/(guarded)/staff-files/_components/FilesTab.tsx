@@ -1,9 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 import { Loader2, Search } from "lucide-react";
+import { jsonInit } from "@/components/programs/form-bits";
+import { ScanField } from "@/components/shared/scan-field";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { apiFetch } from "@/lib/api-client";
@@ -20,15 +23,26 @@ export function FilesTab({ onlyDeadlines }: { onlyDeadlines: boolean }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const list = useQuery({ queryKey: [FILE_KEYS.list], queryFn: () => apiFetch<{ data: StaffFileRow[] }>("/api/v1/hr/staff-files") });
 
+  // A staff card read at the desk opens its file. The server reads the code and answers only
+  // for a file of this facility.
+  const lookup = useMutation({
+    mutationFn: (code: string) => apiFetch<{ data: { id: string } }>("/api/v1/hr/staff-files/card-lookup", jsonInit("POST", { code })),
+    onSuccess: ({ data }) => setOpenId(data.id),
+    onError: (error) => toast.error(fileError(error)),
+  });
+
   const needle = search.trim().toLowerCase();
   let rows = (list.data?.data ?? []).filter((row) => !needle || row.fullName.toLowerCase().includes(needle) || (row.matricule ?? "").toLowerCase().includes(needle));
   if (onlyDeadlines) rows = rows.filter((row) => row.deadlines.length > 0).sort((a, b) => a.deadlines[0].date.localeCompare(b.deadlines[0].date));
 
   return (
     <div className="space-y-3">
-      <div className="relative max-w-xs">
-        <Search className="absolute left-2 top-2 h-4 w-4 text-slate-400" />
-        <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("search")} className="h-8 pl-8 text-xs" />
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative w-full max-w-xs">
+          <Search className="absolute left-2 top-2 h-4 w-4 text-slate-400" />
+          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("search")} className="h-8 pl-8 text-xs" />
+        </div>
+        {!onlyDeadlines && <div className="w-full max-w-sm"><ScanField label={t("scan_card")} onScan={(raw) => lookup.mutate(raw)} disabled={lookup.isPending} /></div>}
       </div>
       <div className="rounded border border-slate-200 bg-white shadow-sm">
         {list.isLoading ? (

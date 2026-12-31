@@ -23,8 +23,9 @@ interface PatientCardTemplateProps {
   labels: PdfLabels;
 }
 
-const MM = 72 / 25.4;
-const CARD = { width: 85.6 * MM, height: 54 * MM };
+export const MM = 72 / 25.4;
+// ISO ID-1, the size of a bank card. Shared with the staff card.
+export const CARD = { width: 85.6 * MM, height: 54 * MM };
 const QR_SIDE = 30 * MM;
 // Four modules of white around the code: without this quiet zone, readers fail.
 const QUIET_ZONE = 4;
@@ -43,11 +44,11 @@ const styles = StyleSheet.create({
   footer: { fontSize: 5, color: '#64748b', marginTop: 3 },
 });
 
-function QrCode({ text }: { text: string }) {
+export function QrCode({ text, side: printed = QR_SIDE }: { text: string; side?: number }) {
   const { size, runs } = qrMatrix(text);
   const side = size + QUIET_ZONE * 2;
   return (
-    <Svg width={QR_SIDE} height={QR_SIDE} viewBox={`0 0 ${side} ${side}`}>
+    <Svg width={printed} height={printed} viewBox={`0 0 ${side} ${side}`}>
       <Rect x={0} y={0} width={side} height={side} fill="#ffffff" />
       {runs.map((run) => (
         <Rect key={`${run.row}-${run.column}`} x={run.column + QUIET_ZONE} y={run.row + QUIET_ZONE} width={run.length} height={1} fill="#000000" />

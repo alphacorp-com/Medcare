@@ -1,10 +1,13 @@
 "use client";
 
+import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Edit, FileText, IdCard, ShieldAlert } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
+import { hasModulePermission } from "@/lib/permissions";
+import { IdentityPhoto } from "@/components/shared/identity-photo";
 import { format } from "date-fns";
 import { PatientDetail, ageFromBirthDate } from "../types";
 
@@ -14,6 +17,7 @@ interface PatientDetailHeaderProps {
   onPrintCard: () => void;
   onEdit: () => void;
   onNewAdmission: () => void;
+  onPhotoChanged: () => void;
 }
 
 export function PatientDetailHeader({
@@ -22,9 +26,13 @@ export function PatientDetailHeader({
   onPrintCard,
   onEdit,
   onNewAdmission,
+  onPhotoChanged,
 }: PatientDetailHeaderProps) {
   const t = useTranslations('patients');
   const tc = useTranslations('common');
+  // Hides the photo controls from a reader; the route checks the right again.
+  const { data: session } = useSession();
+  const canEditPhoto = hasModulePermission(session, "MODULE_CORE_PATIENT", "update");
 
   const age = ageFromBirthDate(patient.birthDate);
   const dobLabel = `${format(new Date(patient.birthDate), "yyyy-MM-dd")} (${age} ${t('age_years', { age })})`;
@@ -36,6 +44,11 @@ export function PatientDetailHeader({
           <Link href="/patients" className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 transition hover:bg-slate-100">
             <ArrowLeft className="h-4 w-4" />
           </Link>
+
+          <IdentityPhoto
+            url={`/api/v1/patients/${patient.id}/photo`} version={patient.photoVersion} name={`${patient.firstName} ${patient.lastName}`}
+            editable={canEditPhoto} onChanged={onPhotoChanged} className="h-16 w-12"
+          />
 
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">

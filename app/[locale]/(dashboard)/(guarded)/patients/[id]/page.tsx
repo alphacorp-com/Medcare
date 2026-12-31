@@ -529,6 +529,7 @@ export default function PatientDetailPage() {
           patient={patient}
           onExport={handleExportFile}
           onPrintCard={handlePrintCard}
+          onPhotoChanged={() => void fetchData()}
           onEdit={() => {
             setEditForm({
               firstName: patient.firstName, lastName: patient.lastName, birthDate: patient.birthDate, gender: patient.gender,

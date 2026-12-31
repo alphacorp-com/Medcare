@@ -1,5 +1,6 @@
 import type { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { photoVersionOf } from "@/lib/photos-http";
 import { extractRequestMeta, recordAuditEvent } from "@/lib/audit";
 import { leaveError, leaveGuard, type LeaveAccess } from "@/lib/hr/leave-access";
 import { UUID_RE } from "@/lib/hr/leave-http";
@@ -53,9 +54,10 @@ export async function loadStaffFile(tenantId: string, staffMemberId: string, vie
   if (!staff) return null;
 
   const userIds = [...new Set([...staff.credentials.map((c) => c.verifiedById), ...staff.documents.flatMap((d) => [d.uploadedById, d.removedById])].filter((id): id is string => Boolean(id)))];
-  const [users, department] = await Promise.all([
+  const [users, department, photoVersion] = await Promise.all([
     userIds.length ? prisma.tenantUser.findMany({ where: { tenantId, id: { in: userIds } }, select: { id: true, fullName: true } }) : [],
     staff.departmentId ? prisma.department.findFirst({ where: { id: staff.departmentId, tenantId }, select: { name: true } }) : null,
+    photoVersionOf({ tenantId, subjectType: "staff", subjectId: staff.id }),
   ]);
   const nameOf = new Map(users.map((user) => [user.id, user.fullName]));
   const own = isOwnFile(viewer, staff.id);
@@ -66,6 +68,7 @@ export async function loadStaffFile(tenantId: string, staffMemberId: string, vie
       hasAccount: staff.tenantUserId !== null, departmentName: department?.name ?? null,
       matricule: staff.matricule, phone: staff.phone, emergencyContactName: staff.emergencyContactName,
       emergencyContactPhone: staff.emergencyContactPhone, emergencyContactRelation: staff.emergencyContactRelation,
+      photoVersion,
     },
     contracts: staff.contracts.map((c) => ({ id: c.id, kind: c.kind, position: c.position, startDate: dayOf(c.startDate), endDate: dayOf(c.endDate), reference: c.reference, notes: c.notes })),
     credentials: staff.credentials.map((c) => ({

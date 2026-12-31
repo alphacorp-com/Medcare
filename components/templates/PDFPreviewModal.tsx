@@ -20,6 +20,7 @@ import { MedicationGuideTemplate, type MedicationGuideData } from './MedicationG
 import { ReceiptTemplate } from './ReceiptTemplate';
 import { MedicalRecordTemplate, type MedicalRecordData } from './MedicalRecordTemplate';
 import { PatientCardTemplate, type PatientCardData } from './PatientCardTemplate';
+import { StaffCardTemplate, type StaffCardData } from './StaffCardTemplate';
 import { useLocale, useTranslations } from 'next-intl';
 import type { PdfClaimData, PdfFacility, PdfInvoiceData, PdfReceiptData, PdfSettings } from './types';
 
@@ -399,6 +400,20 @@ export function PDFPreviewModal({ isOpen, onClose, templateId, facility, setting
               card_ipp: tDocs('card_ipp'),
               card_birth_date: tDocs('card_birth_date'),
               card_footer: tDocs('card_footer'),
+            }}
+          />
+        ) : null;
+      case 'staff_card':
+        // No demo fallback: a card is only ever printed for a real staff member (staff-files).
+        return data ? (
+          <StaffCardTemplate
+            data={data as StaffCardData}
+            facility={facility}
+            settings={settings}
+            labels={{
+              staff_card: tDocs('staff_card'),
+              card_matricule: tDocs('card_matricule'),
+              staff_card_footer: tDocs('staff_card_footer'),
             }}
           />
         ) : null;
