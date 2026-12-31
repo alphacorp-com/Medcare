@@ -1,0 +1,24 @@
+# Décisions d'architecture (ADR)
+
+Une décision par fichier : ce qui a été décidé, les options écartées et les conséquences. Une
+décision ne se réécrit pas : si elle change, une nouvelle décision la remplace et le dit.
+
+On en écrit une quand le choix est difficile à défaire, surprenant sans son contexte, et issu d'un
+vrai arbitrage. Le numéro suit le dernier de la liste.
+
+| N° | Décision |
+|---|---|
+| [0001](0001-stock-unique-pour-tout-l-etablissement.md) | Un seul stock pour tout l'établissement |
+| [0002](0002-quantites-decimales-en-base.md) | Quantités décimales en base, entières à la saisie |
+| [0003](0003-comptabilite-hors-medcare-export-de-fichiers.md) | La comptabilité reste hors de MedCare, alimentée par export de fichiers |
+| [0004](0004-logistique-module-a-frontiere-stricte.md) | La Logistique est un module sous licence, à frontière stricte, avec une API |
+| [0005](0005-api-publique-lecture-seule-cles-par-etablissement.md) | L'API publique est en lecture seule, authentifiée par des clés propres à l'établissement |
+| [0006](0006-type-de-rma-choisi-par-etablissement.md) | Le type de RMA est choisi par établissement et daté, et bloque l'envoi DHIS2 s'il n'est pas produit |
+| [0007](0007-stock-de-la-pharmacie-reduit-avec-la-logistique.md) | Avec la Logistique, la Pharmacie ne garde du stock que la consultation, les prix et réglages de santé, et les pertes |
+| [0008](0008-notes-confidentielles-lues-par-l-auteur-et-les-roles-autorises.md) | Une note confidentielle est lue par son auteur et par les rôles qui en ont reçu le droit, pas par l'administrateur |
+| [0009](0009-poche-de-sang-produit-peremption-et-compatibilite.md) | Une poche de sang porte son produit, son groupe et sa péremption, et le serveur refuse une transfusion incompatible |
+| [0010](0010-releve-des-doses-administrees.md) | Chaque dose donnée, refusée ou non donnée est relevée sur la ligne prescrite, sans modification possible |
+| [0011](0011-pieces-jointes-au-dossier-conservees-en-base.md) | Les pièces jointes au dossier sont conservées dans la base de données et servies par une seule route contrôlée |
+| [0012](0012-fiches-de-specialite-definies-par-l-etablissement.md) | L'établissement définit ses fiches de spécialité, et une fiche remplie garde la copie de son modèle |
+| [0013](0013-references-et-ambulances.md) | Une référence est attachée au séjour ; l'ambulance a son registre et son carnet de courses |
+| [0014](0014-exports-anonymises-catalogue-fixe-deux-niveaux.md) | Les données sortent par un catalogue fixe d'exports, agrégés ou pseudonymisés |

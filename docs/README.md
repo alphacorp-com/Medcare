@@ -57,6 +57,27 @@ administrateurs techniques.
 
 ### Développer
 - [Guide développeur](developpement/README.md) : architecture, conventions, tests, dette technique.
+- [Glossaire](glossaire/README.md) : le vocabulaire du domaine, et les mots à éviter.
+- [Décisions d'architecture](adr/README.md) : une décision par fichier, avec les options écartées.
+- Logistique : [API publique](logistique/API-PUBLIQUE.md) · [suivi des lots de travail](logistique/TASKS.md)
+
+### Documents de référence
+- [Dictionnaire des indicateurs RMA3](references/Dictionnaire_Indicateurs_RMA3_Medcare.xlsx) (Excel) : les 955 indicateurs du rapport mensuel, source du catalogue du formulaire RMA3 et de la correspondance DHIS2.
+- [Rapport d'avancement d'octobre 2026](rapports/Rapport_Avancement_MedCare.pdf) (PDF) : état du projet à cette date. Pour l'état actuel, voir l'[état des modules](etat-des-modules/README.md).
+
+## Où ranger un document
+
+Tout document du projet vit dans `docs/`. À la racine du dépôt ne restent que `README.md` (page
+d'accueil du dépôt) et `CLAUDE.md` (consignes lues à la racine par l'assistant de développement).
+
+| Document | Dossier |
+|---|---|
+| Guide d'un écran ou d'un module | `modules/<module>/README.md` |
+| Décision d'architecture | `adr/` |
+| Mot du métier | `glossaire/README.md` |
+| Réglage de l'établissement, intégration | `parametrage/` |
+| Fichier source reçu d'un tiers (Excel, PDF officiel) | `references/` |
+| Rapport daté (avancement, audit) | `rapports/` ; les audits de sécurité dans `securite/` |
 
 ## Conventions de cette documentation
 

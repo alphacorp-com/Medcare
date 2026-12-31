@@ -1,7 +1,7 @@
 import dictionary from "./rma3-dictionary.json";
 import { normalizeIndicatorCode } from "./rma3-values";
 
-// The 955 indicators of the RMA3 dictionary (Dictionnaire_Indicateurs_RMA3_Medcare.xlsx), kept as
+// The 955 indicators of the RMA3 dictionary (docs/references/Dictionnaire_Indicateurs_RMA3_Medcare.xlsx), kept as
 // JSON because the workbook is not versioned. Used to tell what the report does not produce yet.
 // A few codes are reused by two sections (IV.4-001, VI.3-001…), so a code can have several entries.
 

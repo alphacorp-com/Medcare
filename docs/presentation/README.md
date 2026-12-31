@@ -133,6 +133,9 @@ Aucun module ne fonctionne seul. Exemple : un patient arrive aux urgences.
   Documents.
 - **Export CSV** : bordereaux de prise en charge, programme opératoire, journal d'activité d'un
   utilisateur.
+- **Tendances et exports anonymisés** : séries mensuelles de l'activité, et fichiers CSV sans
+  nom ni identifiant à remettre à un partenaire
+  ([Données et tendances](../modules/donnees-et-tendances/README.md)).
 - **Tuiles de synthèse cliquables** : sur la plupart des listes de travail (laboratoire,
   radiologie, chirurgie, facturation, pharmacie), cliquer sur une tuile filtre la liste.
 - **Bilingue** français / anglais (sélecteur de langue dans l'en-tête).

@@ -2183,7 +2183,7 @@ model StorageLocation {
   name      String   @db.VarChar(150)
   address   String?
   isActive  Boolean  @default(true) @map("is_active")
-  // Logistics roles (CONTEXT.md). At most one central store per facility (partial unique index
+  // Logistics roles (docs/glossaire). At most one central store per facility (partial unique index
   // in the migration). An untracked depot's stock is consumed as soon as it leaves the store.
   isCentral Boolean  @default(false) @map("is_central")
   isTracked Boolean  @default(true) @map("is_tracked")
@@ -4126,7 +4126,7 @@ model PatientRefund {
 }
 
 // =============================================================================
-// LOGISTICS: purchasing (docs/adr, CONTEXT.md)
+// LOGISTICS: purchasing (docs/adr, docs/glossaire)
 // =============================================================================
 
 enum PurchaseOrderStatus {
