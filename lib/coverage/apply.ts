@@ -79,7 +79,8 @@ export interface AppliedCoverage {
 interface InvoiceForCoverage {
   id: string;
   tenantId: string | null;
-  patientId: string;
+  // Null: direct pharmacy sale to an anonymous customer (docs/adr/0017).
+  patientId: string | null;
   stayId: string | null;
   coverageId: string | null;
   authorizationId: string | null;
@@ -98,6 +99,9 @@ export async function applyCoverage(tx: Tx, invoice: InvoiceForCoverage): Promis
     return { insuranceAmount: sum("payerAmount"), exemptionAmount: sum("exemptionAmount"), coverageStatus: "frozen", authorizationId: invoice.authorizationId };
   }
   if (!tenantId) return { insuranceAmount: 0, exemptionAmount: 0, coverageStatus: "none", authorizationId: null };
+  // No patient, so no payer and no free-care programme: the customer pays everything.
+  const patientId = invoice.patientId;
+  if (!patientId) return { insuranceAmount: 0, exemptionAmount: 0, coverageStatus: "none", authorizationId: null };
 
   const at = invoice.createdAt;
   const day = dayOf(at);
@@ -135,13 +139,13 @@ export async function applyCoverage(tx: Tx, invoice: InvoiceForCoverage): Promis
   }));
 
   // Patient profile on the invoice date.
-  const patient = await tx.patient.findUniqueOrThrow({ where: { id: invoice.patientId }, select: { birthDate: true, gender: true } });
-  const pregnant = (await tx.pregnancy.count({ where: { tenantId, patientId: invoice.patientId, status: "ongoing" } })) > 0;
+  const patient = await tx.patient.findUniqueOrThrow({ where: { id: patientId }, select: { birthDate: true, gender: true } });
+  const pregnant = (await tx.pregnancy.count({ where: { tenantId, patientId: patientId, status: "ongoing" } })) > 0;
   const ageMonths = Math.max(0, Math.floor((at.getTime() - patient.birthDate.getTime()) / (MS_PER_DAY * 30.4375)));
 
   // Free-care programmes valid on that day, with the patient's enrolments.
   const programs = await tx.exemptionProgram.findMany({ where: { tenantId, isActive: true } });
-  const enrolments = await tx.patientExemption.findMany({ where: { tenantId, patientId: invoice.patientId, revokedAt: null }, select: { programId: true, validFrom: true, validTo: true } });
+  const enrolments = await tx.patientExemption.findMany({ where: { tenantId, patientId: patientId, revokedAt: null }, select: { programId: true, validFrom: true, validTo: true } });
   const enrolled = new Set(enrolments.filter((e) => within(day, e.validFrom, e.validTo)).map((e) => e.programId));
   const rules: ProgramRule[] = programs
     .filter((p) => within(day, p.validFrom, p.validTo))
@@ -154,7 +158,7 @@ export async function applyCoverage(tx: Tx, invoice: InvoiceForCoverage): Promis
   let terms: CoverageTerms | null = null;
   let authorizationId = invoice.authorizationId;
   if (invoice.coverageId) {
-    const coverage = await tx.patientCoverage.findFirst({ where: { id: invoice.coverageId, tenantId, patientId: invoice.patientId }, include: BENEFICIARY_INCLUDE });
+    const coverage = await tx.patientCoverage.findFirst({ where: { id: invoice.coverageId, tenantId, patientId: patientId }, include: BENEFICIARY_INCLUDE });
     if (coverage) {
       // The membership is the unit of the family ceiling: every beneficiary's invoice locks it.
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${coverage.policy.id}))`;

@@ -70,6 +70,22 @@ Si le stock délivrable est insuffisant pour une ligne, **toute la délivrance e
 (« stock insuffisant ») : enregistrez d'abord la réception ou l'inventaire, pour que le stock reste
 juste. Deux clics simultanés ne peuvent ni facturer deux fois, ni sortir le stock deux fois.
 
+### Vendre au comptoir (vente directe)
+Pour un client venu avec l'ordonnance d'un autre médecin, ou qui achète sans ordonnance :
+1. **File des prescriptions → Vente directe**.
+2. **Client** : recherchez le patient, ou laissez vide pour un **client de passage** (vente
+   anonyme).
+3. **Motif** : *Ordonnance externe* (nom du prescripteur obligatoire) ou *Sans ordonnance*.
+4. Ajoutez les **articles** et leurs quantités : seuls les articles qui ont un prix de vente et
+   du stock délivrable sont proposés. Le total s'affiche.
+5. **Enregistrer la vente** : la facture est créée. Le client règle à la caisse.
+6. **À dispenser → Délivrer** : comme pour une ordonnance, refusé tant que la facture n'est pas
+   payée. Le stock sort à ce moment-là.
+
+La vente porte le badge **Vente directe** dans la file. Elle s'annule comme une ordonnance
+validée. Les vaccins, les réactifs et les fournitures ne se vendent pas au comptoir. Voir
+l'[ADR 0017](../../adr/0017-vente-directe-en-pharmacie.md).
+
 ### Créer un article
 **Stock & inventaire → Ajouter un Médicament** :
 - nom, catégorie, fabricant, unité, prix unitaire, seuil d'alerte ;
@@ -132,6 +148,10 @@ pour le PDF (articles, entrées, sorties, pertes, CMM, jours de rupture, pertes 
 
 ## Limites connues
 
+- **Vente directe** : MedCare ne sait pas quels médicaments exigent une ordonnance ; vendre
+  « sans ordonnance » est la décision du pharmacien, tracée au journal d'audit. Une vente à un
+  client de passage n'a aucun lien avec une personne (pas de pharmacovigilance, pas de tiers
+  payant). Le stock n'est pas réservé entre la vente et la délivrance.
 - **Pas de vérification des interactions médicamenteuses.** L'ancienne alerte « Interaction à
   Haut Risque » a été retirée (2026-10-25) : elle n'était calculée par rien. Une vraie
   vérification demanderait un référentiel d'interactions validé cliniquement.

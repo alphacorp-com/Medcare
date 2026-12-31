@@ -162,6 +162,15 @@ enum MedicalRecordType {
   @@schema("tenant_template")
 }
 
+// prescribed: written by a prescriber of the facility. direct_sale: sold over the pharmacy
+// counter without one (docs/adr/0017), to a registered patient or to an anonymous customer.
+enum PrescriptionKind {
+  prescribed
+  direct_sale
+
+  @@schema("tenant_template")
+}
+
 enum PrescriptionStatus {
   pending
   validated
@@ -987,9 +996,14 @@ model Rma3DiagnosisRubric {
 model Prescription {
   id                    String             @id @default(uuid()) @db.Uuid
   tenantId              String?            @map("tenant_id") @db.Uuid
-  patientId             String             @map("patient_id") @db.Uuid
+  // Null only for a direct sale to an anonymous customer (a CHECK constraint enforces it).
+  patientId             String?            @map("patient_id") @db.Uuid
   stayId                String?            @map("stay_id") @db.Uuid
+  // For a direct sale: the pharmacy staff member who sold, not a prescriber.
   prescriberId          String             @map("prescriber_id") @db.Uuid
+  kind                  PrescriptionKind   @default(prescribed)
+  // Direct sale on an outside prescription: who wrote it. Null for a sale without one.
+  externalPrescriber    String?            @map("external_prescriber") @db.VarChar(150)
   status                PrescriptionStatus @default(pending)
   prescribedAt          DateTime           @default(now()) @map("prescribed_at") @db.Timestamptz
   validatedBy           String?            @map("validated_by") @db.Uuid
@@ -999,7 +1013,7 @@ model Prescription {
   notes                 String?
   createdAt             DateTime           @default(now()) @map("created_at") @db.Timestamptz
 
-  patient         Patient          @relation(fields: [patientId], references: [id])
+  patient         Patient?         @relation(fields: [patientId], references: [id])
   stay            Stay?            @relation(fields: [stayId], references: [id])
   drugDispensings DrugDispensing[]
   administrations MedicationAdministration[]
@@ -1470,7 +1484,8 @@ model DrugDispensing {
   id             String           @id @default(uuid()) @db.Uuid
   tenantId       String?          @map("tenant_id") @db.Uuid
   prescriptionId String           @map("prescription_id") @db.Uuid
-  patientId      String           @map("patient_id") @db.Uuid
+  // Null for a direct sale to an anonymous customer.
+  patientId      String?          @map("patient_id") @db.Uuid
   pharmacistId   String           @map("pharmacist_id") @db.Uuid
   nurseId        String?          @map("nurse_id") @db.Uuid
   drugCode       String           @map("drug_code") @db.VarChar(60)
@@ -1486,7 +1501,7 @@ model DrugDispensing {
   notes          String?
 
   prescription Prescription @relation(fields: [prescriptionId], references: [id])
-  patient      Patient      @relation(fields: [patientId], references: [id])
+  patient      Patient?     @relation(fields: [patientId], references: [id])
 
   @@index([tenantId])
   @@map("drug_dispensings")
@@ -1798,7 +1813,9 @@ model FeeSchedule {
 model PatientInvoice {
   id                       String               @id @default(uuid()) @db.Uuid
   tenantId                 String?              @map("tenant_id") @db.Uuid
-  patientId                String               @map("patient_id") @db.Uuid
+  // Null only for the invoice of a direct pharmacy sale to an anonymous customer
+  // (docs/adr/0017); such an invoice has no stay and no coverage (CHECK constraint).
+  patientId                String?              @map("patient_id") @db.Uuid
   stayId                   String?              @map("stay_id") @db.Uuid
   status                   BillingInvoiceStatus @default(draft)
   subtotal                 Decimal              @default(0) @db.Decimal(14, 2)
@@ -1822,7 +1839,7 @@ model PatientInvoice {
   insurerPaidAmount        Decimal              @default(0) @map("insurer_paid_amount") @db.Decimal(14, 2)
   insurerRejectedToPatient Decimal              @default(0) @map("insurer_rejected_to_patient") @db.Decimal(14, 2)
 
-  patient       Patient                @relation(fields: [patientId], references: [id])
+  patient       Patient?               @relation(fields: [patientId], references: [id])
   stay          Stay?                  @relation(fields: [stayId], references: [id])
   coverage      PatientCoverage?       @relation(fields: [coverageId], references: [id])
   authorization CoverageAuthorization? @relation(fields: [authorizationId], references: [id])

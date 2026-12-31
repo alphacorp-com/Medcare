@@ -78,11 +78,15 @@ export default function InvoiceDetailPage() {
   const hasInsuranceDiscount = insuranceAmount > 0 || exemptionAmount > 0;
   const canPay = invoice.status !== "paid" && invoice.status !== "cancelled" && outstanding > 0;
 
+  // No patient: a direct pharmacy sale to an anonymous customer.
+  const customerName = invoice.patient ? `${invoice.patient.firstName} ${invoice.patient.lastName}` : t("walk_in_customer");
+  const customerIpp = invoice.patient?.ipp ?? "—";
+
   const pdfInvoiceData: PdfInvoiceData = {
     number: invoice.id.slice(0, 8).toUpperCase(),
     date: format(new Date(invoice.createdAt), "PPP"),
-    patientName: `${invoice.patient.firstName} ${invoice.patient.lastName}`,
-    patientIpp: invoice.patient.ipp,
+    patientName: customerName,
+    patientIpp: customerIpp,
     status: t(invoice.status),
     items: invoice.lines.map((line) => ({
       description: line.description,
@@ -103,8 +107,8 @@ export default function InvoiceDetailPage() {
   const buildReceiptData = (payment: Payment): PdfReceiptData => ({
     receiptNumber: payment.id.slice(0, 8).toUpperCase(),
     date: format(new Date(payment.initiatedAt), "PPP"),
-    patientName: `${invoice.patient.firstName} ${invoice.patient.lastName}`,
-    patientIpp: invoice.patient.ipp,
+    patientName: customerName,
+    patientIpp: customerIpp,
     invoiceNumber: invoice.id.slice(0, 8).toUpperCase(),
     method: t(`method_${payment.method}`),
     amount: Number(payment.amount),
@@ -133,13 +137,17 @@ export default function InvoiceDetailPage() {
           <div>
             <div className="flex flex-wrap items-center gap-2 md:gap-3">
               <h1 className="text-xl font-bold text-slate-900 tracking-tight">
-                {invoice.patient.firstName} {invoice.patient.lastName}
+                {customerName}
               </h1>
               <span className={statusBadgeClass}>{t(invoice.status)}</span>
             </div>
             <div className="text-xs text-slate-500 mt-1 flex items-center gap-x-3 gap-y-1 flex-wrap">
-              <span className="font-mono">IPP: {invoice.patient.ipp}</span>
-              <span className="hidden md:inline text-slate-300">|</span>
+              {invoice.patient && (
+                <>
+                  <span className="font-mono">IPP: {invoice.patient.ipp}</span>
+                  <span className="hidden md:inline text-slate-300">|</span>
+                </>
+              )}
               <span>{invoice.stay ? `${t("stay")}: ${invoice.stay.stayNumber}` : t("outpatient")}</span>
               <span className="hidden md:inline text-slate-300">|</span>
               <span>{format(new Date(invoice.createdAt), "PPP")}</span>

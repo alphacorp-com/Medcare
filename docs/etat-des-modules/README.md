@@ -106,6 +106,8 @@ Légende : ✅ complet · ⚠️ partiel ou limité · ❌ manquant
   pharmacovigilance.
 - Ordonnances : validation facturée, délivrance bloquée sans paiement ou sans stock délivrable,
   protégée contre la double délivrance.
+- Vente directe au comptoir (ordonnance externe ou sans ordonnance), à un patient ou à un
+  client de passage, facturée puis délivrée par le même circuit.
 - Impression de l'ordonnance, de la **fiche de posologie** du patient et du **rapport de stock
   mensuel**.
 - Alertes de péremption des lots sur le tableau de bord.

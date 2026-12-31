@@ -81,8 +81,9 @@ export async function GET(req: Request) {
 
     const data = invoices.map((invoice) => ({
       id: invoice.id,
-      patientName: `${invoice.patient.firstName} ${invoice.patient.lastName}`,
-      ipp: invoice.patient.ipp,
+      // Null for a direct pharmacy sale to an anonymous customer.
+      patientName: invoice.patient ? `${invoice.patient.firstName} ${invoice.patient.lastName}` : null,
+      ipp: invoice.patient?.ipp ?? null,
       stayNumber: invoice.stay?.stayNumber ?? null,
       status: invoice.status,
       subtotal: Number(invoice.subtotal),

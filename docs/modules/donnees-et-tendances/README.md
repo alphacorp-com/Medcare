@@ -84,6 +84,8 @@ les tendances, *Validation* pour les exports. N'accordez la validation qu'aux pe
 - Un export **détaillé** n'est pas anonyme : un diagnostic rare dans une petite localité peut
   désigner quelqu'un. Le contrat avec le destinataire reste indispensable.
 - Pas de prévisions.
+- Les recettes d'une vente directe à un client de passage sortent avec la tranche d'âge et le
+  sexe `unknown` ; chaque vente compte pour un client.
 - Les actes sortent par nature (consultation, examen…), pas acte par acte.
 - Le mois en cours est incomplet.
 - La qualité des chiffres dépend de la saisie : un diagnostic non codé n'apparaît pas.

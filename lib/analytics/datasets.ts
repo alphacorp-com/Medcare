@@ -46,7 +46,12 @@ export interface MorbidityRow extends PatientFacts {
   isSuspected: boolean;
 }
 
-export interface BillingRow extends PatientFacts {
+// A direct pharmacy sale to an anonymous customer has no patient (docs/adr/0017): its age and
+// sex are unknown, and `patientId` is then a key of the sale, one customer per sale.
+export interface BillingRow {
+  patientId: string;
+  birthDate: Date | null;
+  gender: string | null;
   stayId: string | null;
   createdAt: Date;
   // The kind of act only (consultation, exam…): a line's description can name an HIV test.
@@ -156,6 +161,9 @@ function aggregate<R>(
 }
 
 const NONE = "";
+// Age band and sex of a customer who is not a registered patient.
+const UNKNOWN = "unknown";
+const billingAgeBand = (r: BillingRow) => (r.birthDate ? exportAgeBand(r.birthDate, r.createdAt) : UNKNOWN);
 
 // ── Datasets ────────────────────────────────────────────────────────────────
 
@@ -226,7 +234,7 @@ function billingTable(rows: readonly BillingRow[], level: ExportLevel, context: 
   if (level === "aggregated") {
     const result = aggregate(
       rows,
-      (r) => [monthKeyOf(r.createdAt), r.sourceType, exportAgeBand(r.birthDate, r.createdAt), r.gender],
+      (r) => [monthKeyOf(r.createdAt), r.sourceType, billingAgeBand(r), r.gender ?? UNKNOWN],
       (r) => [r.amount, r.payerAmount, r.exemptionAmount, patientAmount(r)],
       (r) => r.patientId,
       round2
@@ -242,8 +250,8 @@ function billingTable(rows: readonly BillingRow[], level: ExportLevel, context: 
     round2(r.payerAmount),
     round2(r.exemptionAmount),
     round2(patientAmount(r)),
-    exportAgeBand(r.birthDate, r.createdAt),
-    r.gender,
+    billingAgeBand(r),
+    r.gender ?? UNKNOWN,
   ]);
   return { header, rows: table.sort(compareCells), suppressedCells: 0, excludedSensitive: 0 };
 }

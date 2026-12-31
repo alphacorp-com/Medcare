@@ -28,6 +28,8 @@ export async function recordPatientRefund(tenantId: string, userId: string, invo
 
     let targetPaymentId: string | null = null;
     if (input.kind === "transfer") {
+      // Anonymous sales share a null patient: a credit must never move from one to another.
+      if (!source.patientId) throw new CoverageError("invalid_target_invoice");
       const target = await tx.patientInvoice.findFirst({ where: { id: input.targetInvoiceId, tenantId, patientId: source.patientId } });
       if (!target || target.status === "cancelled") throw new CoverageError("invalid_target_invoice");
       const due = n(target.patientAmount) - n(target.paidAmount);
@@ -59,7 +61,7 @@ export async function recordPatientRefund(tenantId: string, userId: string, invo
 // Open invoices of the same patient that an overpayment can be moved to.
 export async function transferTargets(tenantId: string, invoiceId: string) {
   const source = await prisma.patientInvoice.findFirst({ where: { id: invoiceId, tenantId }, select: { patientId: true } });
-  if (!source) return [];
+  if (!source?.patientId) return [];
   const invoices = await prisma.patientInvoice.findMany({
     where: { tenantId, patientId: source.patientId, id: { not: invoiceId }, status: { in: ["draft", "pending_payment", "partially_paid"] } },
     select: { id: true, createdAt: true, patientAmount: true, paidAmount: true, stay: { select: { stayNumber: true } } },

@@ -2,18 +2,22 @@ import type { Rma3StockCategory, Rma3Treatment } from "@/lib/stock/input";
 
 export type PrescriptionRow = {
   id: string;
-  patientName: string;
+  // Null: direct sale to an anonymous customer (docs/adr/0017).
+  patientName: string | null;
+  kind?: "prescribed" | "direct_sale";
+  // Direct sale on an outside prescription: who wrote it.
+  externalPrescriber?: string | null;
   prescriber: string;
   date: string;
   status: string;
   items: number;
   itemsData: PrescriptionItemData[];
-  ipp: string;
+  ipp: string | null;
   totalCost?: number;
   invoiceId?: string | null;
   invoiceStatus?: string | null;
   invoiceTotal?: number | null;
-  patientId?: string;
+  patientId?: string | null;
   stayId?: string | null;
   notes?: string | null;
 };

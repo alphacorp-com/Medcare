@@ -108,7 +108,7 @@ export async function loadBilling(tenantId: string, period: Period): Promise<Bil
         amount: true,
         payerAmount: true,
         exemptionAmount: true,
-        invoice: { select: { stayId: true, patient: { select: PATIENT_FACTS } } },
+        invoice: { select: { id: true, stayId: true, patient: { select: PATIENT_FACTS } } },
       },
       take: MAX_ROWS + 1,
     })
@@ -117,9 +117,10 @@ export async function loadBilling(tenantId: string, period: Period): Promise<Bil
   return lines
     .filter((l) => isInPeriod(period, l.createdAt))
     .map((l) => ({
-      patientId: l.invoice.patient.id,
-      birthDate: l.invoice.patient.birthDate,
-      gender: l.invoice.patient.gender,
+      // Anonymous direct sale: one unknown customer per invoice.
+      patientId: l.invoice.patient?.id ?? `anonymous-sale:${l.invoice.id}`,
+      birthDate: l.invoice.patient?.birthDate ?? null,
+      gender: l.invoice.patient?.gender ?? null,
       stayId: l.invoice.stayId,
       createdAt: l.createdAt,
       sourceType: l.sourceType,

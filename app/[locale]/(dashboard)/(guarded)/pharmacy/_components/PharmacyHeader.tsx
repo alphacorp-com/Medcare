@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import { Plus, ClipboardList, Package, FileDown, BarChart3, TriangleAlert } from "lucide-react";
+import { Plus, ClipboardList, Package, FileDown, BarChart3, ShoppingBag, TriangleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { PharmacyTab } from "../types";
 
@@ -12,6 +12,8 @@ interface PharmacyHeaderProps {
   onAddMedication: () => void;
   onExportRx: () => void;
   onExportInventory: () => void;
+  // Opens the direct sale form; absent when the user may not sell (docs/adr/0017).
+  onDirectSale?: () => void;
   // The facility runs Logistics: articles are created there (docs/adr/0007).
   managedByLogistics: boolean;
 }
@@ -22,6 +24,7 @@ export function PharmacyHeader({
   onAddMedication,
   onExportRx,
   onExportInventory,
+  onDirectSale,
   managedByLogistics,
 }: PharmacyHeaderProps) {
   const t = useTranslations('pharmacy');
@@ -92,6 +95,11 @@ export function PharmacyHeader({
           <FileDown className="mr-2 h-4 w-4" />
           {tab === "prescriptions" ? t('export_prescriptions') : t('export_inventory')}
         </Button>
+        {tab === "prescriptions" && onDirectSale && (
+          <Button className="h-9 w-full text-[11px] bg-blue-600 hover:bg-blue-700 shadow-sm sm:w-auto" onClick={onDirectSale}>
+            <ShoppingBag className="mr-2 h-4 w-4" /> {t('direct_sale.button')}
+          </Button>
+        )}
         {tab === "inventory" && !managedByLogistics && (
           <Button className="h-9 w-full text-[11px] bg-blue-600 hover:bg-blue-700 shadow-sm sm:w-auto" onClick={onAddMedication}>
             <Plus className="mr-2 h-4 w-4" /> {t('add_medication')}

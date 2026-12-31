@@ -40,10 +40,11 @@ export type SuggestChargeResult = {
 // acts (no stayId) always start a fresh invoice — there is no natural "running tab" to
 // attach them to across unrelated visits. An invoice already put in a claim to a payer is
 // never reused (its shares are frozen as claimed). A new invoice takes the patient's
-// coverage valid today (lib/coverage).
+// coverage valid today (lib/coverage). `patientId` is null only for a direct pharmacy sale to
+// an anonymous customer (docs/adr/0017): always a fresh invoice, never a coverage.
 export async function findOrCreateOpenInvoice(
   tenantId: string,
-  patientId: string,
+  patientId: string | null,
   stayId: string | null | undefined,
   issuedById: string
 ) {
@@ -64,7 +65,7 @@ export async function findOrCreateOpenInvoice(
       status: "draft",
       issuedById,
       currency: "XAF",
-      coverageId: await defaultCoverageFor(prisma, tenantId, patientId, new Date()),
+      coverageId: patientId ? await defaultCoverageFor(prisma, tenantId, patientId, new Date()) : null,
     },
   });
 }
@@ -201,7 +202,7 @@ export async function suggestInvoiceLine(params: SuggestChargeParams): Promise<S
 // totals are recalculated once at the end.
 export async function suggestInvoiceLines(
   tenantId: string,
-  patientId: string,
+  patientId: string | null,
   stayId: string | null | undefined,
   performedById: string,
   lines: ChargeLineInput[],
